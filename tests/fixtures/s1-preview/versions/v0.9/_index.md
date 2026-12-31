@@ -2,7 +2,6 @@
 title: "S-1 非官方中文译本 v0.9"
 description: "Anthropic, PBC S-1（2026-10-26 提交）的非官方中文译本 v0.9，AI 翻译，未经人工核对"
 version: "v0.9"
-outputs: ["html", "s1full"]
 form: "S-1"
 filed: "2026-10-26"
 captured: "2026-10-26T16:16:00Z"

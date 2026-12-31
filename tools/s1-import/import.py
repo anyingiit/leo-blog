@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""把 S-1 中文译文（Typora 导出的 .md + 按原版排版翻译的 .html + 中文配图）拆成博客里的一个译本版本。
+"""把招股书中文译文（S-1 或 424B4）（Typora 导出的 .md + 按原版排版翻译的 .html + 中文配图）拆成博客里的一个译本版本。
 
-只用 Python 标准库，在 Mac 上直接运行：
+发布新版本用 sync.py：它从译文仓库的指定版本取文件，再调用这里拆章节。只有制作测试样例时才直接运行：
 
     python3 tools/s1-import/import.py \
         --md  "~/Downloads/Anthropic S-1 中文译文/Anthropic S-1 中文译文.md" \
@@ -34,6 +34,7 @@ SLUGS = {
     "法律事项": "legal-matters", "在何处可以找到更多信息": "additional-information",
     "独立注册会计师事务所报告": "financial-statements", "第二部分": "part-ii", "附件索引": "exhibit-index",
     "签名": "signatures", "授权书": "power-of-attorney",
+    "同步私募配售": "concurrent-private-placement",  # 424B4 新增的一章
 }
 PAGE_MARK = re.compile(r"<!-- 原文第 (\d+) 页[^>]*-->")
 PAGE_START = '<div style="--justify:justify;'
@@ -136,7 +137,7 @@ def main():
     ap.add_argument("--date", default=datetime.date.today().isoformat(), help="本版译文定稿日期，默认今天")
     ap.add_argument("--notes", default="", help="本版说明（更新了什么）")
     ap.add_argument("--pages", help="只导入这些原文页，例如 1-15（预览用节选）")
-    ap.add_argument("--weight", type=int, default=1, help="版本排序，越新越小")
+    ap.add_argument("--weight", type=int, default=1, help="写进 front matter 的 weight；版本表和版本菜单按版本号排，不看它")
     ap.add_argument("--extra", action="append", default=[], help="额外写进版本 front matter 的 key=value")
     ap.add_argument("--title", action="append", default=[], metavar="SLUG=标题",
                     help="改某章在目录里的标题，例如两份同名的会计师报告要区分开")
@@ -202,8 +203,6 @@ def main():
             "captured": a.captured, "source": a.source, "date": a.date, "notes": a.notes,
             "weight": a.weight, "excerpt": bool(a.pages), "chapters": toc}
     # 版本页和章节不进首页 RSS、站内搜索（site.RegularPages），仍在本版本的 .Pages 里
-    # 版本页另外输出单文件的完整 HTML（full.html，供下载；PDF 由 pdf.cjs 从它打印）
-    meta["outputs"] = ["html", "s1full"]
     meta["build"] = {"list": "local", "publishResources": False}  # 下载文件由模板按需发布（.html.raw 发布成 .html）
     meta["cascade"] = {"build": {"list": "local", "publishResources": False}}  # 章节的 original.html 只在模板里读取，不单独发布
     for kv in a.extra:

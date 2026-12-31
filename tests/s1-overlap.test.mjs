@@ -6,7 +6,8 @@
 //
 // 结果取决于字宽，所以不用机器上装的字体：页面用到的每个字体名都换成 tests/fixtures/fonts 里的文件
 // （Georgia → 字宽相同的 Gelasio，Times New Roman/Helvetica → Liberation，中文 → Noto CJK 子集，见那里的 README），
-// 本地和 CI 结果一致。再给译文文字块加 0.02em 字距，模拟比测量时略宽的字体。最新版本的冻结 HTML 在原字距和加宽后都必须 0 处重叠；
+// 本地和 CI 结果一致。再给译文文字块加 0.02em 字距，模拟比测量时略宽的字体。本站存着的最新一份冻结 HTML 在原字距和加宽后都必须 0 处重叠
+// （v2.0.2 起下载文件在译文仓库的 Release，由那边的 CI 做同样的检查）；
 // 反向验证：同样的检查在 v1.1 上要找出已知的 3 处（第 1 页两处、第 2 页标题一处），证明它查得出问题。
 // Chromium（≈Chrome）和 WebKit（≈Safari）都查：v1.1 的问题是在 Mac 的 Safari 上看到的。CI 里两个都必须有，
 // 本地没装 WebKit 时跳过（npx playwright install webkit）。与译文仓库的 pipeline/text/check_overlap.js 是同一套检查。
@@ -15,10 +16,10 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { chromium, webkit } from "playwright";
-import { root } from "./helpers.mjs";
+import { root, s1Versions } from "./helpers.mjs";
 
 const S1 = join(root, "content/translations/anthropic-s1");
-const LATEST = readFileSync(join(S1, "_index.md"), "utf8").match(/^latest: (\S+)$/m)[1];
+const LATEST = s1Versions().findLast((s) => s.stored).v;
 const frozen = (v) => join(S1, v, "files", `anthropic-s1-zh-unofficial-${v}.html.raw`);
 const FONTS = join(root, "tests/fixtures/fonts");
 const W = [[400, "normal"], [700, "normal"], [400, "italic"], [700, "italic"]];
@@ -33,6 +34,7 @@ const FACES = [
     [400, 700].map((w) => face(f, `noto-cjk/NotoSansCJK-${w === 700 ? "Bold" : "Regular"}-s1.woff2`, w, "normal"))),
 ].join("");
 
+const latest = frozen(LATEST);
 const ENGINES = ["chromium", "webkit"];
 const browsers = {};
 // Linux 上 Chromium 的字体微调（hinting）会把字宽取整，同一字体量出的行宽和 Mac（不取整）不同，CI 镜像默认就开着；
@@ -120,10 +122,11 @@ async function overlaps(engine, file, spacings, maxPages = Infinity) {
   return out;
 }
 
-test("测试用的中文字体子集包含最新版本用到的全部字符", () => {
+test(`测试用的中文字体子集包含 ${LATEST} 用到的全部字符`, () => {
   const have = new Set(readFileSync(join(FONTS, "noto-cjk/chars.txt"), "utf8"));
-  const text = readFileSync(frozen(LATEST), "utf8").replace(/data:[^"') ]+/g, "").replace(/<[^>]+>/g, "")
-    .replace(/&#(\d+);/g, (_, d) => String.fromCodePoint(+d)).replace(/&#x([0-9a-f]+);/gi, (_, h) => String.fromCodePoint(parseInt(h, 16))).replace(/&[a-z]+;/gi, "");
+  // 只取标签之间的文字（属性里的不显示，不用查），再把写成 &#…; 的字还原
+  const text = [...readFileSync(latest, "utf8").matchAll(/>([^<]+)/g)].map((m) => m[1]).join("")
+    .replace(/&#(?:x([0-9a-f]+)|(\d+));/gi, (_, h, d) => String.fromCodePoint(h ? parseInt(h, 16) : +d));
   const missing = [...new Set(text)].filter((c) => /[\u2e80-\u9fff\uff00-\uffef\u3000-\u303f]/.test(c) && !have.has(c));
   assert.deepEqual(missing, [], "按 tests/fixtures/fonts/README.md 重新生成字体子集");
 });
@@ -131,9 +134,9 @@ test("测试用的中文字体子集包含最新版本用到的全部字符", ()
 for (const engine of ENGINES) {
   const skip = (t) => { if (browsers[engine]) return false; t.skip("本地没有安装 WebKit（npx playwright install webkit）"); return true; };
 
-  test(`${engine}：最新版本 ${LATEST} 的原版版式：文字不互相压住，字体略宽（+0.02em）时也不会`, async (t) => {
+  test(`${engine}：${LATEST} 的原版版式：文字不互相压住，字体略宽（+0.02em）时也不会`, async (t) => {
     if (skip(t)) return;
-    const r = await overlaps(engine, frozen(LATEST), ["0", "0.02em"]);
+    const r = await overlaps(engine, latest, ["0", "0.02em"]);
     assert.deepEqual(r["0"], []);
     assert.deepEqual(r["0.02em"], []);
   });

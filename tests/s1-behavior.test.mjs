@@ -7,11 +7,12 @@
 //   - 沉浸阅读 ?read=1：进入/退出（按钮、Esc、浏览器后退）、页码与跳页、[ ] 翻章、目录面板、版式切换、缩放与记忆
 // 关键交互在 Chromium 和 WebKit（Safari 的引擎）上都跑；等待一律用 waitFor/waitForFunction 轮询，不用固定延时
 import { test, before, after } from "node:test";
+import { createServer } from "node:http";
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { chromium, webkit, devices } from "playwright";
-import { build, serve, root, sheetMargins, cfEmailObfuscation, CF_DECODER } from "./helpers.mjs";
+import { build, serve, root, s1Versions, sheetMargins, cfEmailObfuscation, CF_DECODER } from "./helpers.mjs";
 
 const BASE = "https://douseful.eu.org";
 const R = "/translations/anthropic-s1/";
@@ -25,10 +26,14 @@ const ENGINES = ["chromium", "webkit"];
 // 版本 front matter 里的章节表（含页码）是目录、翻章、跳页的依据
 const vfm = readFileSync(join(root, "content/translations/anthropic-s1", LATEST, "_index.md"), "utf8");
 const chapters = JSON.parse(vfm.match(/^chapters: (.+)$/m)[1]).filter((c) => c.included);
-// 已发布（release.py 冻结）的版本有 downloads：完整 HTML 和 PDF 在 files/ 下；还没发布时只有模板生成的 full.html、没有 PDF。两种状态都要能测
-const downloads = JSON.parse(vfm.match(/^downloads: (.+)$/m)?.[1] ?? "null");
-const HTML_URL = downloads ? V + downloads.html.file.replace(/\.raw$/, "") : V + "full.html";
-const PDF_URL = downloads ? V + downloads.pdf.file : null;
+// 完整 HTML 和 PDF：v2.0.1 及更早在本站版本目录的 files/ 下；之后的版本在译文仓库的 Release，本站只有链接
+const S1 = s1Versions();
+const downloads = S1.find((s) => s.v === LATEST).downloads;
+const fileUrl = (v, d) => d.url ?? `${R}${v}/${d.file.replace(/\.raw$/, "")}`;
+const HTML_URL = fileUrl(LATEST, downloads.html), PDF_URL = fileUrl(LATEST, downloads.pdf);
+const STORED = S1.filter((s) => s.stored); // 文件在本站的版本，从旧到新
+// 下载链接：本站的 HTML 在新标签页打开、PDF 带 download；Release 的附件本来就是下载，是普通链接
+const linkTo = (d, url) => new RegExp(`<a href="?${url}"?${d.url ? "( title=[^>]*)?>" : /\.pdf$/.test(url) ? " download=" : ' target="?_blank'}`);
 const TOTAL = chapters.at(-1).pages[1];
 
 let site, server;
@@ -129,7 +134,7 @@ for (const [lang, home, label, list, entry] of [["中文", "/", "译文", "/tran
   });
 }
 
-test("译本的所有页面（首页、版本页、32 个章节页）页头菜单里都有「译文」", () => {
+test("译本的所有页面（首页、版本页、29 个章节页）页头菜单里都有「译文」", () => {
   for (const p of [R, V, ...chapters.map((c) => V + c.slug + "/")]) {
     const menu = read(p).match(/<ul id="?menu"?[^>]*>([\s\S]*?)<\/ul>/)[1];
     assert.match(menu, new RegExp(`href="?${BASE}/translations/"?[^>]*><span>译文</span>`), p);
@@ -176,8 +181,9 @@ for (const engine of ENGINES) {
 
 // ---------- 译本首页、版本页 ----------
 
-test("译本首页：完整声明、开始阅读按钮到第一章、英文原文链接、目录 32 章、版本表、下载卡片（真实文件；已发布时显示大小和 sha256）", () => {
+test("译本首页：完整声明、开始阅读按钮到第一章、英文原文链接、目录 29 章、版本表、下载卡片（显示大小和 sha256）", () => {
   const h = read(R);
+  assert.match(h, /<aside class="?s1-notice"?[ >]/);
   assert.match(h, /译者声明（请先阅读）/);
   assert.match(h, /人工没有检查、也没有能力检查译文与原文的一致性/);
   assert.match(h, new RegExp(`<a class="?s1-btn"? href="?${V}${chapters[0].slug}/"?>开始阅读最新版 ${LATEST}</a>`));
@@ -190,22 +196,26 @@ test("译本首页：完整声明、开始阅读按钮到第一章、英文原�
   // 版本表：每个版本一行，最新版带「最新」，链接到版本页，有下载列
   const row = h.split('<table class="s1-versions">')[1] ?? h.split("<table class=s1-versions>")[1];
   assert.match(row, new RegExp(`<a href="?${V}"?>${LATEST}</a> <span class="?s1-vtag s1-latest"?>最新</span>`));
-  assert.match(row, /2026-10-26 16:16 UTC/);
+  assert.match(row, /2026-10-26(?:<\/span>)? 16:16 UTC/); // 日期包在不换行的 span 里
   assert.match(row, /class="?s1-dl-col"?><span class="?s1-dl-line/);
-  // 下载卡片：文件都在；已发布的版本显示大小和 sha256 前 12 位，没发布的只有 HTML、没有 PDF
-  assert.ok(site.exists(HTML_URL), HTML_URL);
-  assert.match(h, new RegExp(`<a href="?${HTML_URL}"? target="?_blank`));
-  if (!downloads) assert.doesNotMatch(h, /\.pdf"? download=/);
-  for (const [kind, d] of Object.entries(downloads ?? {})) {
-    const url = V + d.file.replace(/\.raw$/, "");
-    assert.ok(site.exists(url), url);
+  // 按版本号从新到旧排：同一天发布的版本 weight 和日期都一样，也不能把旧的排在前面
+  const num = (v) => v.slice(1).split(".").map(Number);
+  const newestFirst = [...VERSIONS].sort((a, b) => { const x = num(a), y = num(b); return y[0] - x[0] || y[1] - x[1] || (y[2] ?? -1) - (x[2] ?? -1); });
+  const order = (html) => [...html.matchAll(/<a href="?([^" >]+)"?>(v[\d.]+)<\/a>/g)].map((m) => m[2]);
+  assert.deepEqual(order(row.split("</table>")[0]), newestFirst, "版本表的顺序");
+  if (VERSIONS.length > 1) assert.deepEqual(order(read(V).match(/class="?s1-vmenu[\s\S]*?<\/details>/)[0]), newestFirst, "版本菜单的顺序");
+  // 下载卡片：链接对、本站的文件都在，显示大小和 sha256 前 12 位
+  for (const [kind, d] of Object.entries(downloads)) {
+    const url = fileUrl(LATEST, d);
+    assert.match(h, linkTo(d, url), kind);
+    if (d.file) assert.ok(site.exists(url), url);
     assert.match(h, new RegExp(`${(d.bytes / 1048576).toFixed(1)} MB`), kind);
     assert.match(h, new RegExp(d.sha256.slice(0, 12)), kind);
   }
   assert.match(h, /class="?s1-rights"?>[^<]*下架请求：<a href="?mailto:/);
 });
 
-test("最新版本页：面包屑回译本首页、版本条「最新」、有多个版本时版本菜单列出全部版本、下载卡片、目录 32 章", () => {
+test("最新版本页：面包屑回译本首页、版本条「最新」、有多个版本时版本菜单列出全部版本、下载卡片、目录 29 章", () => {
   const h = read(V);
   assert.match(h, new RegExp(`class="?s1-crumb"?><a href="?${R}"?>`));
   assert.match(h, new RegExp(`<span class="?s1-vtag s1-latest"?>${LATEST} · 最新</span>`));
@@ -216,7 +226,7 @@ test("最新版本页：面包屑回译本首页、版本条「最新」、有�
   assert.equal([...h.matchAll(/<li data-from=/g)].length, chapters.length);
 });
 
-test("32 个章节页：面包屑、「原文第 a–b 页」、上一章/下一章（页脚和沉浸顶栏）、章节目录标出当前章、顶栏总页数、原版页数和页码分隔", () => {
+test("29 个章节页：面包屑、「原文第 a–b 页」、上一章/下一章（页脚和沉浸顶栏）、章节目录标出当前章、顶栏总页数、原版页数和页码分隔", () => {
   chapters.forEach((c, i) => {
     const p = V + c.slug + "/", h = read(p);
     assert.match(h, new RegExp(`class="?s1-crumb"?><a href="?${R}"?>[^<]+</a> › <a href="?${V}"?>${LATEST} 目录</a>`), p);
@@ -233,11 +243,11 @@ test("32 个章节页：面包屑、「原文第 a–b 页」、上一章/下一
     assert.equal(/data-dir="?next/.test(h), !!next, p);
     assert.match(h, new RegExp(`aria-current="?page"?><a href="?${V}${c.slug}/"?>`), p);
     assert.match(h, new RegExp(`class="?s1-ibar-page"? data-total="?${TOTAL}"?`), p);
-    // 版本条里一行全文下载（HTML 新标签页打开、PDF 直接下载）
+    // 版本条里有英文原文链接和一行全文下载
     const vbar = h.match(/<div class="?s1-vbar"?>([\s\S]*?)<\/div>/)[1];
-    assert.match(vbar, new RegExp(`<a href="?${HTML_URL}"? target="?_blank`), p);
-    if (PDF_URL) assert.match(vbar, new RegExp(`<a href="?${PDF_URL}"? download=`), p);
-    else assert.doesNotMatch(vbar, /\.pdf/, p);
+    assert.match(vbar, /<a href="?https:\/\/www\.sec\.gov\/[^>]+>英文原文（SEC）<\/a>/, p);
+    assert.match(vbar, linkTo(downloads.html, HTML_URL), p);
+    assert.match(vbar, linkTo(downloads.pdf, PDF_URL), p);
     assert.match(h, new RegExp(`s1-chapter[^>]+data-first-page="?${c.pages[0]}"?`), p);
     // 原版：每页一张 .s1-sheet，页数等于页码范围；重排：每页末尾一条「原文第 N 页」，N 在本章范围内递增
     const tpl = h.split(/<template class="?s1-original-tpl"?>/)[1].split("</template>")[0];
@@ -294,17 +304,33 @@ for (const engine of ENGINES) {
   });
 }
 
-// ---------- 章节页：声明、章节目录、上一章/下一章 ----------
+// ---------- 声明、章节目录、上一章/下一章 ----------
 
-test("章节页：简短声明点开后显示完整声明；「章节目录」展开后当前章加粗，点别的章跳过去；页脚上一章/下一章能走通", async (t) => {
+test("每个版本：版本页有一行声明；章节页不重复博客的声明，页脚有非官方说明和下架邮箱", () => {
+  for (const v of VERSIONS) {
+    assert.match(read(`${R}${v}/`), /<aside class="?s1-notice s1-notice-short/, v);
+    const h = read(`${R}${v}/selected-definitions/`);
+    assert.doesNotMatch(h, /class="?s1-notice/, v);
+    assert.match(h, /class="?s1-rights"?>[^<]*非官方 AI 译本[^<]*<a href="?mailto:/, v);
+  }
+});
+
+test("版本页：简短声明点开后显示完整声明", async (t) => {
   const s = await open(t, "chromium");
   const { page } = s;
-  await s.go(V + "selected-definitions/");
+  await s.go(V);
   const full = page.locator(".s1-notice-short .s1-notice-title");
   assert.equal(await full.isVisible(), false);
   await page.locator(".s1-notice-short summary .s1-more").click();
   await full.waitFor({ state: "visible" });
   assert.equal(await page.locator(".s1-notice-short .s1-more").isVisible(), false, "展开后「完整声明」字样隐藏");
+  await s.done();
+});
+
+test("章节页：「章节目录」展开后当前章加粗，点别的章跳过去；页脚上一章/下一章能走通", async (t) => {
+  const s = await open(t, "chromium");
+  const { page } = s;
+  await s.go(V + "selected-definitions/");
   const toc = page.locator(".s1-chtoc");
   await toc.locator("summary").click();
   const cur = toc.locator("li[aria-current] > a");
@@ -321,21 +347,42 @@ test("章节页：简短声明点开后显示完整声明；「章节目录」�
 });
 
 for (const engine of ENGINES) {
-  test(`${engine}：译本首页的下载卡片：「在浏览器打开」在新标签页打开完整 HTML，「下载 .pdf」直接下载 PDF（文件名带版本号）`, async (t) => {
+  test(`${engine}：文件在本站的版本，下载卡片「在浏览器打开」在新标签页打开完整 HTML，「下载 .pdf」直接下载 PDF（文件名带版本号）`, async (t) => {
     const s = await open(t, engine);
     if (!s) return;
     const { page, ctx } = s;
-    await s.go(R);
+    const { v, downloads: d } = STORED.at(-1), home = `${R}${v}/`;
+    await s.go(home);
     const [tab] = await Promise.all([ctx.waitForEvent("page"), page.locator(".s1-dl-card a", { hasText: "在浏览器打开" }).click()]);
-    await tab.waitForURL((u) => u.pathname === HTML_URL, { waitUntil: "commit" });
+    await tab.waitForURL((u) => u.pathname === fileUrl(v, d.html), { waitUntil: "commit" });
     await tab.close();
-    assert.equal(new URL(page.url()).pathname, R, "原页面不动");
-    if (PDF_URL) {
-      const [dl] = await Promise.all([page.waitForEvent("download"), page.locator(".s1-dl-card a", { hasText: "下载 .pdf" }).click()]);
-      assert.equal(new URL(dl.url()).pathname, PDF_URL);
-      assert.equal(dl.suggestedFilename(), `anthropic-s1-zh-unofficial-${LATEST}.pdf`);
-      await dl.cancel();
-    } else assert.equal(await page.locator(".s1-dl-card a", { hasText: "下载 .pdf" }).count(), 0, "没发布的版本不应有 PDF");
+    assert.equal(new URL(page.url()).pathname, home, "原页面不动");
+    const [dl] = await Promise.all([page.waitForEvent("download"), page.locator(".s1-dl-card a", { hasText: "下载 .pdf" }).click()]);
+    assert.equal(new URL(dl.url()).pathname, fileUrl(v, d.pdf));
+    assert.equal(dl.suggestedFilename(), `anthropic-s1-zh-unofficial-${v}.pdf`);
+    await dl.cancel();
+    await s.done();
+  });
+
+  test(`${engine}：文件在译文仓库 Release 的版本，点「下载 .html」「下载 .pdf」直接下载，不离开本页`, async (t) => {
+    const s = await open(t, engine);
+    if (!s) return;
+    const { page } = s;
+    // GitHub 的附件都以 content-disposition: attachment 返回。这里起一个本机服务器照样返回，把链接的域名换过去再点：
+    // 用拦截请求的办法模拟时，WebKit 不会触发下载，测不出真实行为
+    const files = createServer((q, r) => r.writeHead(200, { "content-type": "application/octet-stream", "content-disposition": `attachment; filename=${q.url.split("/").at(-1)}` }).end("x"));
+    await new Promise((ok) => files.listen(0, "127.0.0.1", ok));
+    t.after(() => { files.closeAllConnections(); files.close(); });
+    await s.go(FIX + "v0.8/");
+    for (const ext of ["html", "pdf"]) {
+      const a = page.locator(".s1-dl-card a", { hasText: `下载 .${ext}` });
+      const file = `anthropic-s1-zh-unofficial-v0.8.${ext}`, asset = `/anyingiit/anthropic-s1-zh/releases/download/v0.8/${file}`;
+      assert.equal(await a.getAttribute("href"), "https://github.com" + asset);
+      await a.evaluate((e, to) => (e.href = to), `http://127.0.0.1:${files.address().port}${asset}`);
+      const [dl] = await Promise.all([page.waitForEvent("download"), a.click()]);
+      assert.equal(dl.suggestedFilename(), file);
+      assert.equal(new URL(page.url()).pathname, FIX + "v0.8/", "原页面不动");
+    }
     await s.done();
   });
 }
@@ -387,7 +434,7 @@ for (const engine of ENGINES) {
     assert.deepEqual(imgs.filter((u) => origOnly.includes(u)), [], "重排时下载了原版的图片");
     await s.page.locator('.s1-switch [data-view="original"]').click();
     assert.equal(await shown(s.page), "original");
-    assert.equal(await s.page.locator(".s1-original .s1-sheet").count(), 11);
+    assert.equal(await s.page.locator(".s1-original .s1-sheet").count(), 12);
     await until(s.page, () => [...document.querySelectorAll(".s1-original img")].some((i) => i.complete && i.naturalWidth > 0));
     await s.done();
   });
@@ -452,7 +499,7 @@ for (const engine of ENGINES) {
     assert.ok(await noHScroll(page), "窗口变窄后出现横向滚动");
     await page.setViewportSize({ width: 1600, height: 900 });
     await until(page, () => +(document.querySelector(".s1-original .s1-sheets-inner").style.zoom || 1) > 1.3);
-    assert.deepEqual(await page.evaluate(() => [...document.querySelectorAll(".s1-original .s1-sheet")].map((e) => +e.dataset.page)), Array.from({ length: 11 }, (_, i) => i + 1));
+    assert.deepEqual(await page.evaluate(() => [...document.querySelectorAll(".s1-original .s1-sheet")].map((e) => +e.dataset.page)), Array.from({ length: 12 }, (_, i) => i + 1));
     await s.done();
   });
 
@@ -694,12 +741,12 @@ for (const engine of ENGINES) {
     assert.equal(page.dialogs, 4);
     await waitBar(page, 3);
     // 别的章：打开那一章的沉浸阅读，定位到那一页，网址里的 #page-N 用过就去掉
-    page.answer = 40;
+    page.answer = 45;
     await barPage(page).click();
     await waitPath(page, V + "risk-factors/?read=1");
     assert.equal(await immersive(page), true);
-    await waitBar(page, 40);
-    assert.equal(await pageAt(page), 40);
+    await waitBar(page, 45);
+    assert.equal(await pageAt(page), 45);
     await s.done();
   });
 
@@ -1037,7 +1084,7 @@ for (const engine of ENGINES) {
     if (!s) return;
     const { page } = s;
     await s.ctx.addInitScript(() => { try { localStorage.setItem("s1-view-narrow", "original"); } catch {} });
-    const versions = VERSIONS.map((v) => { const d = JSON.parse(readFileSync(join(root, "content/translations/anthropic-s1", v, "_index.md"), "utf8").match(/^downloads: (.+)$/m)?.[1] ?? "null"); return R + v + "/" + (d ? d.html.file.replace(/\.raw$/, "") : "full.html"); });
+    const versions = STORED.map(({ v, downloads: d }) => fileUrl(v, d.html));
     for (const p of [...versions, V + "financial-statements-2/", V + "financial-statements-2/?read=1"]) {
       await s.go(p);
       const z = await page.evaluate(() => ({ zoom: document.querySelector(".s1-sheets-inner").style.zoom, viewport: !!document.querySelector("meta[name=viewport]"), scale: visualViewport.scale }));
