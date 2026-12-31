@@ -7,6 +7,7 @@
 //   - 沉浸阅读 ?read=1：进入/退出（按钮、Esc、浏览器后退）、页码与跳页、[ ] 翻章、目录面板、版式切换、缩放与记忆
 // 关键交互在 Chromium 和 WebKit（Safari 的引擎）上都跑；等待一律用 waitFor/waitForFunction 轮询，不用固定延时
 import { test, before, after } from "node:test";
+import { createServer } from "node:http";
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
@@ -360,14 +361,20 @@ for (const engine of ENGINES) {
   test(`${engine}：文件在译文仓库 Release 的版本，点「下载 .html」「下载 .pdf」直接下载，不离开本页`, async (t) => {
     const s = await open(t, engine);
     if (!s) return;
-    const { page, ctx } = s;
-    // 和 GitHub 一样以附件形式返回（content-disposition: attachment）
-    await ctx.route("https://github.com/**", (r) => r.fulfill({ contentType: "application/octet-stream", headers: { "content-disposition": `attachment; filename=${r.request().url().split("/").at(-1)}` }, body: "x" }));
+    const { page } = s;
+    // GitHub 的附件都以 content-disposition: attachment 返回。这里起一个本机服务器照样返回，把链接的域名换过去再点：
+    // 用拦截请求的办法模拟时，WebKit 不会触发下载，测不出真实行为
+    const files = createServer((q, r) => r.writeHead(200, { "content-type": "application/octet-stream", "content-disposition": `attachment; filename=${q.url.split("/").at(-1)}` }).end("x"));
+    await new Promise((ok) => files.listen(0, "127.0.0.1", ok));
+    t.after(() => { files.closeAllConnections(); files.close(); });
     await s.go(FIX + "v0.8/");
     for (const ext of ["html", "pdf"]) {
-      const [dl] = await Promise.all([page.waitForEvent("download"), page.locator(".s1-dl-card a", { hasText: `下载 .${ext}` }).click()]);
-      assert.equal(dl.url(), `https://github.com/anyingiit/anthropic-s1-zh/releases/download/v0.8/anthropic-s1-zh-unofficial-v0.8.${ext}`);
-      assert.equal(dl.suggestedFilename(), `anthropic-s1-zh-unofficial-v0.8.${ext}`);
+      const a = page.locator(".s1-dl-card a", { hasText: `下载 .${ext}` });
+      const file = `anthropic-s1-zh-unofficial-v0.8.${ext}`, asset = `/anyingiit/anthropic-s1-zh/releases/download/v0.8/${file}`;
+      assert.equal(await a.getAttribute("href"), "https://github.com" + asset);
+      await a.evaluate((e, to) => (e.href = to), `http://127.0.0.1:${files.address().port}${asset}`);
+      const [dl] = await Promise.all([page.waitForEvent("download"), a.click()]);
+      assert.equal(dl.suggestedFilename(), file);
       assert.equal(new URL(page.url()).pathname, FIX + "v0.8/", "原页面不动");
     }
     await s.done();
