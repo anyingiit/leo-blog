@@ -37,7 +37,7 @@ jobs:
           mkdir -p /tmp/bin
           cat > /tmp/bin/node <<'SH'
           #!/bin/bash
-          exec docker run --rm --ipc=host -v "$GITHUB_WORKSPACE:$GITHUB_WORKSPACE" -w "$PWD" -v /usr/share/fonts:/usr/share/fonts:ro "$IMAGE" node "$@"
+          exec docker run --rm --ipc=host --user "$(id -u):$(id -g)" -e HOME=/tmp -v "$GITHUB_WORKSPACE:$GITHUB_WORKSPACE" -w "$PWD" -v /usr/share/fonts:/usr/share/fonts:ro "$IMAGE" node "$@"
           SH
           chmod +x /tmp/bin/node
           PATH="/tmp/bin:$PATH" /tmp/venv/bin/python tools/s1-import/release.py --vdir "$VDIR" --full "$GITHUB_WORKSPACE/_site/translations/anthropic-s1/v2.0.1/full.html"
