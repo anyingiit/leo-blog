@@ -44,7 +44,7 @@
     },
     "v2.0.1": {
       "tag": "v2.0.1",
-      "commit": "ecb524b5999555b3bdd7dfb8dd5c5a432da9fc26",
+      "commit": "ba0c539762e410dbf358337661cc7c31ccfefe6d",
       "sha256": {
         "html": "712afb046f7693f435eab4abe5663b7e482794c6a7ed3c8b441ce5044d6d9180",
         "markdown": "0276e650e6607447c96dccbbd48d3cf02d05ffd40f31436f7285a9deb8fe1dd3"
