@@ -6,14 +6,15 @@
 //
 // 结果取决于字宽，所以不用机器上装的字体：页面用到的每个字体名都换成 tests/fixtures/fonts 里的文件
 // （Georgia → 字宽相同的 Gelasio，Times New Roman/Helvetica → Liberation，中文 → Noto CJK 子集，见那里的 README），
-// 本地和 CI 结果一致。再给译文文字块加 0.02em 字距，模拟比测量时略宽的字体。最新版本的冻结 HTML 在原字距和加宽后都必须 0 处重叠；
+// 本地和 CI 结果一致。再给译文文字块加 0.02em 字距，模拟比测量时略宽的字体。最新版本的冻结 HTML 在原字距和加宽后都必须 0 处重叠
+// （还没定稿、没有冻结文件的版本，查构建出的 full.html：release.py 冻结的就是它）；
 // 反向验证：同样的检查在 v1.1 上要找出已知的 3 处（第 1 页两处、第 2 页标题一处），证明它查得出问题。
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { chromium } from "playwright";
-import { root } from "./helpers.mjs";
+import { build, root } from "./helpers.mjs";
 
 const S1 = join(root, "content/translations/anthropic-s1");
 const LATEST = readFileSync(join(S1, "_index.md"), "utf8").match(/^latest: (\S+)$/m)[1];
@@ -31,11 +32,18 @@ const FACES = [
     [400, 700].map((w) => face(f, `noto-cjk/NotoSansCJK-${w === 700 ? "Bold" : "Regular"}-s1.woff2`, w, "normal"))),
 ].join("");
 
-let browser;
+let browser, site, latest;
 // Linux 上字体微调（hinting）会把字宽取整，同一字体量出的行宽和 Mac（不取整）不同，CI 镜像默认就开着；
 // 关掉它，字宽与 Mac 一致，本地和 CI 结果也一致
-before(async () => { browser = await chromium.launch({ args: ["--font-render-hinting=none"] }); });
-after(async () => { await browser?.close(); });
+before(async () => {
+  browser = await chromium.launch({ args: ["--font-render-hinting=none"] });
+  latest = frozen(LATEST);
+  if (!existsSync(latest)) {
+    site = build();
+    latest = join(site.out, "translations/anthropic-s1", LATEST, "full.html");
+  }
+});
+after(async () => { await browser?.close(); site?.remove(); });
 
 // 打开冻结的完整 HTML（只留前 maxPages 页），按 spacings 逐个加字距，返回每种字距下的重叠
 async function overlaps(file, spacings, maxPages = Infinity) {
@@ -102,14 +110,14 @@ async function overlaps(file, spacings, maxPages = Infinity) {
 
 test("测试用的中文字体子集包含最新版本用到的全部字符", () => {
   const have = new Set(readFileSync(join(FONTS, "noto-cjk/chars.txt"), "utf8"));
-  const text = readFileSync(frozen(LATEST), "utf8").replace(/data:[^"') ]+/g, "").replace(/<[^>]+>/g, "")
-    .replace(/&(#\d+|#x[0-9a-f]+|[a-z]+);/gi, "");
+  // 只取标签之间的文字（属性里的不显示，不用查）
+  const text = [...readFileSync(latest, "utf8").matchAll(/>([^<]+)/g)].map((m) => m[1]).join("");
   const missing = [...new Set(text)].filter((c) => /[\u2e80-\u9fff\uff00-\uffef\u3000-\u303f]/.test(c) && !have.has(c));
   assert.deepEqual(missing, [], "按 tests/fixtures/fonts/README.md 重新生成字体子集");
 });
 
 test(`最新版本 ${LATEST} 的原版版式：文字不互相压住，字体略宽（+0.02em）时也不会`, async () => {
-  const r = await overlaps(frozen(LATEST), ["0", "0.02em"]);
+  const r = await overlaps(latest, ["0", "0.02em"]);
   assert.deepEqual(r["0"], []);
   assert.deepEqual(r["0.02em"], []);
 });
