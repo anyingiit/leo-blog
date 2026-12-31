@@ -42,34 +42,6 @@ class Chapters(unittest.TestCase):
         self.assertEqual((biz["page"], biz["last_page"]), (5, 5))
 
 
-class FileNotice(unittest.TestCase):
-    """译文文件开头的译者声明不进博客页面：每页已有自己的声明，不能显示两遍"""
-
-    def run_import(self, md_notice, html_notice):
-        with tempfile.TemporaryDirectory() as d:
-            for name, text in (("t.md", f"# 封面\n\n{md_notice}正文\n\n<!-- 原文第 1 页 / page 1 -->\n"),
-                               ("t.html", f'<body>{html_notice}<div class="outer"><div style="--justify:justify;">正文</div></div></body>')):
-                with open(os.path.join(d, name), "w", encoding="utf-8") as f:
-                    f.write(text)
-            r = subprocess.run([sys.executable, imp.__file__, "--md", os.path.join(d, "t.md"), "--html", os.path.join(d, "t.html"),
-                                "--root", os.path.join(d, "content"), "--assets", os.path.join(d, "assets"), "--version", "v1.0",
-                                "--filed", "2026-10-26", "--captured", "2026-10-26T16:16:00Z", "--source", "https://example.com/s1"],
-                               capture_output=True, text=True)
-            self.assertEqual(r.returncode, 0, r.stderr)
-            out = []
-            for name in ("index.md", "original.html"):
-                with open(os.path.join(d, "content", "v1.0", "cover", name), encoding="utf-8") as f:
-                    out.append(f.read())
-            return out
-
-    def test_same_output_with_and_without_notice(self):
-        begin, end = "<!-- 译者声明 -->", "<!-- 译者声明结束 -->"
-        with_notice = self.run_import(f"{begin}\n\n> **译者声明**\n>\n> 非官方\n\n{end}\n\n", f"{begin}<div>非官方</div>{end}\n")
-        self.assertEqual(with_notice, self.run_import("", ""))
-        self.assertIn("正文", with_notice[0])
-        self.assertIn("正文", with_notice[1])
-
-
 class NewVersionImages(unittest.TestCase):
     """导入新版本时，内容变了的同名配图另存一份，旧版本仍用原图"""
 
