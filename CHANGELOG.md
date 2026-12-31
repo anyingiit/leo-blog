@@ -16,6 +16,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- 导入招股书译本时去掉译文文件开头的译者声明（译文仓库 v2.0.2 起有），页面已有自己的声明，不会显示两遍。
 - Anthropic 招股书译本只从译文仓库 anthropic-s1-zh 的 tag 导入：`tools/s1-import/sync.py` 复制译文、配图和 Release 里的 HTML/PDF，来源和校验和记在 `sources.json`，CI 会拦住直接改博客译文的提交；博客不再自己生成下载文件（去掉 `full.html` 输出格式和 `release.py` 的发布步骤），已发布的文件和网址不变。
 - Mermaid 改由本站提供（`static/vendor/mermaid/11.17.2/`，文件和 npm 包逐字节相同），Mermaid 不再从 jsDelivr 加载（KaTeX 样式表仍在 jsDelivr）；下载量不变，分块仍按需加载，并设了长期缓存。
 - 短标签不再被挤得断行：S-1 版本表的版本号和「最新」、对应原文和采集日期、说明里的「第 N 页」，S-1 目录的「第 N 页」；新增 `tests/short-labels.test.mjs` 在手机到宽屏、Chromium 和 WebKit 上检查全站界面的短标签。

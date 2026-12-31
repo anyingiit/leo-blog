@@ -38,6 +38,9 @@ SLUGS = {
 }
 PAGE_MARK = re.compile(r"<!-- 原文第 (\d+) 页[^>]*-->")
 PAGE_START = '<div style="--justify:justify;'
+# v2.0.2 起译文文件开头有译者声明。博客每页已有自己的声明（layouts/_partials/s1/notice.html），导入时去掉，免得显示两遍；
+# HTML 的声明在第 1 页之前，split_pages 本来就不会取到
+NOTICE = re.compile(r"<!-- 译者声明 -->.*?<!-- 译者声明结束 -->\n*", re.S)
 IMAGE = re.compile(r"!\[[^\]]*\]\([^)]*\)")
 
 
@@ -145,7 +148,7 @@ def main():
     a = ap.parse_args()
     a.titles = dict(t.split("=", 1) for t in a.title)
 
-    md = open(os.path.expanduser(a.md), encoding="utf-8").read()
+    md = NOTICE.sub("", open(os.path.expanduser(a.md), encoding="utf-8").read(), count=1)
     pages = split_pages(open(os.path.expanduser(a.html), encoding="utf-8").read())
     n_marks = len(PAGE_MARK.findall(md))
     if n_marks != len(pages):
