@@ -1,5 +1,5 @@
 {
-  "_": "每个译本版本的来源，由 sync.py 写入，不要手改。downloads：release = 译文仓库 Release 的附件；blog = 早期版本，当时由博客生成",
+  "_": "每个译本版本的来源，由 sync.py 写入，不要手改。downloads：release = 链接到译文仓库 Release 的附件，博客不存；blog = 早期版本，由博客生成并存在版本目录的 files/",
   "repo": "anyingiit/anthropic-s1-zh",
   "versions": {
     "v1.0": {

@@ -23,6 +23,6 @@
     </ul>
   </details>
   {{- end }}
-  {{- /* 章节页给一行全文下载；版本页下面有卡片，不重复 */}}
-  {{- if .page.IsPage }}{{ partial "s1/downloads.html" (dict "v" $v "style" "line" "label" "全文：") }}{{ end }}
+  {{- /* 章节页给英文原文链接和一行全文下载；版本页的声明和卡片里有，不重复 */}}
+  {{- if .page.IsPage }}<span class="s1-dl-line"><a href="{{ $v.Params.source }}" rel="noopener">英文原文（SEC）</a></span>{{ partial "s1/downloads.html" (dict "v" $v "style" "line" "label" "全文：") }}{{ end }}
 </div>

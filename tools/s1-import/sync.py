@@ -1,15 +1,17 @@
 #!/usr/bin/env python3
-"""从译文仓库 anthropic-s1-zh 的某个 tag 导入译本。译文只在那边改，博客里的译文、配图和下载文件都是复制来的。
+"""从译文仓库 anthropic-s1-zh 的某个 tag 导入译本。译文只在那边改，博客里的译文和配图是复制来的，
+供下载的 HTML 和 PDF 不复制，链接到那边的 Release。
 
     python3 tools/s1-import/sync.py v2.0.2     # 导入这个版本，并设为最新版
     python3 tools/s1-import/sync.py --check    # 从各 tag 重新导入一遍，和博客里的逐字节比较（只读，约 1 分钟）
 
-需要 git 和 gh（译文仓库是私有的，用你登录的 GitHub 账号读取）。只用 Python 标准库。
+需要 git 和 gh（用你登录的 GitHub 账号读取）。只用 Python 标准库。
+译文仓库必须是公开的，否则读者点下载会看到 404：导入前会不登录地试一次，下载不了就停下。
 
 每个版本的来源记在 sources.json：tag、提交、译文的 sha256，以及博客里这个版本全部文件（含用到的配图）的摘要。
 test_sync.py 在 CI 里核对摘要，直接改博客里的译文会不通过；译文仓库的 CI 核对 tag、提交和译文 sha256。
 """
-import argparse, filecmp, glob, hashlib, json, os, re, shutil, subprocess, sys, tempfile
+import argparse, filecmp, glob, hashlib, json, os, re, shutil, subprocess, sys, tempfile, urllib.request
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 BLOG = os.path.dirname(os.path.dirname(HERE))
@@ -99,6 +101,20 @@ def fetch_downloads(tag, dst):
             subprocess.run(["gh", "api", "-H", "Accept: application/octet-stream", f"repos/{REPO}/releases/assets/{a['id']}"], check=True, stdout=f)
 
 
+def asset_url(tag, name):
+    return f"https://github.com/{REPO}/releases/download/{tag}/{name}"
+
+
+def check_public(tag):
+    """不登录也能下载这个版本的附件，否则报错：博客直接链过去，仓库没公开时读者会看到 404"""
+    for ext in (".html", ".pdf"):
+        url = asset_url(tag, f"anthropic-s1-zh-unofficial-{tag}{ext}")
+        try:
+            urllib.request.urlopen(url, timeout=60).close()
+        except OSError as e:
+            raise Problem(f"不登录时下载不了 {url}（{e}）。译文仓库公开、Release 有附件之后再导入")
+
+
 def source_sha(src):
     """译文 HTML、Markdown 的 sha256；和 metadata.json 记的不一致就报错"""
     files = json.loads(read(src, "metadata.json"))["translation"]["files"]
@@ -128,19 +144,16 @@ def convert(src, name, params, titles, root, images):
 # ---- 导入 ----
 
 def add_downloads(vdir, name, downloads):
-    """放入 Release 的单文件 HTML 和 PDF（核对 SHA256SUMS），把大小和校验和写进版本页。
-    文件里写什么声明、放什么链接由译文仓库决定，这里原样复制；Release 的其他附件（如 Markdown）不用"""
+    """核对 Release 的单文件 HTML 和 PDF（SHA256SUMS），把下载地址、大小和校验和写进版本页。
+    文件本身不进博客；里面写什么声明、放什么链接由译文仓库决定。Release 的其他附件（如 Markdown）不用"""
     stem = f"anthropic-s1-zh-unofficial-{name}"
     sums = {f: s for s, f in (line.split() for line in read(downloads, "SHA256SUMS").splitlines())}
-    os.makedirs(os.path.join(vdir, "files"))
     dl = {}
-    # 内容目录里的 .html 会被 Hugo 当成文章，所以存成 .html.raw，由 downloads.html 模板以 .html 的名字发布
-    for kind, ext, saved in (("html", ".html", ".html.raw"), ("pdf", ".pdf", ".pdf")):
+    for kind, ext in (("html", ".html"), ("pdf", ".pdf")):
         path = os.path.join(downloads, stem + ext)
         if not os.path.exists(path) or sums.get(stem + ext) != sha256(path):
             raise Problem(f"Release 附件 {stem + ext} 缺失，或和 SHA256SUMS 不一致")
-        shutil.copyfile(path, os.path.join(vdir, "files", stem + saved))
-        dl[kind] = {"file": f"files/{stem + saved}", "bytes": os.path.getsize(path), "sha256": sums[stem + ext]}
+        dl[kind] = {"url": asset_url(name, stem + ext), "bytes": os.path.getsize(path), "sha256": sums[stem + ext]}
     index = read(vdir, "_index.md")
     write(index.replace("\n---\n", f"\ndownloads: {json.dumps(dl, ensure_ascii=False)}\n---\n", 1), vdir, "_index.md")
     # 两边各自分章，目录必须相同
@@ -226,8 +239,8 @@ def recheck(name, entry, blog=BLOG):
         if entry["downloads"] == "release":
             dl = os.path.join(tmp, "dl")
             fetch_downloads(entry["tag"], dl)
-            out += [f"{name}：{d['file']} 和 Release 附件不同" for d in fm["downloads"].values()
-                    if sha256(dl, os.path.basename(d["file"]).removesuffix(".raw")) != d["sha256"]]
+            out += [f"{name}：{d['url']} 和导入时记下的 sha256 不同" for d in fm["downloads"].values()
+                    if sha256(dl, os.path.basename(d["url"])) != d["sha256"]]
     return out
 
 
@@ -248,6 +261,7 @@ def main():
             sys.exit("\n".join(problems) or None)
         with tempfile.TemporaryDirectory() as tmp:
             src, dl = os.path.join(tmp, "src"), os.path.join(tmp, "dl")
+            check_public(a.tag)
             commit = fetch(a.tag, src)
             fetch_downloads(a.tag, dl)
             sync(a.tag, src, commit, dl)

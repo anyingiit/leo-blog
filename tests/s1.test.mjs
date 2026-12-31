@@ -1,6 +1,7 @@
 // S-1 译本的全文下载（完整 HTML + PDF）和与主题的契约：用测试样例（tests/fixtures/s1-preview，挂在 /s1-test/）检查
 //   - 下载入口出现在该出现的地方，都是直链、没有任何门槛（不弹窗、不要求同意、不登录）
 //   - 冻结文件原样发布（和 front matter 的 sha256 一致）；没有下载文件的版本不显示下载入口
+//   - 文件在译文仓库 Release 的版本（v2.0.2 起，样例 v0.8）链到那边，本站不存副本，也不给「在浏览器打开」
 //   - 完整 HTML 是单文件、首末都有译者声明；下载文件不进搜索引擎（_headers）
 //   - 手机和电脑上都没有横向滚动，全屏阅读的目录面板里有下载链接
 //   - 显示原版页的页面（含完整 HTML）都关掉了 iOS 的文字自动放大，否则手机上原版页的文字互相重叠
@@ -11,13 +12,14 @@ import { readFileSync, readdirSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { join } from "node:path";
 import { chromium, devices } from "playwright";
-import { build, serve, root } from "./helpers.mjs";
+import { build, serve, root, s1Versions } from "./helpers.mjs";
 
 const FIX = join(root, "tests/fixtures/s1-preview/versions/v1.0");
 const NAME = "anthropic-s1-zh-unofficial-v1.0";
 const LATEST = readFileSync(join(root, "content/translations/anthropic-s1/_index.md"), "utf8").match(/^latest: (\S+)$/m)[1];
 const fm = readFileSync(join(FIX, "_index.md"), "utf8");
 const downloads = JSON.parse(fm.match(/^downloads: (.+)$/m)[1]);
+const STORED = s1Versions().filter((s) => s.stored).map(({ v, downloads: d }) => `/translations/anthropic-s1/${v}/` + d.html.file.replace(/\.raw$/, ""));
 
 let site, server, browser;
 before(async () => {
@@ -72,6 +74,23 @@ test("没有下载文件的版本不显示下载入口，博客也不自己生�
   assert.deepEqual(files(site.out).filter((f) => f.endsWith("full.html")), []);
 });
 
+test("下载文件在译文仓库 Release 的版本：卡片、版本条、版本表都链到那边，本站不发布副本；附件不能在浏览器里打开，所以只给下载", () => {
+  const rel = "https://github.com/anyingiit/anthropic-s1-zh/releases/", file = `${rel}download/v0.8/anthropic-s1-zh-unofficial-v0.8`;
+  for (const page of ["s1-test/v0.8/index.html", "s1-test/v0.8/cover/index.html", "s1-test/index.html"]) {
+    const h = read(page);
+    for (const ext of ["html", "pdf"]) {
+      const as = links(h, new RegExp(`href="?${file}\\.${ext}["> ]`));
+      assert.ok(as.length >= 1, `${page} ${ext}`);
+      for (const a of as) assert.doesNotMatch(a, /target=|\bdownload=/, page);
+    }
+  }
+  const card = read("s1-test/v0.8/index.html");
+  assert.doesNotMatch(card, /在浏览器打开/);
+  assert.match(card, new RegExp(`<a href="?${rel}tag/v0\\.8"?>GitHub Release</a>`));
+  assert.match(card, /3\.5 MB[\s\S]*4\.5 MB[\s\S]*SHA-256：HTML <code title="?a{64}"?>a{12}…/);
+  assert.ok(!site.exists("s1-test/v0.8/files"));
+});
+
 test("下载文件不进搜索引擎（Cloudflare Pages _headers）", () => {
   const h = read("_headers");
   for (const path of ["/:root/:version/files/*", "/:section/:root/:version/files/*"]) {
@@ -100,10 +119,7 @@ for (const [name, opts] of [["手机", devices["iPhone 13"]], ["电脑", { viewp
 // 所以直接检查每个显示原版页的页面都关掉了它：站内页靠 PaperMod 的 reset.css，独立的完整 HTML
 // （每个版本的冻结文件）要自己设
 test("手机：显示原版页的页面都关掉了 iOS 的文字自动放大（text-size-adjust: 100%）", async () => {
-  const real = readdirSync(join(root, "content/translations/anthropic-s1")).filter((d) => /^v\d/.test(d)).map((v) => {
-    const d = JSON.parse(readFileSync(join(root, "content/translations/anthropic-s1", v, "_index.md"), "utf8").match(/^downloads: (.+)$/m)[1]);
-    return `/translations/anthropic-s1/${v}/` + d.html.file.replace(/\.raw$/, "");
-  });
+  const real = STORED;
   assert.ok(real.length >= 2, "v1.0、v1.1 都要检查");
   const ctx = await browser.newContext(devices["iPhone 13"]);
   const page = await ctx.newPage();
@@ -122,10 +138,7 @@ test("手机：显示原版页的页面都关掉了 iOS 的文字自动放大（
 // 完整 HTML 原样提供：和 SEC 原文 HTML 一样不设 viewport、不用脚本缩放，手机浏览器按电脑网页整页缩小。
 // 自己用 zoom 缩到屏宽时 iPhone 会把原文表格的 1pt 细线画成 0 宽（2026-10-28），用户要求与原页一致、不做额外适配
 test("完整 HTML（每个冻结文件）都不设 viewport、不自己缩放", () => {
-  const pages = readdirSync(join(root, "content/translations/anthropic-s1")).filter((d) => /^v\d/.test(d)).map((v) => {
-    const d = JSON.parse(readFileSync(join(root, "content/translations/anthropic-s1", v, "_index.md"), "utf8").match(/^downloads: (.+)$/m)[1]);
-    return `translations/anthropic-s1/${v}/` + d.html.file.replace(/\.raw$/, "");
-  });
+  const pages = STORED;
   for (const p of [...pages, `s1-test/v1.0/files/${NAME}.html`]) {
     const h = read(p);
     assert.doesNotMatch(h, /<meta[^>]+name="?viewport/, `${p} 不应设 viewport`);
@@ -148,9 +161,9 @@ test("全屏阅读：目录面板底部有下载链接，不另加按钮", async
 
 test("打印成 PDF 时原文页不被缩小：横版页（792pt 宽）单独用横版纸，其余内容不超出 612pt 纸宽", async () => {
   // 只要有一页比纸宽，Chromium 就把整份文档缩小到放得下它（v1.0 第一次生成的 PDF 因此只有原尺寸的 77%）
-  const full = `translations/anthropic-s1/${LATEST}/files/anthropic-s1-zh-unofficial-${LATEST}.html`;
+  const full = STORED.at(-1);
   const page = await browser.newPage({ viewport: { width: 816, height: 1056 } });
-  await page.goto(server.url + "/" + full, { waitUntil: "load" });
+  await page.goto(server.url + full, { waitUntil: "load" });
   await page.emulateMedia({ media: "print" });
   const r = await page.evaluate(() => {
     const wide = [...document.querySelectorAll(".s1-sheet")].filter((s) => s.offsetWidth > 816);

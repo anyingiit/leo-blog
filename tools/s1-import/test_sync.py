@@ -2,10 +2,11 @@
 
     python3 -m unittest discover -s tools/s1-import -v
 
-test_nobody_edited_translations 不通过，说明有人直接改了博客里的译文、配图或下载文件。
+test_nobody_edited_translations 不通过，说明有人直接改了博客里的译文、配图或早期版本的下载文件。
 译文只能在译文仓库 anthropic-s1-zh 里改、发新版本，再用 sync.py 导入。
 """
-import hashlib, json, os, shutil, sys, tempfile, unittest
+import hashlib, io, json, os, shutil, sys, tempfile, unittest, urllib.error
+from unittest import mock
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import sync  # noqa: E402
@@ -31,6 +32,12 @@ class Repository(unittest.TestCase):
                 self.assertRegex(v["tag"], r"^v\d+\.\d+\.\d+$")
                 self.assertRegex(v["commit"], r"^[0-9a-f]{40}$")
                 self.assertIn(v["downloads"], ("blog", "release"))
+                # blog：文件在博客里；release：只有指向译文仓库 Release 的链接
+                vdir = os.path.join(sync.BLOG, sync.ROOT, name)
+                where = {"blog": "file", "release": "url"}[v["downloads"]]
+                for d in sync.front(sync.read(vdir, "_index.md"))["downloads"].values():
+                    self.assertEqual(set(d), {where, "bytes", "sha256"})
+                self.assertEqual(os.path.isdir(os.path.join(vdir, "files")), where == "file")
 
 
 class Sync(unittest.TestCase):
@@ -83,8 +90,10 @@ class Sync(unittest.TestCase):
         self.run_sync()
         fm = sync.front(sync.read(self.root, "v1.0.1/_index.md"))
         self.assertEqual((fm["form"], fm["date"], fm["notes"]), ("424B4", "2026-01-04", "改错字"))
-        self.assertEqual(fm["downloads"]["pdf"], {"file": "files/anthropic-s1-zh-unofficial-v1.0.1.pdf", "bytes": 3, "sha256": sha("pdf")})
-        self.assertEqual(sync.read(self.root, "v1.0.1/files/anthropic-s1-zh-unofficial-v1.0.1.html.raw"), DOWNLOAD)
+        url = "https://github.com/anyingiit/anthropic-s1-zh/releases/download/v1.0.1/anthropic-s1-zh-unofficial-v1.0.1"
+        self.assertEqual(fm["downloads"], {"html": {"url": url + ".html", "bytes": len(DOWNLOAD.encode()), "sha256": sha(DOWNLOAD)},
+                                           "pdf": {"url": url + ".pdf", "bytes": 3, "sha256": sha("pdf")}})
+        self.assertFalse(os.path.exists(os.path.join(self.root, "v1.0.1/files")), "下载文件不进博客")
         self.assertEqual(sync.read(self.blog, sync.IMAGES, "chart.jpg"), "zh", "有中文版的配图用中文版")
         index = sync.read(self.root, "_index.md")
         self.assertIn("latest: v1.0.1\n", index)
@@ -116,6 +125,15 @@ class Sync(unittest.TestCase):
         self.release(DOWNLOAD)
         sync.write("别的", self.dl, "anthropic-s1-zh-unofficial-v1.0.1.pdf")
         self.refuses("和 SHA256SUMS 不一致")
+
+    def test_refuses_private_release(self):
+        """博客直接链到 Release：不登录下载不了（仓库没公开、附件不在）就不导入"""
+        with mock.patch("urllib.request.urlopen", return_value=io.BytesIO()) as get:
+            sync.check_public("v1.0.1")
+        self.assertEqual([c.args[0].rsplit("/", 1)[1] for c in get.call_args_list], [f"anthropic-s1-zh-unofficial-v1.0.1.{e}" for e in ("html", "pdf")])
+        with mock.patch("urllib.request.urlopen", side_effect=urllib.error.HTTPError("u", 404, "Not Found", {}, io.BytesIO())):
+            with self.assertRaisesRegex(sync.Problem, "公开"):
+                sync.check_public("v1.0.1")
 
 
 if __name__ == "__main__":
