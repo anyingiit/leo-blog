@@ -16,6 +16,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- 文字重叠检查覆盖 WebKit（≈Safari）：`tests/s1-overlap.test.mjs` 在 Chromium 和 WebKit 里各查一遍；`tests/site.test.mjs` 新增规则，逐行量文字位置的测试都必须两种内核都跑（S-1 v1.1 的重叠只在 Safari 上出现，只用 Chromium 的检查漏掉了）。
 - 依赖升级：pypdf 6.21.4 → 7.4.2、pikepdf 10.17.0 → 10.19.0、PyYAML 6.0.3 → 6.0.5、wrangler 4.155.0 → 4.177.0；新增一条测试，用已发布的 PDF 检查写 PDF 的步骤。
 - Anthropic 招股书译本发布 v2.0.2（译文仓库 anthropic-s1-zh v2.0.2：译文 HTML 和 Markdown 开头加上译者声明（非官方、AI 翻译），译文和版式不变），v2.0.1 保留为历史版本。
 - 招股书译本从 v2.0.2 起，全文下载（HTML、PDF）链接到译文仓库的 GitHub Release，博客只存在线阅读的内容，不再复制下载文件；Release 附件不能在浏览器里直接打开，所以这些版本没有「在浏览器打开」。v2.0.1 及更早的版本不变。
