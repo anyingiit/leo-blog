@@ -110,8 +110,8 @@ async function overlaps(file, spacings, maxPages = Infinity) {
 
 test("测试用的中文字体子集包含最新版本用到的全部字符", () => {
   const have = new Set(readFileSync(join(FONTS, "noto-cjk/chars.txt"), "utf8"));
-  const text = readFileSync(latest, "utf8").replace(/data:[^"') ]+/g, "").replace(/<[^>]+>/g, "")
-    .replace(/&(#\d+|#x[0-9a-f]+|[a-z]+);/gi, "");
+  // 只取标签之间的文字（属性里的不显示，不用查）
+  const text = [...readFileSync(latest, "utf8").matchAll(/>([^<]+)/g)].map((m) => m[1]).join("");
   const missing = [...new Set(text)].filter((c) => /[\u2e80-\u9fff\uff00-\uffef\u3000-\u303f]/.test(c) && !have.has(c));
   assert.deepEqual(missing, [], "按 tests/fixtures/fonts/README.md 重新生成字体子集");
 });
