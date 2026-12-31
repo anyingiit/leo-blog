@@ -298,8 +298,8 @@ test("预览构建（非 main 分支）里的链接指向预览地址，main 分
 
 // 站点生成的所有 .html（含下载文件），路径相对于输出目录
 const htmlFiles = (dir) => readdirSync(dir, { recursive: true }).filter((f) => f.endsWith(".html"));
-// 原样提供的下载文件（S-1 冻结 HTML、双语译文全文）和 S-1 的单文件完整 HTML
-const isDownload = (f) => /(^|\/)files\//.test(f) || f.endsWith("/full.html");
+// 原样提供的下载文件（S-1 冻结 HTML、双语译文全文）
+const isDownload = (f) => /(^|\/)files\//.test(f);
 const BEACON = "static.cloudflareinsights.com/beacon.min.js";
 
 test("访问统计只在正式站加载：main 分支每个站点页面都有，下载文件、预览站、本地构建都没有", () => {

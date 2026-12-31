@@ -25,10 +25,10 @@ const ENGINES = ["chromium", "webkit"];
 // 版本 front matter 里的章节表（含页码）是目录、翻章、跳页的依据
 const vfm = readFileSync(join(root, "content/translations/anthropic-s1", LATEST, "_index.md"), "utf8");
 const chapters = JSON.parse(vfm.match(/^chapters: (.+)$/m)[1]).filter((c) => c.included);
-// 已发布（release.py 冻结）的版本有 downloads：完整 HTML 和 PDF 在 files/ 下；还没发布时只有模板生成的 full.html、没有 PDF。两种状态都要能测
-const downloads = JSON.parse(vfm.match(/^downloads: (.+)$/m)?.[1] ?? "null");
-const HTML_URL = downloads ? V + downloads.html.file.replace(/\.raw$/, "") : V + "full.html";
-const PDF_URL = downloads ? V + downloads.pdf.file : null;
+// 完整 HTML 和 PDF 从译文仓库复制来，在版本目录的 files/ 下
+const downloads = JSON.parse(vfm.match(/^downloads: (.+)$/m)[1]);
+const HTML_URL = V + downloads.html.file.replace(/\.raw$/, "");
+const PDF_URL = V + downloads.pdf.file;
 const TOTAL = chapters.at(-1).pages[1];
 
 let site, server;
@@ -236,8 +236,7 @@ test("29 个章节页：面包屑、「原文第 a–b 页」、上一章/下一
     // 版本条里一行全文下载（HTML 新标签页打开、PDF 直接下载）
     const vbar = h.match(/<div class="?s1-vbar"?>([\s\S]*?)<\/div>/)[1];
     assert.match(vbar, new RegExp(`<a href="?${HTML_URL}"? target="?_blank`), p);
-    if (PDF_URL) assert.match(vbar, new RegExp(`<a href="?${PDF_URL}"? download=`), p);
-    else assert.doesNotMatch(vbar, /\.pdf/, p);
+    assert.match(vbar, new RegExp(`<a href="?${PDF_URL}"? download=`), p);
     assert.match(h, new RegExp(`s1-chapter[^>]+data-first-page="?${c.pages[0]}"?`), p);
     // 原版：每页一张 .s1-sheet，页数等于页码范围；重排：每页末尾一条「原文第 N 页」，N 在本章范围内递增
     const tpl = h.split(/<template class="?s1-original-tpl"?>/)[1].split("</template>")[0];
@@ -330,12 +329,10 @@ for (const engine of ENGINES) {
     await tab.waitForURL((u) => u.pathname === HTML_URL, { waitUntil: "commit" });
     await tab.close();
     assert.equal(new URL(page.url()).pathname, R, "原页面不动");
-    if (PDF_URL) {
-      const [dl] = await Promise.all([page.waitForEvent("download"), page.locator(".s1-dl-card a", { hasText: "下载 .pdf" }).click()]);
-      assert.equal(new URL(dl.url()).pathname, PDF_URL);
-      assert.equal(dl.suggestedFilename(), `anthropic-s1-zh-unofficial-${LATEST}.pdf`);
-      await dl.cancel();
-    } else assert.equal(await page.locator(".s1-dl-card a", { hasText: "下载 .pdf" }).count(), 0, "没发布的版本不应有 PDF");
+    const [dl] = await Promise.all([page.waitForEvent("download"), page.locator(".s1-dl-card a", { hasText: "下载 .pdf" }).click()]);
+    assert.equal(new URL(dl.url()).pathname, PDF_URL);
+    assert.equal(dl.suggestedFilename(), `anthropic-s1-zh-unofficial-${LATEST}.pdf`);
+    await dl.cancel();
     await s.done();
   });
 }
@@ -1037,7 +1034,7 @@ for (const engine of ENGINES) {
     if (!s) return;
     const { page } = s;
     await s.ctx.addInitScript(() => { try { localStorage.setItem("s1-view-narrow", "original"); } catch {} });
-    const versions = VERSIONS.map((v) => { const d = JSON.parse(readFileSync(join(root, "content/translations/anthropic-s1", v, "_index.md"), "utf8").match(/^downloads: (.+)$/m)?.[1] ?? "null"); return R + v + "/" + (d ? d.html.file.replace(/\.raw$/, "") : "full.html"); });
+    const versions = VERSIONS.map((v) => { const d = JSON.parse(readFileSync(join(root, "content/translations/anthropic-s1", v, "_index.md"), "utf8").match(/^downloads: (.+)$/m)[1]); return R + v + "/" + d.html.file.replace(/\.raw$/, ""); });
     for (const p of [...versions, V + "financial-statements-2/", V + "financial-statements-2/?read=1"]) {
       await s.go(p);
       const z = await page.evaluate(() => ({ zoom: document.querySelector(".s1-sheets-inner").style.zoom, viewport: !!document.querySelector("meta[name=viewport]"), scale: visualViewport.scale }));

@@ -1,6 +1,6 @@
 // S-1 译本的全文下载（完整 HTML + PDF）和与主题的契约：用测试样例（tests/fixtures/s1-preview，挂在 /s1-test/）检查
 //   - 下载入口出现在该出现的地方，都是直链、没有任何门槛（不弹窗、不要求同意、不登录）
-//   - 已发布版本的冻结文件原样发布（和 front matter 的 sha256 一致），未发布版本只有模板生成的 full.html
+//   - 冻结文件原样发布（和 front matter 的 sha256 一致）；没有下载文件的版本不显示下载入口
 //   - 完整 HTML 是单文件、首末都有译者声明；下载文件不进搜索引擎（_headers）
 //   - 手机和电脑上都没有横向滚动，全屏阅读的目录面板里有下载链接
 //   - 显示原版页的页面（含完整 HTML）都关掉了 iOS 的文字自动放大，否则手机上原版页的文字互相重叠
@@ -40,8 +40,6 @@ test("已发布版本的冻结文件原样发布，内容和 front matter 的 sh
   // 完整 HTML 在内容目录里是 .html.raw（免得被 Hugo 当成文章），只以 .html 的名字发布一份
   assert.ok(!site.exists(`s1-test/v1.0/files/${NAME}/index.html`));
   assert.deepEqual(files(site.out).filter((f) => f.endsWith(".raw")), []);
-  // 已发布的版本不再从模板生成 full.html
-  assert.ok(!site.exists("s1-test/v1.0/full.html"));
 });
 
 test("章节的 original.html 只在模板里读取，不单独发布", () => {
@@ -69,16 +67,9 @@ test("下载入口：译本首页和版本页是卡片，章节版本条、版�
   assert.doesNotMatch(read("s1-test/v1.0/index.html"), /class="?s1-dl-line/);
 });
 
-test("未发布的版本：模板生成单文件 full.html，入口只给 HTML", () => {
-  const h = read("s1-test/v0.9/full.html");
-  assert.match(h, /<html[^>]* data-standalone/);
-  assert.match(h, /<meta name="?robots"? content="?noindex/);
-  assert.equal(h.split("人工没有检查、也没有能力检查译文与原文的一致性").length - 1, 2, "首末各一份完整声明");
-  assert.doesNotMatch(h, /<(img|script|iframe)[^>]+src="?(https?:|\/\/|\/)/);
-  assert.doesNotMatch(h, /<link[^>]+rel="?stylesheet/);
-  const page = read("s1-test/v0.9/index.html");
-  assert.ok(links(page, /href="?\/s1-test\/v0\.9\/full\.html/).length >= 1);
-  assert.doesNotMatch(page, /v0\.9\/files\//);
+test("没有下载文件的版本不显示下载入口，博客也不自己生成", () => {
+  assert.doesNotMatch(read("s1-test/v0.9/index.html"), /class="?s1-dl-(cards|line)|v0\.9\/files\//);
+  assert.deepEqual(files(site.out).filter((f) => f.endsWith("full.html")), []);
 });
 
 test("下载文件不进搜索引擎（Cloudflare Pages _headers）", () => {
@@ -94,7 +85,7 @@ for (const [name, opts] of [["手机", devices["iPhone 13"]], ["电脑", { viewp
     const page = await ctx.newPage();
     const errors = [];
     page.on("pageerror", (e) => errors.push(e.message));
-    for (const p of ["/s1-test/", "/s1-test/v1.0/", "/s1-test/v1.0/cover/", `/s1-test/v1.0/files/${NAME}.html`, "/s1-test/v0.9/full.html"]) {
+    for (const p of ["/s1-test/", "/s1-test/v1.0/", "/s1-test/v1.0/cover/", `/s1-test/v1.0/files/${NAME}.html`]) {
       await page.goto(server.url + p, { waitUntil: "load" });
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), p);
     }
@@ -106,17 +97,17 @@ for (const [name, opts] of [["手机", devices["iPhone 13"]], ["电脑", { viewp
 // iOS（Safari 和 X、微信等应用内浏览器都是 WebKit）会把显示得很小的字单独放大（text autosizing）。手机上原版页整体缩小后
 // 正文只有 5px 左右，会被放大一倍；每行的位置和宽度按原尺寸固定，放大的字折成更多行，和下面的行叠在一起（2026-10-28 用户在
 // iPhone 上看到 v1.1 完整 HTML 大面积重叠）。CI 里的 Chromium 和 Linux 版 WebKit 都没有这个功能，截图测不出来，
-// 所以直接检查每个显示原版页的页面都关掉了它：站内页靠 PaperMod 的 reset.css，独立的完整 HTML（模板生成的 full.html
-// 和每个已发布版本的冻结文件）要自己设
+// 所以直接检查每个显示原版页的页面都关掉了它：站内页靠 PaperMod 的 reset.css，独立的完整 HTML
+// （每个版本的冻结文件）要自己设
 test("手机：显示原版页的页面都关掉了 iOS 的文字自动放大（text-size-adjust: 100%）", async () => {
   const real = readdirSync(join(root, "content/translations/anthropic-s1")).filter((d) => /^v\d/.test(d)).map((v) => {
-    const d = JSON.parse(readFileSync(join(root, "content/translations/anthropic-s1", v, "_index.md"), "utf8").match(/^downloads: (.+)$/m)?.[1] ?? "null");
-    return `/translations/anthropic-s1/${v}/` + (d ? d.html.file.replace(/\.raw$/, "") : "full.html");
+    const d = JSON.parse(readFileSync(join(root, "content/translations/anthropic-s1", v, "_index.md"), "utf8").match(/^downloads: (.+)$/m)[1]);
+    return `/translations/anthropic-s1/${v}/` + d.html.file.replace(/\.raw$/, "");
   });
   assert.ok(real.length >= 2, "v1.0、v1.1 都要检查");
   const ctx = await browser.newContext(devices["iPhone 13"]);
   const page = await ctx.newPage();
-  for (const p of [...real, `/s1-test/v1.0/files/${NAME}.html`, "/s1-test/v0.9/full.html", `/translations/anthropic-s1/${LATEST}/cover/`, `/translations/anthropic-s1/${LATEST}/cover/?read=1`]) {
+  for (const p of [...real, `/s1-test/v1.0/files/${NAME}.html`, `/translations/anthropic-s1/${LATEST}/cover/`, `/translations/anthropic-s1/${LATEST}/cover/?read=1`]) {
     await page.goto(server.url + p, { waitUntil: "load" });
     const r = await page.evaluate(() => ({ sheets: document.querySelectorAll(".s1-sheet, template.s1-original-tpl").length, adjust: getComputedStyle(document.documentElement).getPropertyValue("text-size-adjust"), css: [...document.querySelectorAll("style")].map((e) => e.textContent).join("\n"), links: [...document.querySelectorAll("link[rel~=stylesheet]")].map((l) => l.href) }));
     for (const href of r.links) r.css += "\n" + await (await ctx.request.get(href)).text();
@@ -130,12 +121,12 @@ test("手机：显示原版页的页面都关掉了 iOS 的文字自动放大（
 
 // 完整 HTML 原样提供：和 SEC 原文 HTML 一样不设 viewport、不用脚本缩放，手机浏览器按电脑网页整页缩小。
 // 自己用 zoom 缩到屏宽时 iPhone 会把原文表格的 1pt 细线画成 0 宽（2026-10-28），用户要求与原页一致、不做额外适配
-test("完整 HTML（模板生成的和每个冻结文件）都不设 viewport、不自己缩放", () => {
+test("完整 HTML（每个冻结文件）都不设 viewport、不自己缩放", () => {
   const pages = readdirSync(join(root, "content/translations/anthropic-s1")).filter((d) => /^v\d/.test(d)).map((v) => {
-    const d = JSON.parse(readFileSync(join(root, "content/translations/anthropic-s1", v, "_index.md"), "utf8").match(/^downloads: (.+)$/m)?.[1] ?? "null");
-    return `translations/anthropic-s1/${v}/` + (d ? d.html.file.replace(/\.raw$/, "") : "full.html");
+    const d = JSON.parse(readFileSync(join(root, "content/translations/anthropic-s1", v, "_index.md"), "utf8").match(/^downloads: (.+)$/m)[1]);
+    return `translations/anthropic-s1/${v}/` + d.html.file.replace(/\.raw$/, "");
   });
-  for (const p of [...pages, `s1-test/v1.0/files/${NAME}.html`, "s1-test/v0.9/full.html"]) {
+  for (const p of [...pages, `s1-test/v1.0/files/${NAME}.html`]) {
     const h = read(p);
     assert.doesNotMatch(h, /<meta[^>]+name="?viewport/, `${p} 不应设 viewport`);
     assert.doesNotMatch(h, /\.zoom\s*=/, `${p} 不应用脚本缩放`);
@@ -157,7 +148,7 @@ test("全屏阅读：目录面板底部有下载链接，不另加按钮", async
 
 test("打印成 PDF 时原文页不被缩小：横版页（792pt 宽）单独用横版纸，其余内容不超出 612pt 纸宽", async () => {
   // 只要有一页比纸宽，Chromium 就把整份文档缩小到放得下它（v1.0 第一次生成的 PDF 因此只有原尺寸的 77%）
-  const full = [`translations/anthropic-s1/${LATEST}/full.html`, `translations/anthropic-s1/${LATEST}/files/anthropic-s1-zh-unofficial-${LATEST}.html`].find((p) => site.exists(p));
+  const full = `translations/anthropic-s1/${LATEST}/files/anthropic-s1-zh-unofficial-${LATEST}.html`;
   const page = await browser.newPage({ viewport: { width: 816, height: 1056 } });
   await page.goto(server.url + "/" + full, { waitUntil: "load" });
   await page.emulateMedia({ media: "print" });

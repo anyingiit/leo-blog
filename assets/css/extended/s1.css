@@ -65,7 +65,7 @@ body:has(.s1-original:not([hidden])) .main > .s1-chapter { max-width: none; }
 .s1-sheet a { color: #0000ee; text-decoration: underline; box-shadow: none; }
 .s1-sheet img { max-width: none; } /* PaperMod 的 img{max-width:100%} 在没有宽度的绝对定位容器里会把图片算成 0 宽（原文第 2、412 页的黑底图） */
 /* 横版页（792pt 宽，原文的大表格）：缩到和竖版页同宽（818/1058，含 1px 页框），和 PDF 阅读器「适应宽度」一样整页可见。
-   否则手机上右侧约 1/5 要在框内横滑才看得到，全屏阅读里还会把整页撑宽、把顶栏右端推出屏幕。打印时不缩，用横版纸（list.s1full.html） */
+   否则手机上右侧约 1/5 要在框内横滑才看得到，全屏阅读里还会把整页撑宽、把顶栏右端推出屏幕。打印时不缩 */
 @media screen { .s1-sheet[style*="width:792pt"] { zoom: .7732; --s1-zl: .7732; } } /* --s1-zl：横版页里的细线按两层缩放相乘加粗（见下面的细线规则） */
 @media (max-width: 880px) {
   .s1-sheets { margin-inline: calc(var(--gap) * -1); border-radius: 0; }
