@@ -16,6 +16,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- 招股书译本的章节页不再重复博客的译者声明（所有版本）：首页保留完整声明，版本页保留一行可展开的，章节页只有页脚的权利说明。
 - 导入招股书译本时不再检查下载文件里写的网址和联系方式：文件里的声明和链接由译文仓库决定，博客只原样复制。
 - Anthropic 招股书译本只从译文仓库 anthropic-s1-zh 的 tag 导入：`tools/s1-import/sync.py` 复制译文、配图和 Release 里的 HTML/PDF，来源和校验和记在 `sources.json`，CI 会拦住直接改博客译文的提交；博客不再自己生成下载文件（去掉 `full.html` 输出格式和 `release.py` 的发布步骤），已发布的文件和网址不变。
 - Mermaid 改由本站提供（`static/vendor/mermaid/11.17.2/`，文件和 npm 包逐字节相同），Mermaid 不再从 jsDelivr 加载（KaTeX 样式表仍在 jsDelivr）；下载量不变，分块仍按需加载，并设了长期缓存。

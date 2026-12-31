@@ -178,6 +178,7 @@ for (const engine of ENGINES) {
 
 test("译本首页：完整声明、开始阅读按钮到第一章、英文原文链接、目录 29 章、版本表、下载卡片（真实文件；已发布时显示大小和 sha256）", () => {
   const h = read(R);
+  assert.match(h, /<aside class="?s1-notice"?[ >]/);
   assert.match(h, /译者声明（请先阅读）/);
   assert.match(h, /人工没有检查、也没有能力检查译文与原文的一致性/);
   assert.match(h, new RegExp(`<a class="?s1-btn"? href="?${V}${chapters[0].slug}/"?>开始阅读最新版 ${LATEST}</a>`));
@@ -293,17 +294,33 @@ for (const engine of ENGINES) {
   });
 }
 
-// ---------- 章节页：声明、章节目录、上一章/下一章 ----------
+// ---------- 声明、章节目录、上一章/下一章 ----------
 
-test("章节页：简短声明点开后显示完整声明；「章节目录」展开后当前章加粗，点别的章跳过去；页脚上一章/下一章能走通", async (t) => {
+test("每个版本：版本页有一行声明；章节页不重复博客的声明，页脚有非官方说明和下架邮箱", () => {
+  for (const v of VERSIONS) {
+    assert.match(read(`${R}${v}/`), /<aside class="?s1-notice s1-notice-short/, v);
+    const h = read(`${R}${v}/selected-definitions/`);
+    assert.doesNotMatch(h, /class="?s1-notice/, v);
+    assert.match(h, /class="?s1-rights"?>[^<]*非官方 AI 译本[^<]*<a href="?mailto:/, v);
+  }
+});
+
+test("版本页：简短声明点开后显示完整声明", async (t) => {
   const s = await open(t, "chromium");
   const { page } = s;
-  await s.go(V + "selected-definitions/");
+  await s.go(V);
   const full = page.locator(".s1-notice-short .s1-notice-title");
   assert.equal(await full.isVisible(), false);
   await page.locator(".s1-notice-short summary .s1-more").click();
   await full.waitFor({ state: "visible" });
   assert.equal(await page.locator(".s1-notice-short .s1-more").isVisible(), false, "展开后「完整声明」字样隐藏");
+  await s.done();
+});
+
+test("章节页：「章节目录」展开后当前章加粗，点别的章跳过去；页脚上一章/下一章能走通", async (t) => {
+  const s = await open(t, "chromium");
+  const { page } = s;
+  await s.go(V + "selected-definitions/");
   const toc = page.locator(".s1-chtoc");
   await toc.locator("summary").click();
   const cur = toc.locator("li[aria-current] > a");
