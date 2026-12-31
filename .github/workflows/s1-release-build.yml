@@ -1,51 +1,25 @@
-# 临时：在 CI 里运行 tools/s1-import/release.py，生成 v2.0.1 的完整 HTML 和 PDF，作为产物下载后提交到 PR #104。
-# 只在这个临时分支上存在，不合并；用完连分支一起删除。
+# 临时：把已生成的 v2.0.1 下载文件（运行 52927427720 的产物）提交到这个临时分支，供取回核对。不合并；用完连分支一起删除。
 name: S-1 release build
 on:
   push:
     branches: [claude/s1-v2.0.1-release-build]
 permissions:
-  contents: read
+  contents: write
+  actions: read
 jobs:
-  build:
+  commit:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 5
     env:
-      IMAGE: mcr.microsoft.com/playwright:v1.63.0-noble@sha256:eff16c30e6f3f4af0a03fa4b706120d5e9b0891c344a27d64559aff5900a4a27
       VDIR: content/translations/anthropic-s1/v2.0.1
+      GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-          submodules: recursive
-      # 和 v2.0.0 的 PDF 用同样的字体：思源宋体/黑体、Liberation、Inter
-      - name: Fonts
-        run: |
-          sudo apt-get update -qq
-          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq fonts-noto-cjk fonts-noto-cjk-extra fonts-liberation fonts-inter
-          fc-list | grep -E "NotoSerifCJK-(Regular|Bold)|NotoSansCJK-(Regular|Bold)|Inter-(Regular|Bold)|LiberationSerif-Regular" | sort
-      - name: Dependencies
-        run: |
-          python3 -m venv /tmp/venv
-          /tmp/venv/bin/pip install --quiet -r tools/s1-import/requirements.txt
-          npm --prefix tests ci
-          docker pull -q "$IMAGE"
-      - name: Build site
-        run: bash build.sh -d "$GITHUB_WORKSPACE/_site" | tail -20
-      - name: Release files
-        run: |
-          mkdir -p /tmp/bin
-          cat > /tmp/bin/node <<'SH'
-          #!/bin/bash
-          exec docker run --rm --ipc=host --user "$(id -u):$(id -g)" -e HOME=/tmp -v "$GITHUB_WORKSPACE:$GITHUB_WORKSPACE" -w "$PWD" -v /usr/share/fonts:/usr/share/fonts:ro "$IMAGE" node "$@"
-          SH
-          chmod +x /tmp/bin/node
-          PATH="/tmp/bin:$PATH" /tmp/venv/bin/python tools/s1-import/release.py --vdir "$VDIR" --full "$GITHUB_WORKSPACE/_site/translations/anthropic-s1/v2.0.1/full.html"
-          grep '^downloads:' "$VDIR/_index.md"
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: s1-v2.0.1
-          path: |
-            ${{ env.VDIR }}/_index.md
-            ${{ env.VDIR }}/files/
-          retention-days: 3
+      - run: |
+          gh run download 52927427720 -n s1-v2.0.1 -D /tmp/art
+          cp /tmp/art/_index.md "$VDIR/_index.md"
+          mkdir -p "$VDIR/files" && cp /tmp/art/files/* "$VDIR/files/"
+          git add "$VDIR"
+          git diff --cached --stat
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -qm "临时：v2.0.1 下载文件"
+          git push origin HEAD:claude/s1-v2.0.1-release-build
