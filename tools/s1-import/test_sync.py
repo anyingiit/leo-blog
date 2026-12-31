@@ -13,9 +13,7 @@ import sync  # noqa: E402
 MD = "# 封面\n\n![](<图片中文版/chart.jpg>)\n\n<!-- 原文第 1 页 / page 1 -->\n\n# 风险因素\n\n正文 $1\n\n<!-- 原文第 2 页 / page 2 -->\n"
 HTML = ('<div class="outer"><div style="--justify:justify;"><img src="x_files/chart.jpg"></div>'
         '<div style="--justify:justify;"><img src="x_files/logo.png"></div></div>\n</text>')
-DOWNLOAD = ('<link rel="canonical" href="https://example.org/translations/anthropic-s1/v1.0.1/">'
-            '<li><a href="#ch-cover">封面与目录</a><small>第 1 页</small></li><li><a href="#ch-risk-factors">风险因素</a><small>第 2 页</small></li>'
-            '<a href="mailto:me@example.org">me@example.org</a>')
+DOWNLOAD = ('<li><a href="#ch-cover">封面与目录</a><small>第 1 页</small></li><li><a href="#ch-risk-factors">风险因素</a><small>第 2 页</small></li>')
 
 
 def sha(text):
@@ -51,7 +49,6 @@ class Sync(unittest.TestCase):
         os.makedirs(self.root + "/v0.9")
         sync.write("x", self.root, "v0.9/_index.md")
         sync.write("intro\n\nCurrent version: v1.0 (old).\n", self.root, "_index.en.md")
-        sync.write("baseURL: https://example.org/\nparams:\n  s1Contact: me@example.org\n", self.blog, "hugo.yaml")
         sync.write("## [Unreleased]\n\n### Changed\n\n- 旧的一条\n", self.blog, "CHANGELOG.md")
         lock = {"versions": {v: {"tag": v, "digest": sync.digest(self.blog, v)} for v in ("v0.9", "v1.0")}}
         sync.write(json.dumps(lock), self.blog, sync.LOCK)
@@ -116,8 +113,6 @@ class Sync(unittest.TestCase):
         sync.write(MD, self.src, "translation/t.md")
         self.release(DOWNLOAD.replace("风险因素", "风险"))
         self.refuses("目录和博客分出的章节不同")
-        self.release(DOWNLOAD.replace("me@example.org", "you@example.org"))
-        self.refuses("mailto:me@example.org")
         self.release(DOWNLOAD)
         sync.write("别的", self.dl, "anthropic-s1-zh-unofficial-v1.0.1.pdf")
         self.refuses("和 SHA256SUMS 不一致")

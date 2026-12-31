@@ -127,8 +127,9 @@ def convert(src, name, params, titles, root, images):
 
 # ---- 导入 ----
 
-def add_downloads(vdir, name, downloads, contact, base):
-    """放入 Release 的单文件 HTML 和 PDF（核对 SHA256SUMS），把大小和校验和写进版本页"""
+def add_downloads(vdir, name, downloads):
+    """放入 Release 的单文件 HTML 和 PDF（核对 SHA256SUMS），把大小和校验和写进版本页。
+    文件里写什么声明、放什么链接由译文仓库决定，这里原样复制；Release 的其他附件（如 Markdown）不用"""
     stem = f"anthropic-s1-zh-unofficial-{name}"
     sums = {f: s for s, f in (line.split() for line in read(downloads, "SHA256SUMS").splitlines())}
     os.makedirs(os.path.join(vdir, "files"))
@@ -142,15 +143,12 @@ def add_downloads(vdir, name, downloads, contact, base):
         dl[kind] = {"file": f"files/{stem + saved}", "bytes": os.path.getsize(path), "sha256": sums[stem + ext]}
     index = read(vdir, "_index.md")
     write(index.replace("\n---\n", f"\ndownloads: {json.dumps(dl, ensure_ascii=False)}\n---\n", 1), vdir, "_index.md")
-    # 两边各自分章，目录必须相同；网址和下架联系方式要和博客的设置相同
+    # 两边各自分章，目录必须相同
     html = read(downloads, stem + ".html")
     toc = [(slug, title) for slug, title in re.findall(r'<li><a href="#ch-([^"]+)">([^<]+)</a>', html)]
     mine = [(c["slug"], c["title"]) for c in front(index)["chapters"]]
     if toc != mine:
         raise Problem(f"下载文件的目录和博客分出的章节不同：{sorted(set(toc) ^ set(mine))[:4]}")
-    for text in (f'rel="canonical" href="{base}translations/anthropic-s1/{name}/"', f"mailto:{contact}"):
-        if text not in html:
-            raise Problem(f"下载文件里没有 {text}：译文仓库 metadata.json 的 online_url、contact 要和 hugo.yaml 一致")
 
 
 def set_latest(blog, name, meta):
@@ -183,14 +181,12 @@ def sync(tag, src, commit, downloads, blog=BLOG):
     sha = source_sha(src)
     params = {"filed": s["filed_date"], "captured": s["captured_at"], "source": s["url"], "form": s["form_type"],
               "date": tr["released"], "notes": tr["summary"], "weight": 1}
-    hugo = read(blog, "hugo.yaml")
-    contact, base = (re.search(rf"^\s*{k}: (\S+)", hugo, re.M).group(1) for k in ("s1Contact", "baseURL"))
     # 先在临时目录里做完、检查完，再放进博客，中途失败不会留下半个版本
     with tempfile.TemporaryDirectory() as tmp:
         images = os.path.join(tmp, "img")
         shutil.copytree(os.path.join(blog, IMAGES), images)
         convert(src, tag, params, tr.get("chapter_titles", {}), tmp, images)
-        add_downloads(os.path.join(tmp, tag), tag, downloads, contact, base.rstrip("/") + "/")
+        add_downloads(os.path.join(tmp, tag), tag, downloads)
         for i in used_images(os.path.join(tmp, tag)):
             if not os.path.exists(os.path.join(blog, IMAGES, i)):
                 shutil.copyfile(os.path.join(images, i), os.path.join(blog, IMAGES, i))
