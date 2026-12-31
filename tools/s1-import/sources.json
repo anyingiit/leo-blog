@@ -44,13 +44,13 @@
     },
     "v2.0.1": {
       "tag": "v2.0.1",
-      "commit": "f2046b6271299b9dc8db80d6f7d908ee4ded6215",
+      "commit": "ecb524b5999555b3bdd7dfb8dd5c5a432da9fc26",
       "sha256": {
         "html": "712afb046f7693f435eab4abe5663b7e482794c6a7ed3c8b441ce5044d6d9180",
         "markdown": "0276e650e6607447c96dccbbd48d3cf02d05ffd40f31436f7285a9deb8fe1dd3"
       },
       "downloads": "blog",
-      "digest": "27a72026f038f6c09fcfd91d25f4dbf6ffd8218ddea9c6b970b4136ff52d25df"
+      "digest": "6c24f25767337d17b8333697a4c10867c1615bbe60cfde89f7b6619b8db8276e"
     }
   }
 }
