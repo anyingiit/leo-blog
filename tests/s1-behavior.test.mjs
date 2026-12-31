@@ -198,6 +198,12 @@ test("译本首页：完整声明、开始阅读按钮到第一章、英文原�
   assert.match(row, new RegExp(`<a href="?${V}"?>${LATEST}</a> <span class="?s1-vtag s1-latest"?>最新</span>`));
   assert.match(row, /2026-10-26(?:<\/span>)? 16:16 UTC/); // 日期包在不换行的 span 里
   assert.match(row, /class="?s1-dl-col"?><span class="?s1-dl-line/);
+  // 按版本号从新到旧排：同一天发布的版本 weight 和日期都一样，也不能把旧的排在前面
+  const num = (v) => v.slice(1).split(".").map(Number);
+  const newestFirst = [...VERSIONS].sort((a, b) => { const x = num(a), y = num(b); return y[0] - x[0] || y[1] - x[1] || (y[2] ?? -1) - (x[2] ?? -1); });
+  const order = (html) => [...html.matchAll(/<a href="?([^" >]+)"?>(v[\d.]+)<\/a>/g)].map((m) => m[2]);
+  assert.deepEqual(order(row.split("</table>")[0]), newestFirst, "版本表的顺序");
+  if (VERSIONS.length > 1) assert.deepEqual(order(read(V).match(/class="?s1-vmenu[\s\S]*?<\/details>/)[0]), newestFirst, "版本菜单的顺序");
   // 下载卡片：链接对、本站的文件都在，显示大小和 sha256 前 12 位
   for (const [kind, d] of Object.entries(downloads)) {
     const url = fileUrl(LATEST, d);
