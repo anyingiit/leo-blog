@@ -23,7 +23,8 @@ const NAME = `anthropic-s1-zh-unofficial-${LATEST}`;
 const CONTENT = join(root, "content", V);
 // 最新版本的 SEC 原文（版本页 front matter 的 source）；原版里的 SEC 链接都在同一个提交目录下
 const SOURCE = JSON.parse(readFileSync(join(CONTENT, "_index.md"), "utf8").match(/^source: (".+")$/m)[1]);
-const SEC = new RegExp(`^${SOURCE.replace(/[^/]+$/, "").replace(/[.]/g, "\\.")}[a-z0-9-]+\\.htm$`);
+const SEC_DIR = SOURCE.replace(/[^/]+$/, "");
+const SEC = { test: (url) => url.startsWith(SEC_DIR) && /^[a-z0-9-]+\.htm$/.test(url.slice(SEC_DIR.length)) };
 
 // 章节：content 里的目录（按 weight 排序），标题和原文页范围取自 front matter
 const chapters = readdirSync(CONTENT)
