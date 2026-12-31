@@ -1,0 +1,56 @@
+{
+  "_": "每个译本版本的来源，由 sync.py 写入，不要手改。downloads：release = 译文仓库 Release 的附件；blog = 早期版本，当时由博客生成",
+  "repo": "anyingiit/anthropic-s1-zh",
+  "versions": {
+    "v1.0": {
+      "tag": "v1.0.0",
+      "commit": "795795b00e9f184972a8104f2169a94bbcd4b15b",
+      "sha256": {
+        "html": "93ec52c35e40e4c37b746a9cd77c10953e4f2712b0218c77bc3386e7df054793",
+        "markdown": "1fcb3ae64f96d0980f5ef8a451ded030d432080baad1308e1f5d81150980cfd1"
+      },
+      "downloads": "blog",
+      "digest": "8aa78ca99cc747d075df48da33b0115ddabfa5c763943ff42179ef13df97daac"
+    },
+    "v1.1": {
+      "tag": "v1.1.0",
+      "commit": "ea84712d6e2a5bab8df92c86526f1f303249dc51",
+      "sha256": {
+        "html": "9ca4999aba6b72a777e2894b9e4bba516f57a01c685add016afda0186700f46c",
+        "markdown": "70e79ff164bffc93a89fcc0b2519de0cb18ee8959568724d6b8d50b9c64dc2d9"
+      },
+      "downloads": "blog",
+      "digest": "897e87233b99b32e3eabea2bfea3713bd359f0b693b22f1dfb862f1314e41fa5"
+    },
+    "v1.1.1": {
+      "tag": "v1.1.1",
+      "commit": "41ece0da9caed801c0091046e6ee0c56aa887237",
+      "sha256": {
+        "html": "5abaa2f7f8c03f06c7b2df98fcfc2c861bf59dc539fca0bbbab2599f57af1e22",
+        "markdown": "70e79ff164bffc93a89fcc0b2519de0cb18ee8959568724d6b8d50b9c64dc2d9"
+      },
+      "downloads": "blog",
+      "digest": "add1de16ceeb1b5f1ac95f83b034db25b731d746f4c40f371acb0c1caecdef14"
+    },
+    "v2.0.0": {
+      "tag": "v2.0.0",
+      "commit": "d63f58b709c6acdb29f481bcef6eacf655ca7d0e",
+      "sha256": {
+        "html": "d4b81ae96d6b38476aebb0f4ce0788be5495c6a251432205d36a1e8c70f218ae",
+        "markdown": "0276e650e6607447c96dccbbd48d3cf02d05ffd40f31436f7285a9deb8fe1dd3"
+      },
+      "downloads": "blog",
+      "digest": "afdc370887a70176dc9be259587bc5e7924e8beedf053dca5a9ccebd76c54998"
+    },
+    "v2.0.1": {
+      "tag": "v2.0.1",
+      "commit": "f2046b6271299b9dc8db80d6f7d908ee4ded6215",
+      "sha256": {
+        "html": "712afb046f7693f435eab4abe5663b7e482794c6a7ed3c8b441ce5044d6d9180",
+        "markdown": "0276e650e6607447c96dccbbd48d3cf02d05ffd40f31436f7285a9deb8fe1dd3"
+      },
+      "downloads": "blog",
+      "digest": "27a72026f038f6c09fcfd91d25f4dbf6ffd8218ddea9c6b970b4136ff52d25df"
+    }
+  }
+}
