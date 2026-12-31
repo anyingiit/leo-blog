@@ -6,17 +6,18 @@
 //
 // 结果取决于字宽，所以不用机器上装的字体：页面用到的每个字体名都换成 tests/fixtures/fonts 里的文件
 // （Georgia → 字宽相同的 Gelasio，Times New Roman/Helvetica → Liberation，中文 → Noto CJK 子集，见那里的 README），
-// 本地和 CI 结果一致。再给译文文字块加 0.02em 字距，模拟比测量时略宽的字体。最新版本的冻结 HTML 在原字距和加宽后都必须 0 处重叠；
+// 本地和 CI 结果一致。再给译文文字块加 0.02em 字距，模拟比测量时略宽的字体。本站存着的最新一份冻结 HTML 在原字距和加宽后都必须 0 处重叠
+// （v2.0.2 起下载文件在译文仓库的 Release，由那边的 CI 做同样的检查）；
 // 反向验证：同样的检查在 v1.1 上要找出已知的 3 处（第 1 页两处、第 2 页标题一处），证明它查得出问题。
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { chromium } from "playwright";
-import { root } from "./helpers.mjs";
+import { root, s1Versions } from "./helpers.mjs";
 
 const S1 = join(root, "content/translations/anthropic-s1");
-const LATEST = readFileSync(join(S1, "_index.md"), "utf8").match(/^latest: (\S+)$/m)[1];
+const LATEST = s1Versions().findLast((s) => s.stored).v;
 const frozen = (v) => join(S1, v, "files", `anthropic-s1-zh-unofficial-${v}.html.raw`);
 const FONTS = join(root, "tests/fixtures/fonts");
 const W = [[400, "normal"], [700, "normal"], [400, "italic"], [700, "italic"]];
@@ -103,7 +104,7 @@ async function overlaps(file, spacings, maxPages = Infinity) {
   return out;
 }
 
-test("测试用的中文字体子集包含最新版本用到的全部字符", () => {
+test(`测试用的中文字体子集包含 ${LATEST} 用到的全部字符`, () => {
   const have = new Set(readFileSync(join(FONTS, "noto-cjk/chars.txt"), "utf8"));
   // 只取标签之间的文字（属性里的不显示，不用查）
   const text = [...readFileSync(latest, "utf8").matchAll(/>([^<]+)/g)].map((m) => m[1]).join("");
@@ -111,7 +112,7 @@ test("测试用的中文字体子集包含最新版本用到的全部字符", ()
   assert.deepEqual(missing, [], "按 tests/fixtures/fonts/README.md 重新生成字体子集");
 });
 
-test(`最新版本 ${LATEST} 的原版版式：文字不互相压住，字体略宽（+0.02em）时也不会`, async () => {
+test(`${LATEST} 的原版版式：文字不互相压住，字体略宽（+0.02em）时也不会`, async () => {
   const r = await overlaps(latest, ["0", "0.02em"]);
   assert.deepEqual(r["0"], []);
   assert.deepEqual(r["0.02em"], []);

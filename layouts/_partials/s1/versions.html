@@ -1,0 +1,14 @@
+{{- /*
+  译本首页下的全部版本，按版本号从新到旧排。
+  不用 weight 或日期：同一天发布的两个版本（v2.0.1、v2.0.2）这两项都一样，会把旧的排在前面
+*/ -}}
+{{- $rows := slice -}}
+{{- range .Sections -}}
+  {{- /* v2.0.10 → "0002.0000.0010."，每段补齐位数，按文字比较就等于按数字比较 */ -}}
+  {{- $key := "" -}}
+  {{- range split (strings.TrimPrefix "v" .Params.version) "." }}{{ $key = printf "%s%04d." $key (int .) }}{{ end -}}
+  {{- $rows = $rows | append (dict "key" $key "page" .) -}}
+{{- end -}}
+{{- $versions := slice -}}
+{{- range sort $rows "key" "desc" }}{{ $versions = $versions | append .page }}{{ end -}}
+{{- return $versions -}}

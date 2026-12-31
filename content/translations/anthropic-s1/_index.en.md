@@ -10,7 +10,7 @@ This section hosts an **unofficial Chinese translation** of the final prospectus
 
 Translation method: the original HTM filing was downloaded from SEC EDGAR and translated by Claude (multiple agents working in parallel), followed by several rounds of AI review; a person then checked the layout before finalizing. **No person has checked, or is able to check, whether the translation is consistent with the original**, so it may contain mistranslations, omissions, or errors in numbers and terms.
 
-Current version: v2.0.1 (finalized 2026-12-31; v1.0, v1.1, v1.1.1 and v2.0.0 are kept). Original captured 2026-12-30 18:09 UTC.
+Current version: v2.0.2 (finalized 2026-12-31; v1.0, v1.1, v1.1.1, v2.0.0 and v2.0.1 are kept). Original captured 2026-12-30 18:09 UTC.
 
 The translation is for reference only and is not investment advice; the translator accepts no liability for its use.
 

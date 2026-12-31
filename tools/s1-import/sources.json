@@ -1,5 +1,5 @@
 {
-  "_": "每个译本版本的来源，由 sync.py 写入，不要手改。downloads：release = 译文仓库 Release 的附件；blog = 早期版本，当时由博客生成",
+  "_": "每个译本版本的来源，由 sync.py 写入，不要手改。downloads：release = 链接到译文仓库 Release 的附件，博客不存；blog = 早期版本，由博客生成并存在版本目录的 files/",
   "repo": "anyingiit/anthropic-s1-zh",
   "versions": {
     "v1.0": {
@@ -51,6 +51,16 @@
       },
       "downloads": "blog",
       "digest": "6c24f25767337d17b8333697a4c10867c1615bbe60cfde89f7b6619b8db8276e"
+    },
+    "v2.0.2": {
+      "tag": "v2.0.2",
+      "commit": "4bd0440dfbb3a99504ef4bfc4be022a4b1908808",
+      "sha256": {
+        "html": "f234948ee07cbf3c3034be2854f275cb9f8703ac9a01f0fbedef1cc3ec02ad33",
+        "markdown": "7720be8f4d1a0b1ce01cd1b8b2d6b8921f5fa43ba730428c331633870e5127b8"
+      },
+      "downloads": "release",
+      "digest": "64e72c1de7c55f05fae6eb7caa43ccc6f02bc0fa8fad4f16b72f76e44b2709bf"
     }
   }
 }

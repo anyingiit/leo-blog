@@ -2,10 +2,11 @@
 
     python3 -m unittest discover -s tools/s1-import -v
 
-test_nobody_edited_translations 不通过，说明有人直接改了博客里的译文、配图或下载文件。
+test_nobody_edited_translations 不通过，说明有人直接改了博客里的译文、配图或早期版本的下载文件。
 译文只能在译文仓库 anthropic-s1-zh 里改、发新版本，再用 sync.py 导入。
 """
-import hashlib, json, os, shutil, sys, tempfile, unittest
+import hashlib, io, json, os, shutil, sys, tempfile, unittest, urllib.error
+from unittest import mock
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import sync  # noqa: E402
@@ -13,9 +14,7 @@ import sync  # noqa: E402
 MD = "# 封面\n\n![](<图片中文版/chart.jpg>)\n\n<!-- 原文第 1 页 / page 1 -->\n\n# 风险因素\n\n正文 $1\n\n<!-- 原文第 2 页 / page 2 -->\n"
 HTML = ('<div class="outer"><div style="--justify:justify;"><img src="x_files/chart.jpg"></div>'
         '<div style="--justify:justify;"><img src="x_files/logo.png"></div></div>\n</text>')
-DOWNLOAD = ('<link rel="canonical" href="https://example.org/translations/anthropic-s1/v1.0.1/">'
-            '<li><a href="#ch-cover">封面与目录</a><small>第 1 页</small></li><li><a href="#ch-risk-factors">风险因素</a><small>第 2 页</small></li>'
-            '<a href="mailto:me@example.org">me@example.org</a>')
+DOWNLOAD = ('<li><a href="#ch-cover">封面与目录</a><small>第 1 页</small></li><li><a href="#ch-risk-factors">风险因素</a><small>第 2 页</small></li>')
 
 
 def sha(text):
@@ -33,6 +32,12 @@ class Repository(unittest.TestCase):
                 self.assertRegex(v["tag"], r"^v\d+\.\d+\.\d+$")
                 self.assertRegex(v["commit"], r"^[0-9a-f]{40}$")
                 self.assertIn(v["downloads"], ("blog", "release"))
+                # blog：文件在博客里；release：只有指向译文仓库 Release 的链接
+                vdir = os.path.join(sync.BLOG, sync.ROOT, name)
+                where = {"blog": "file", "release": "url"}[v["downloads"]]
+                for d in sync.front(sync.read(vdir, "_index.md"))["downloads"].values():
+                    self.assertEqual(set(d), {where, "bytes", "sha256"})
+                self.assertEqual(os.path.isdir(os.path.join(vdir, "files")), where == "file")
 
 
 class Sync(unittest.TestCase):
@@ -51,7 +56,6 @@ class Sync(unittest.TestCase):
         os.makedirs(self.root + "/v0.9")
         sync.write("x", self.root, "v0.9/_index.md")
         sync.write("intro\n\nCurrent version: v1.0 (old).\n", self.root, "_index.en.md")
-        sync.write("baseURL: https://example.org/\nparams:\n  s1Contact: me@example.org\n", self.blog, "hugo.yaml")
         sync.write("## [Unreleased]\n\n### Changed\n\n- 旧的一条\n", self.blog, "CHANGELOG.md")
         lock = {"versions": {v: {"tag": v, "digest": sync.digest(self.blog, v)} for v in ("v0.9", "v1.0")}}
         sync.write(json.dumps(lock), self.blog, sync.LOCK)
@@ -86,8 +90,10 @@ class Sync(unittest.TestCase):
         self.run_sync()
         fm = sync.front(sync.read(self.root, "v1.0.1/_index.md"))
         self.assertEqual((fm["form"], fm["date"], fm["notes"]), ("424B4", "2026-01-04", "改错字"))
-        self.assertEqual(fm["downloads"]["pdf"], {"file": "files/anthropic-s1-zh-unofficial-v1.0.1.pdf", "bytes": 3, "sha256": sha("pdf")})
-        self.assertEqual(sync.read(self.root, "v1.0.1/files/anthropic-s1-zh-unofficial-v1.0.1.html.raw"), DOWNLOAD)
+        url = "https://github.com/anyingiit/anthropic-s1-zh/releases/download/v1.0.1/anthropic-s1-zh-unofficial-v1.0.1"
+        self.assertEqual(fm["downloads"], {"html": {"url": url + ".html", "bytes": len(DOWNLOAD.encode()), "sha256": sha(DOWNLOAD)},
+                                           "pdf": {"url": url + ".pdf", "bytes": 3, "sha256": sha("pdf")}})
+        self.assertFalse(os.path.exists(os.path.join(self.root, "v1.0.1/files")), "下载文件不进博客")
         self.assertEqual(sync.read(self.blog, sync.IMAGES, "chart.jpg"), "zh", "有中文版的配图用中文版")
         index = sync.read(self.root, "_index.md")
         self.assertIn("latest: v1.0.1\n", index)
@@ -116,11 +122,18 @@ class Sync(unittest.TestCase):
         sync.write(MD, self.src, "translation/t.md")
         self.release(DOWNLOAD.replace("风险因素", "风险"))
         self.refuses("目录和博客分出的章节不同")
-        self.release(DOWNLOAD.replace("me@example.org", "you@example.org"))
-        self.refuses("mailto:me@example.org")
         self.release(DOWNLOAD)
         sync.write("别的", self.dl, "anthropic-s1-zh-unofficial-v1.0.1.pdf")
         self.refuses("和 SHA256SUMS 不一致")
+
+    def test_refuses_private_release(self):
+        """博客直接链到 Release：不登录下载不了（仓库没公开、附件不在）就不导入"""
+        with mock.patch("urllib.request.urlopen", return_value=io.BytesIO()) as get:
+            sync.check_public("v1.0.1")
+        self.assertEqual([c.args[0].rsplit("/", 1)[1] for c in get.call_args_list], [f"anthropic-s1-zh-unofficial-v1.0.1.{e}" for e in ("html", "pdf")])
+        with mock.patch("urllib.request.urlopen", side_effect=urllib.error.HTTPError("u", 404, "Not Found", {}, io.BytesIO())):
+            with self.assertRaisesRegex(sync.Problem, "公开"):
+                sync.check_public("v1.0.1")
 
 
 if __name__ == "__main__":

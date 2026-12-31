@@ -137,7 +137,7 @@ def main():
     ap.add_argument("--date", default=datetime.date.today().isoformat(), help="本版译文定稿日期，默认今天")
     ap.add_argument("--notes", default="", help="本版说明（更新了什么）")
     ap.add_argument("--pages", help="只导入这些原文页，例如 1-15（预览用节选）")
-    ap.add_argument("--weight", type=int, default=1, help="版本排序，越新越小")
+    ap.add_argument("--weight", type=int, default=1, help="写进 front matter 的 weight；版本表和版本菜单按版本号排，不看它")
     ap.add_argument("--extra", action="append", default=[], help="额外写进版本 front matter 的 key=value")
     ap.add_argument("--title", action="append", default=[], metavar="SLUG=标题",
                     help="改某章在目录里的标题，例如两份同名的会计师报告要区分开")

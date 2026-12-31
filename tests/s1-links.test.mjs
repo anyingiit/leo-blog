@@ -14,12 +14,15 @@ import { tmpdir } from "node:os";
 import { spawnSync } from "node:child_process";
 import { pathToFileURL } from "node:url";
 import { chromium, webkit, devices } from "playwright";
-import { build, serve, root } from "./helpers.mjs";
+import { build, serve, root, s1Versions } from "./helpers.mjs";
 
 const PROD = "https://douseful.eu.org";
 const LATEST = readFileSync(join(root, "content/translations/anthropic-s1/_index.md"), "utf8").match(/^latest: (\S+)$/m)[1];
 const V = `/translations/anthropic-s1/${LATEST}/`;
-const NAME = `anthropic-s1-zh-unofficial-${LATEST}`;
+// 冻结的完整 HTML 和 PDF 存在本站的最新一个版本（v2.0.2 起下载文件在译文仓库的 Release，本站只有链接）
+const STORED = s1Versions().findLast((s) => s.stored).v;
+const FV = `/translations/anthropic-s1/${STORED}/`;
+const NAME = `anthropic-s1-zh-unofficial-${STORED}`;
 const CONTENT = join(root, "content", V);
 // 最新版本的 SEC 原文（版本页 front matter 的 source）；原版里的 SEC 链接都在同一个提交目录下
 const SOURCE = JSON.parse(readFileSync(join(CONTENT, "_index.md"), "utf8").match(/^source: (".+")$/m)[1]);
@@ -27,19 +30,20 @@ const SEC_DIR = SOURCE.replace(/[^/]+$/, "");
 const SEC = { test: (url) => url.startsWith(SEC_DIR) && /^[a-z0-9-]+\.htm$/.test(url.slice(SEC_DIR.length)) };
 
 // 章节：content 里的目录（按 weight 排序），标题和原文页范围取自 front matter
-const chapters = readdirSync(CONTENT)
-  .filter((d) => existsSync(join(CONTENT, d, "index.md")))
+const chaptersOf = (dir) => readdirSync(dir)
+  .filter((d) => existsSync(join(dir, d, "index.md")))
   .map((slug) => {
-    const fm = readFileSync(join(CONTENT, slug, "index.md"), "utf8").split(/^---$/m)[1];
+    const fm = readFileSync(join(dir, slug, "index.md"), "utf8").split(/^---$/m)[1];
     const [, from, to] = fm.match(/^pages: \[(\d+), (\d+)\]/m).map(Number);
     return { slug, title: fm.match(/^title: "(.*)"$/m)[1], weight: +fm.match(/^weight: (\d+)/m)[1], from, to };
   })
   .sort((a, b) => a.weight - b.weight);
+const chapters = chaptersOf(CONTENT), frozenChapters = chaptersOf(join(root, "content", FV));
 const chapterOfPage = (n) => chapters.find((c) => n >= c.from && n <= c.to);
 
 // 要扫的页面：栏目页（中英）、译本首页（中英）、版本页、全部章节页、冻结的完整 HTML
 const PAGES = ["/translations/", "/en/translations/", "/translations/anthropic-s1/", "/en/translations/anthropic-s1/", V,
-  ...chapters.map((c) => `${V}${c.slug}/`), `${V}files/${NAME}.html`];
+  ...chapters.map((c) => `${V}${c.slug}/`), `${FV}files/${NAME}.html`];
 
 let site, server, browsers = {};
 before(async () => {
@@ -175,7 +179,7 @@ test("外链：SEC 原文和附件地址、mailto 格式正确，没有别的协
 
 // 原版里的链接（SEC 原件自带的目录、每页顶部的「目录」回链、正文里的「参见第 xx 页」）：
 // [来源章节, 来源原文页, 目标章节, 目标 id, 目标原文页, 链接文字]
-function crossRefs() {
+function crossRefs(V = `/translations/anthropic-s1/${LATEST}/`, chapters = chaptersOf(join(root, "content", V))) {
   const pageOfId = new Map(), out = [];
   for (const c of chapters) {
     const { html } = parse(`${V}${c.slug}/`);
@@ -215,14 +219,14 @@ test("封面目录里的章节名链接落在同名章节里（招股说明书�
 });
 
 test("完整 HTML（冻结文件）：单文件，29 章锚点齐全，页内链接都能落到锚点，外链只有 SEC、本站和邮箱", () => {
-  const p = `${V}files/${NAME}.html`, { ids, links } = parse(p);
-  assert.ok(chapters.every((c) => ids.has(`ch-${c.slug}`)));
+  const p = `${FV}files/${NAME}.html`, { ids, links } = parse(p);
+  assert.ok(frozenChapters.every((c) => ids.has(`ch-${c.slug}`)));
   const bad = [];
   for (const l of links) {
     if (l.tag === "link" && /canonical|alternate/.test(l.attrs.rel)) continue;
     if (l.attr !== "href" || l.tag !== "a") { if (!l.url.startsWith("data:")) bad.push(`外部资源 ${l.tag} ${l.url.slice(0, 80)}`); continue; }
     if (l.url.startsWith("#")) { if (!ids.has(decodeURIComponent(l.url.slice(1)))) bad.push(`缺锚点 ${l.url}`); continue; }
-    if (!(SEC.test(l.url) || l.url.startsWith(PROD + V) || l.url === "mailto:leoycwan@gmail.com")) bad.push(`外链 ${l.url}`);
+    if (!(SEC.test(l.url) || l.url.startsWith(PROD + FV) || l.url === "mailto:leoycwan@gmail.com")) bad.push(`外链 ${l.url}`);
   }
   assert.deepEqual(bad, []);
   assert.equal(links.filter((l) => l.url.startsWith("#i")).length, 461);
@@ -246,7 +250,7 @@ for i, pg in enumerate(r.pages):
             name = str(d).lstrip("/"); t = nd.get(str(d))
             links.append([i, name, r.get_destination_page_number(t) if t is not None else None])
 print(json.dumps({"pages": len(r.pages), "outline": list(walk(r.outline)), "links": links}))`;
-  const pdf = join(CONTENT, "files", `${NAME}.pdf`);
+  const pdf = join(root, "content", FV, "files", `${NAME}.pdf`);
   const r = spawnSync("python3", ["-I", "-c", py, pdf], { encoding: "utf8", maxBuffer: 1 << 26 });
   return r.status === 0 ? JSON.parse(r.stdout) : null;
 }
@@ -261,15 +265,15 @@ test("PDF 书签：29 章各指向本章第一页", (t) => {
   const d = pdf(t); if (!d) return;
   assert.equal(d.pages, 431);
   const marks = d.outline.filter(([depth]) => depth === 1);
-  assert.deepEqual(marks.map(([, title, page]) => [title, page]), chapters.map((c) => [c.title, c.from]));
+  assert.deepEqual(marks.map(([, title, page]) => [title, page]), frozenChapters.map((c) => [c.title, c.from]));
 });
 
 // 分隔图页（原文第 15、37、143、189、253 页）上的锚点在页顶 top:0，Chromium 打印时曾把目标页算成 2 倍；pdf.cjs 打印前把它们挪下 1pt
 test("PDF 页内链接：目录链接指向各章首页，原版链接指向和 HTML 相同的原文页", (t) => {
   const d = pdf(t); if (!d) return;
-  const { pageOfId } = crossRefs(), bad = [];
+  const { pageOfId } = crossRefs(FV), bad = [];
   for (const [src, name, target] of d.links) {
-    const want = name.startsWith("ch-") ? chapters.find((c) => `ch-${c.slug}` === name)?.from : pageOfId.get(name)?.page;
+    const want = name.startsWith("ch-") ? frozenChapters.find((c) => `ch-${c.slug}` === name)?.from : pageOfId.get(name)?.page;
     if (want === undefined || target !== want) bad.push(`PDF 第 ${src + 1} 页 → ${name}：指向第 ${target === null ? "（无）" : target + 1} 页，应为第 ${want + 1} 页`);
   }
   assert.deepEqual(bad, []);
@@ -438,20 +442,20 @@ for (const engine of ["chromium", "webkit"]) {
     assert.equal(w.counter, "42 / 429");
   });
 
-  test(`${engine}：下载链接：HTML 在新标签页打开、PDF 和 .html 直接下载`, async (t) => {
+  test(`${engine}：下载链接（文件在本站的版本）：HTML 在新标签页打开、PDF 和 .html 直接下载`, async (t) => {
     if (skip(t)) return;
     const { ctx, page } = await open(engine);
-    await page.goto(server.url + V);
+    await page.goto(server.url + FV);
     const [popup] = await Promise.all([ctx.waitForEvent("page"), page.click(".s1-dl-card a[target=_blank]")]);
     await popup.waitForLoadState("domcontentloaded");
-    assert.equal(new URL(popup.url()).pathname, `${V}files/${NAME}.html`);
+    assert.equal(new URL(popup.url()).pathname, `${FV}files/${NAME}.html`);
     assert.match(await popup.title(), /非官方/);
     await popup.close();
     for (const sel of [`.s1-dl-card a[href$='.pdf']`, `.s1-dl-card a[download$='.html']`, `.s1-vbar a[href$='.pdf']`]) {
-      if (sel.startsWith(".s1-vbar")) await page.goto(server.url + `${V}cover/`);
+      if (sel.startsWith(".s1-vbar")) await page.goto(server.url + `${FV}cover/`);
       const [dl] = await Promise.all([page.waitForEvent("download"), page.click(sel)]);
       assert.match(dl.suggestedFilename(), new RegExp(`^${NAME}\\.(pdf|html)$`), sel);
-      assert.equal(new URL(dl.url()).pathname, `${V}files/${dl.suggestedFilename()}`);
+      assert.equal(new URL(dl.url()).pathname, `${FV}files/${dl.suggestedFilename()}`);
       await dl.cancel().catch(() => {});
     }
     await ctx.close();
@@ -480,7 +484,7 @@ for (const engine of ["chromium", "webkit"]) {
 test("chromium：离线打开下载的完整 HTML，章节目录和原版链接都能跳到锚点，不请求任何网络资源", async () => {
   const dir = mkdtempSync(join(tmpdir(), "s1-offline-"));
   const file = join(dir, `${NAME}.html`);
-  copyFileSync(fileOf(`${V}files/${NAME}.html`), file);
+  copyFileSync(fileOf(`${FV}files/${NAME}.html`), file);
   const ctx = await browsers.chromium.newContext({ viewport: { width: 1280, height: 900 }, offline: true });
   const page = await ctx.newPage();
   const net = [];

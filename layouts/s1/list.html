@@ -17,7 +17,8 @@
   {{- partial "s1/toc.html" . }}
   {{- partial "s1/rights.html" . }}
 {{- else }}
-  {{- $m := dict "latest" (index .Sections.ByWeight 0) }}
+  {{- $versions := partial "s1/versions.html" . }}
+  {{- $m := dict "latest" (index $versions 0) }}
   {{- with .Params.latest }}{{ with $.GetPage . }}{{ $m = dict "latest" . }}{{ end }}{{ end }}
   <header class="page-header s1-header">
     <h1>{{ .Title }}</h1>
@@ -36,7 +37,7 @@
   <table class="s1-versions">
     <thead><tr><th>译本版本</th><th>对应原文</th><th>原文采集</th><th>说明</th><th class="s1-dl-col">全文下载</th></tr></thead>
     <tbody>
-    {{- range .Sections.ByWeight }}
+    {{- range $versions }}
       <tr><td><a href="{{ .RelPermalink }}">{{ .Params.version }}</a>{{ if eq . $m.latest }} <span class="s1-vtag s1-latest">最新</span>{{ end }}</td>
         <td><span class="s1-nobr">{{ .Params.form }}（{{ .Params.filed }}</span> 提交）</td>
         <td><span class="s1-nobr">{{ (time.AsTime .Params.captured).UTC.Format "2006-01-02" }}</span> {{ (time.AsTime .Params.captured).UTC.Format "15:04" }} UTC</td>
