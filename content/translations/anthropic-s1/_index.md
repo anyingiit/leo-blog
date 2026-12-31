@@ -1,13 +1,13 @@
 ---
-title: "Anthropic S-1 非官方中文译本"
-description: "Anthropic, PBC 向美国 SEC 提交的 S-1 注册声明全文的非官方中文译本，AI 翻译，保留原版版式。"
+title: "Anthropic 招股说明书非官方中文译本"
+description: "Anthropic, PBC 首次公开发行最终招股说明书（Form 424B4）全文的非官方中文译本，AI 翻译，保留原版版式；早期版本依据 S-1 初稿。"
 type: s1
-latest: v1.1.1
+latest: v2.0.0
 cascade:
   - type: s1
   # 历史版本不进搜索引擎：和最新版几乎相同，避免重复收录（页面照常可看）；改 latest 时把旧的最新版加进这里
   - target:
-      path: "{/translations/anthropic-s1/v1.0,/translations/anthropic-s1/v1.0/**,/translations/anthropic-s1/v1.1,/translations/anthropic-s1/v1.1/**}"
+      path: "{/translations/anthropic-s1/v1.0,/translations/anthropic-s1/v1.0/**,/translations/anthropic-s1/v1.1,/translations/anthropic-s1/v1.1/**,/translations/anthropic-s1/v1.1.1,/translations/anthropic-s1/v1.1.1/**}"
     params:
       robotsNoIndex: true
 ShowReadingTime: false

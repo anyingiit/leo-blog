@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""把 S-1 中文译文（Typora 导出的 .md + 按原版排版翻译的 .html + 中文配图）拆成博客里的一个译本版本。
+"""把招股书中文译文（S-1 或 424B4）（Typora 导出的 .md + 按原版排版翻译的 .html + 中文配图）拆成博客里的一个译本版本。
 
 只用 Python 标准库，在 Mac 上直接运行：
 
@@ -34,6 +34,7 @@ SLUGS = {
     "法律事项": "legal-matters", "在何处可以找到更多信息": "additional-information",
     "独立注册会计师事务所报告": "financial-statements", "第二部分": "part-ii", "附件索引": "exhibit-index",
     "签名": "signatures", "授权书": "power-of-attorney",
+    "同步私募配售": "concurrent-private-placement",  # 424B4 新增的一章
 }
 PAGE_MARK = re.compile(r"<!-- 原文第 (\d+) 页[^>]*-->")
 PAGE_START = '<div style="--justify:justify;'
