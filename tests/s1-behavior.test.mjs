@@ -129,7 +129,7 @@ for (const [lang, home, label, list, entry] of [["中文", "/", "译文", "/tran
   });
 }
 
-test("译本的所有页面（首页、版本页、32 个章节页）页头菜单里都有「译文」", () => {
+test("译本的所有页面（首页、版本页、29 个章节页）页头菜单里都有「译文」", () => {
   for (const p of [R, V, ...chapters.map((c) => V + c.slug + "/")]) {
     const menu = read(p).match(/<ul id="?menu"?[^>]*>([\s\S]*?)<\/ul>/)[1];
     assert.match(menu, new RegExp(`href="?${BASE}/translations/"?[^>]*><span>译文</span>`), p);
@@ -176,7 +176,7 @@ for (const engine of ENGINES) {
 
 // ---------- 译本首页、版本页 ----------
 
-test("译本首页：完整声明、开始阅读按钮到第一章、英文原文链接、目录 32 章、版本表、下载卡片（真实文件；已发布时显示大小和 sha256）", () => {
+test("译本首页：完整声明、开始阅读按钮到第一章、英文原文链接、目录 29 章、版本表、下载卡片（真实文件；已发布时显示大小和 sha256）", () => {
   const h = read(R);
   assert.match(h, /译者声明（请先阅读）/);
   assert.match(h, /人工没有检查、也没有能力检查译文与原文的一致性/);
@@ -205,7 +205,7 @@ test("译本首页：完整声明、开始阅读按钮到第一章、英文原�
   assert.match(h, /class="?s1-rights"?>[^<]*下架请求：<a href="?mailto:/);
 });
 
-test("最新版本页：面包屑回译本首页、版本条「最新」、有多个版本时版本菜单列出全部版本、下载卡片、目录 32 章", () => {
+test("最新版本页：面包屑回译本首页、版本条「最新」、有多个版本时版本菜单列出全部版本、下载卡片、目录 29 章", () => {
   const h = read(V);
   assert.match(h, new RegExp(`class="?s1-crumb"?><a href="?${R}"?>`));
   assert.match(h, new RegExp(`<span class="?s1-vtag s1-latest"?>${LATEST} · 最新</span>`));
@@ -216,7 +216,7 @@ test("最新版本页：面包屑回译本首页、版本条「最新」、有�
   assert.equal([...h.matchAll(/<li data-from=/g)].length, chapters.length);
 });
 
-test("32 个章节页：面包屑、「原文第 a–b 页」、上一章/下一章（页脚和沉浸顶栏）、章节目录标出当前章、顶栏总页数、原版页数和页码分隔", () => {
+test("29 个章节页：面包屑、「原文第 a–b 页」、上一章/下一章（页脚和沉浸顶栏）、章节目录标出当前章、顶栏总页数、原版页数和页码分隔", () => {
   chapters.forEach((c, i) => {
     const p = V + c.slug + "/", h = read(p);
     assert.match(h, new RegExp(`class="?s1-crumb"?><a href="?${R}"?>[^<]+</a> › <a href="?${V}"?>${LATEST} 目录</a>`), p);
@@ -387,7 +387,7 @@ for (const engine of ENGINES) {
     assert.deepEqual(imgs.filter((u) => origOnly.includes(u)), [], "重排时下载了原版的图片");
     await s.page.locator('.s1-switch [data-view="original"]').click();
     assert.equal(await shown(s.page), "original");
-    assert.equal(await s.page.locator(".s1-original .s1-sheet").count(), 11);
+    assert.equal(await s.page.locator(".s1-original .s1-sheet").count(), 12);
     await until(s.page, () => [...document.querySelectorAll(".s1-original img")].some((i) => i.complete && i.naturalWidth > 0));
     await s.done();
   });
@@ -452,7 +452,7 @@ for (const engine of ENGINES) {
     assert.ok(await noHScroll(page), "窗口变窄后出现横向滚动");
     await page.setViewportSize({ width: 1600, height: 900 });
     await until(page, () => +(document.querySelector(".s1-original .s1-sheets-inner").style.zoom || 1) > 1.3);
-    assert.deepEqual(await page.evaluate(() => [...document.querySelectorAll(".s1-original .s1-sheet")].map((e) => +e.dataset.page)), Array.from({ length: 11 }, (_, i) => i + 1));
+    assert.deepEqual(await page.evaluate(() => [...document.querySelectorAll(".s1-original .s1-sheet")].map((e) => +e.dataset.page)), Array.from({ length: 12 }, (_, i) => i + 1));
     await s.done();
   });
 
@@ -694,12 +694,12 @@ for (const engine of ENGINES) {
     assert.equal(page.dialogs, 4);
     await waitBar(page, 3);
     // 别的章：打开那一章的沉浸阅读，定位到那一页，网址里的 #page-N 用过就去掉
-    page.answer = 40;
+    page.answer = 45;
     await barPage(page).click();
     await waitPath(page, V + "risk-factors/?read=1");
     assert.equal(await immersive(page), true);
-    await waitBar(page, 40);
-    assert.equal(await pageAt(page), 40);
+    await waitBar(page, 45);
+    assert.equal(await pageAt(page), 45);
     await s.done();
   });
 

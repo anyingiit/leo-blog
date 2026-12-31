@@ -21,7 +21,9 @@ const LATEST = readFileSync(join(root, "content/translations/anthropic-s1/_index
 const V = `/translations/anthropic-s1/${LATEST}/`;
 const NAME = `anthropic-s1-zh-unofficial-${LATEST}`;
 const CONTENT = join(root, "content", V);
-const SEC = /^https:\/\/www\.sec\.gov\/Archives\/edgar\/data\/2130357\/000162828026067168\/[a-z0-9-]+\.htm$/;
+// 最新版本的 SEC 原文（版本页 front matter 的 source）；原版里的 SEC 链接都在同一个提交目录下
+const SOURCE = JSON.parse(readFileSync(join(CONTENT, "_index.md"), "utf8").match(/^source: (".+")$/m)[1]);
+const SEC = new RegExp(`^${SOURCE.replace(/[^/]+$/, "").replace(/[.]/g, "\\.")}[a-z0-9-]+\\.htm$`);
 
 // 章节：content 里的目录（按 weight 排序），标题和原文页范围取自 front matter
 const chapters = readdirSync(CONTENT)
@@ -83,8 +85,8 @@ const isEn = (p) => p.startsWith("/en/");
 // PaperMod 默认引用、本站一直没放的站点图标（全站都 404，见下面的 todo）
 const ICONS = ["/favicon.ico", "/favicon-16x16.png", "/favicon-32x32.png", "/apple-touch-icon.png", "/safari-pinned-tab.svg"];
 
-test("扫描范围：栏目页、译本首页、版本页、32 个章节页和完整 HTML 都已生成", () => {
-  assert.equal(chapters.length, 32);
+test("扫描范围：栏目页、译本首页、版本页、29 个章节页和完整 HTML 都已生成", () => {
+  assert.equal(chapters.length, 29);
   for (const p of PAGES) assert.ok(existsSync(fileOf(p)), p);
 });
 
@@ -163,11 +165,10 @@ test("外链：SEC 原文和附件地址、mailto 格式正确，没有别的协
     else if (u.protocol !== "https:") bad.push(`${page} → ${l.url}`);
   }
   assert.deepEqual(bad, []);
-  // 原文 1 个 + 附件索引里的 33 个附件
-  assert.ok(sec.has("https://www.sec.gov/Archives/edgar/data/2130357/000162828026067168/anthropicpbc-sx1.htm"));
-  assert.equal(sec.size, 34);
+  // 只有原文 1 个（v2.0.0 起是 424B4，没有 S-1 第二部分的附件索引）
+  assert.deepEqual([...sec], [SOURCE]);
   for (const page of ["/translations/anthropic-s1/", "/en/translations/anthropic-s1/", V, `${V}cover/`]) {
-    assert.ok(parse(page).links.some((l) => l.url.endsWith("anthropicpbc-sx1.htm")), `${page} 没有 SEC 原文链接`);
+    assert.ok(parse(page).links.some((l) => l.url === SOURCE), `${page} 没有 SEC 原文链接`);
   }
 });
 
@@ -191,15 +192,15 @@ function crossRefs() {
   return { out, pageOfId };
 }
 
-test("原版里的跨章链接：都在原版视图里，目标 id 在所指章节的原版里（444 个，包括每页顶部的「目录」回链）", () => {
+test("原版里的跨章链接：都在原版视图里，目标 id 在所指章节的原版里（461 个，包括每页顶部的「目录」回链）", () => {
   const { out } = crossRefs();
-  assert.equal(out.length, 444);
+  assert.equal(out.length, 461);
   assert.deepEqual(out.filter((r) => !r.tpl).map((r) => r.id), [], "原版之外不应有 #id 链接");
   assert.deepEqual(out.filter((r) => r.target?.slug !== r.slug).map((r) => `${r.src} → ${r.slug}#${r.id}`), []);
-  // 「目录」回链（375 个）都落在封面第 11 页的目录上
+  // 「目录」回链都落在封面第 12 页的目录上
   const toc = out.filter((r) => r.text === "目录");
   assert.ok(toc.length >= 370);
-  assert.deepEqual([...new Set(toc.map((r) => `${r.target.slug} p${r.target.page}`))], ["cover p11"]);
+  assert.deepEqual([...new Set(toc.map((r) => `${r.target.slug} p${r.target.page}`))], ["cover p12"]);
 });
 
 test("封面目录里的章节名链接落在同名章节里（招股说明书概要、风险因素、MD&A、业务、治理结构的锚点在各自的分隔图页上，分隔图归入后一章）", () => {
@@ -212,7 +213,7 @@ test("封面目录里的章节名链接落在同名章节里（招股说明书�
   assert.deepEqual(wrong, []);
 });
 
-test("完整 HTML（冻结文件）：单文件，32 章锚点齐全，页内链接都能落到锚点，外链只有 SEC、本站和邮箱", () => {
+test("完整 HTML（冻结文件）：单文件，29 章锚点齐全，页内链接都能落到锚点，外链只有 SEC、本站和邮箱", () => {
   const p = `${V}files/${NAME}.html`, { ids, links } = parse(p);
   assert.ok(chapters.every((c) => ids.has(`ch-${c.slug}`)));
   const bad = [];
@@ -223,7 +224,7 @@ test("完整 HTML（冻结文件）：单文件，32 章锚点齐全，页内链
     if (!(SEC.test(l.url) || l.url.startsWith(PROD + V) || l.url === "mailto:leoycwan@gmail.com")) bad.push(`外链 ${l.url}`);
   }
   assert.deepEqual(bad, []);
-  assert.equal(links.filter((l) => l.url.startsWith("#i")).length, 444);
+  assert.equal(links.filter((l) => l.url.startsWith("#i")).length, 461);
 });
 
 // ---------- PDF ----------
@@ -255,9 +256,9 @@ const pdf = (t) => {
   return pdfData;
 };
 
-test("PDF 书签：32 章各指向本章第一页", (t) => {
+test("PDF 书签：29 章各指向本章第一页", (t) => {
   const d = pdf(t); if (!d) return;
-  assert.equal(d.pages, 423);
+  assert.equal(d.pages, 431);
   const marks = d.outline.filter(([depth]) => depth === 1);
   assert.deepEqual(marks.map(([, title, page]) => [title, page]), chapters.map((c) => [c.title, c.from]));
 });
@@ -271,7 +272,7 @@ test("PDF 页内链接：目录链接指向各章首页，原版链接指向和 
     if (want === undefined || target !== want) bad.push(`PDF 第 ${src + 1} 页 → ${name}：指向第 ${target === null ? "（无）" : target + 1} 页，应为第 ${want + 1} 页`);
   }
   assert.deepEqual(bad, []);
-  assert.equal(d.links.length, 477);
+  assert.equal(d.links.length, 491);
 });
 
 // ---------- 浏览器实点 ----------
@@ -347,7 +348,7 @@ for (const engine of ["chromium", "webkit"]) {
     await mark(page);
     await page.click("[data-enter]");
     w = await where(page);
-    assert.deepEqual([w.search, w.immersive, w.same, w.counter], ["?read=1", true, true, "143 / 421"]);
+    assert.deepEqual([w.search, w.immersive, w.same, w.counter], ["?read=1", true, true, "149 / 429"]);
     // 目录面板里的其他章节：留在全屏阅读
     await page.click(".s1-ibar summary");
     w = await go(page, `.s1-ibar .s1-toc a[href='${V}business/']`);
@@ -360,15 +361,15 @@ for (const engine of ["chromium", "webkit"]) {
     w = await go(page, ".s1-ibar [data-dir=prev]");
     assert.deepEqual([w.path, w.immersive], [`${V}mdna/`, true]);
     // 跳页：别的章节去那一章的那一页；本章内只滚动
-    page.once("dialog", (d) => d.accept("300"));
+    page.once("dialog", (d) => d.accept("310"));
     w = await go(page, ".s1-ibar-page");
-    assert.deepEqual([w.path, w.search, w.immersive, w.counter], [`${V}principal-stockholders/`, "?read=1", true, "300 / 421"]);
+    assert.deepEqual([w.path, w.search, w.immersive, w.counter], [`${V}principal-stockholders/`, "?read=1", true, "310 / 429"]);
     await mark(page);
-    page.once("dialog", (d) => d.accept("302"));
+    page.once("dialog", (d) => d.accept("312"));
     await page.click(".s1-ibar-page");
     await page.waitForTimeout(150);
     w = await where(page);
-    assert.deepEqual([w.same, w.counter], [true, "302 / 421"]);
+    assert.deepEqual([w.same, w.counter], [true, "312 / 429"]);
     // 退出：回到普通页面，留在原处
     await page.click("[data-exit]");
     w = await where(page);
@@ -401,23 +402,23 @@ for (const engine of ["chromium", "webkit"]) {
     assert.equal((await where(page)).original, true, "宽屏默认原版");
     const toc = page.locator(".s1-original a", { hasText: "风险因素" }).first();
     let w = await go(page, () => toc.click());
-    assert.deepEqual([w.path, w.hash, w.original], [`${V}risk-factors/`, "ica694c859b8e458dbf6a73f56dde9d42_2972", true]);
+    assert.deepEqual([w.path, w.hash, w.original], [`${V}risk-factors/`, "i9c225587ed91426fa43b31f7895fd360_58", true]);
     assert.ok(Math.abs(await anchorTop(page)) <= 2, "锚点在视口顶部");
     w = await go(page, () => page.locator(".s1-original a", { hasText: "目录" }).first().click());
-    assert.deepEqual([w.path, w.hash], [`${V}cover/`, "if79d5262bb1f4e24ac84b67b9de9b345_12633"]);
+    assert.deepEqual([w.path, w.hash], [`${V}cover/`, "i454af5d1fd0343a6b30f1dbc19c86ed2_2234"]);
     assert.ok(Math.abs(await anchorTop(page)) <= 2);
-    assert.equal(await page.evaluate(() => document.getElementById(location.hash.slice(1)).closest(".s1-sheet").dataset.page), "11");
+    assert.equal(await page.evaluate(() => document.getElementById(location.hash.slice(1)).closest(".s1-sheet").dataset.page), "12");
     // 全屏阅读里：留在全屏，锚点在顶栏下面
     await page.goto(server.url + `${V}business/?read=1`);
     w = await go(page, () => page.locator(".s1-original a", { hasText: "目录" }).first().click());
-    assert.deepEqual([w.path, w.search, w.immersive, w.counter], [`${V}cover/`, "?read=1", true, "11 / 421"]);
+    assert.deepEqual([w.path, w.search, w.immersive, w.counter], [`${V}cover/`, "?read=1", true, "12 / 429"]);
     const top = await anchorTop(page);
     assert.ok(top >= 50 && top <= 70, `锚点在顶栏下面：${top}`);
     assert.deepEqual(errors, []);
     await ctx.close();
     // 手机默认重排版，带 #id 打开时切到原版并滚到锚点
     ({ ctx, page, errors } = await open(engine, devices["iPhone 13"]));
-    await page.goto(server.url + `${V}selected-definitions/#ica694c859b8e458dbf6a73f56dde9d42_179`);
+    await page.goto(server.url + `${V}selected-definitions/#i9c225587ed91426fa43b31f7895fd360_40`);
     await page.waitForTimeout(300);
     w = await where(page);
     assert.equal(w.original, true);
@@ -429,11 +430,11 @@ for (const engine of ["chromium", "webkit"]) {
   test(`${engine}：全屏阅读里跳到某页页顶的锚点时，顶栏页码显示这一页`, async (t) => {
     if (skip(t)) return;
     const { ctx, page } = await open(engine);
-    await page.goto(server.url + `${V}risk-factors/?read=1#ica694c859b8e458dbf6a73f56dde9d42_2972`);
+    await page.goto(server.url + `${V}risk-factors/?read=1#i9c225587ed91426fa43b31f7895fd360_58`);
     await page.waitForTimeout(300);
     const w = await where(page);
     await ctx.close();
-    assert.equal(w.counter, "37 / 421");
+    assert.equal(w.counter, "42 / 429");
   });
 
   test(`${engine}：下载链接：HTML 在新标签页打开、PDF 和 .html 直接下载`, async (t) => {
@@ -484,7 +485,7 @@ test("chromium：离线打开下载的完整 HTML，章节目录和原版链接�
   const net = [];
   page.on("request", (r) => { if (!/^(file|data):/.test(r.url())) net.push(r.url()); });
   await page.goto(pathToFileURL(file).href, { waitUntil: "load" });
-  for (const [sel, nth] of [["a[href='#ch-risk-factors']", 0], ["a[href='#if79d5262bb1f4e24ac84b67b9de9b345_12633']", 100], ["a[href='#ica694c859b8e458dbf6a73f56dde9d42_13']", 0]]) {
+  for (const [sel, nth] of [["a[href='#ch-risk-factors']", 0], ["a[href='#i454af5d1fd0343a6b30f1dbc19c86ed2_2234']", 100], ["a[href='#i9c225587ed91426fa43b31f7895fd360_40']", 0]]) {
     const y0 = await page.evaluate(() => scrollY);
     await page.locator(sel).nth(nth).click();
     await page.waitForTimeout(100);
