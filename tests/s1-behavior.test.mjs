@@ -190,7 +190,7 @@ test("译本首页：完整声明、开始阅读按钮到第一章、英文原�
   // 版本表：每个版本一行，最新版带「最新」，链接到版本页，有下载列
   const row = h.split('<table class="s1-versions">')[1] ?? h.split("<table class=s1-versions>")[1];
   assert.match(row, new RegExp(`<a href="?${V}"?>${LATEST}</a> <span class="?s1-vtag s1-latest"?>最新</span>`));
-  assert.match(row, /2026-10-26 16:16 UTC/);
+  assert.match(row, /2026-10-26(?:<\/span>)? 16:16 UTC/); // 日期包在不换行的 span 里
   assert.match(row, /class="?s1-dl-col"?><span class="?s1-dl-line/);
   // 下载卡片：文件都在；已发布的版本显示大小和 sha256 前 12 位，没发布的只有 HTML、没有 PDF
   assert.ok(site.exists(HTML_URL), HTML_URL);

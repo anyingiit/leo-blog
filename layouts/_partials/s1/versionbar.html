@@ -5,7 +5,7 @@
 {{- $isLatest := eq $v $m.latest -}}
 {{- if not $isLatest }}
 <div class="s1-old" role="alert">
-  你正在看<strong>历史版本 {{ $v.Params.version }}</strong>（对应 {{ $v.Params.form }}，{{ $v.Params.filed }} 提交）。
+  你正在看<strong>历史版本 {{ $v.Params.version }}</strong>（对应 {{ $v.Params.form }}，<span class="s1-nobr">{{ $v.Params.filed }}</span> 提交）。
   <a href="{{ partial "s1/same-chapter.html" (dict "v" $m.latest "slug" $slug) }}">查看最新版本 {{ $m.latest.Params.version }} →</a>
 </div>
 {{- end }}
