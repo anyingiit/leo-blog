@@ -30,7 +30,7 @@ const log = createServer(async (req, res) => {
 await new Promise((ok) => log.listen(0, "127.0.0.1", ok));
 const url = `http://127.0.0.1:${log.address().port}`;
 const burners = Array.from({ length: +BURN }, () => spawn(process.execPath, ["-e", "for(;;);"]));
-const browser = await chromium.launch();
+const browser = await chromium.launch({ ...({}), ...(process.env.CHANNEL ? { channel: process.env.CHANNEL } : {}) });
 const cdp = ENGINE === "chromium" ? await browser.newBrowserCDPSession() : null;
 const target = chapters[3];
 let n = 0, fail = 0, dumped = 0;
@@ -92,7 +92,7 @@ while (Date.now() < end) {
   }
   await ctx.close();
 }
-console.log(`RESULT variant=${VARIANT} debug=${!!process.env.DEBUG} burn=${BURN} engine=${ENGINE} observe=${OBSERVE} hold=${HOLD} runs=${n} fails=${fail}`);
+console.log(`RESULT variant=${VARIANT} debug=${!!process.env.DEBUG} burn=${BURN} engine=${ENGINE} channel=${process.env.CHANNEL || "shell"}:${browser.version()} observe=${OBSERVE} hold=${HOLD} runs=${n} fails=${fail}`);
 for (const b of burners) b.kill();
 await browser.close(); log.close(); inner.close(); site.remove();
 process.exit(0);

@@ -15,23 +15,23 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { n: 0, v: short, engine: chromium, observe: page, hold: 0 }
-          - { n: 1, v: short, engine: chromium, observe: page, hold: 0 }
-          - { n: 2, v: short, engine: chromium, observe: page, hold: 0 }
-          - { n: 0, v: short, engine: chromium, observe: page, hold: 100 }
-          - { n: 1, v: short, engine: chromium, observe: page, hold: 100 }
-          - { n: 2, v: short, engine: chromium, observe: page, hold: 100 }
-          - { n: 0, v: short, engine: chromium, observe: page, hold: 300 }
-          - { n: 1, v: short, engine: chromium, observe: page, hold: 300 }
-          - { n: 2, v: short, engine: chromium, observe: page, hold: 300 }
-          - { n: 0, v: short, engine: chromium, observe: request, hold: 0 }
-          - { n: 1, v: short, engine: chromium, observe: request, hold: 0 }
-          - { n: 2, v: short, engine: chromium, observe: request, hold: 0 }
-          - { n: 0, v: asis, engine: chromium, observe: request, hold: 0 }
-          - { n: 0, v: asis, engine: webkit, observe: request, hold: 0 }
-          - { n: 0, v: short, engine: webkit, observe: request, hold: 0 }
-          - { n: 0, v: short, engine: webkit, observe: page, hold: 0 }
-          - { n: 0, v: short, engine: chromium, observe: page, hold: 0, debug: "pw:protocol" }
+          - { n: 0, v: short, engine: chromium, observe: page, hold: 0, ch: chromium }
+          - { n: 1, v: short, engine: chromium, observe: page, hold: 0, ch: chromium }
+          - { n: 2, v: short, engine: chromium, observe: page, hold: 0, ch: chromium }
+          - { n: 3, v: short, engine: chromium, observe: page, hold: 0, ch: chromium }
+          - { n: 4, v: short, engine: chromium, observe: page, hold: 0, ch: chromium }
+          - { n: 5, v: short, engine: chromium, observe: page, hold: 0, ch: chromium }
+          - { n: 6, v: short, engine: chromium, observe: page, hold: 0, ch: chromium }
+          - { n: 7, v: short, engine: chromium, observe: page, hold: 0, ch: chromium }
+          - { n: 0, v: asis, engine: chromium, observe: page, hold: 0, ch: chromium }
+          - { n: 1, v: asis, engine: chromium, observe: page, hold: 0, ch: chromium }
+          - { n: 2, v: asis, engine: chromium, observe: page, hold: 0, ch: chromium }
+          - { n: 0, v: short, engine: chromium, observe: page, hold: 0, ch: "" }
+          - { n: 1, v: short, engine: chromium, observe: page, hold: 0, ch: "" }
+          - { n: 2, v: short, engine: chromium, observe: page, hold: 0, ch: "" }
+          - { n: 10, v: short, engine: webkit, observe: page, hold: 0, ch: "" }
+          - { n: 11, v: short, engine: webkit, observe: page, hold: 0, ch: "" }
+          - { n: 12, v: short, engine: webkit, observe: page, hold: 0, ch: "" }
     defaults:
       run:
         working-directory: tests
@@ -52,5 +52,6 @@ jobs:
           ENGINE: ${{ matrix.engine }}
           OBSERVE: ${{ matrix.observe }}
           HOLD: ${{ matrix.hold }}
+          CHANNEL: ${{ matrix.ch }}
           DEBUG: ${{ matrix.debug }}
         run: node flake-probe.mjs
