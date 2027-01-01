@@ -4,8 +4,18 @@
 .sc-nobr { white-space: nowrap; }
 /* 原版版式：一页 = 底图（PDF 去掉文字后渲染）+ 同尺寸的 SVG 文字层（每个字按 PDF 坐标定位） */
 .sc-sheet { position: relative; margin: 10px auto; background: #fff; overflow: hidden; }
-.sc-sheet .sc-bg, .sc-sheet svg { position: absolute; inset: 0; width: 100% !important; height: 100% !important; margin: 0; }
+.sc-sheet svg { position: absolute; inset: 0; width: 100% !important; height: 100% !important; margin: 0; }
+.sc-sheet .sc-bg { position: absolute; max-width: none; margin: 0; border-radius: 0; } /* 位置和大小写在 style 里：底图只存有内容的部分 */
+/* 整章的底图和字体没下载好时（s1.js 的 gate）：页面先占好位置、不显示，屏幕中间显示进度；0.3 秒内就好的不闪进度 */
+.sc-wait { display: none; }
+.s1-original.sc-gated .s1-sheets-inner { visibility: hidden; }
+.s1-original.sc-gated .sc-wait { display: block; position: sticky; top: 45vh; z-index: 1; height: 0; margin: 0; overflow: visible; text-align: center; color: var(--secondary); font-size: 15px; line-height: 1; animation: sc-wait-in 0s .3s both; }
+.s1-original.sc-gated .sc-wait + .s1-sheets { min-height: 60vh; }
+@keyframes sc-wait-in { from { visibility: hidden; } to { visibility: visible; } }
 .sc-sheet .sc-link { position: absolute; box-shadow: none; text-decoration: none; }
+/* 深色主题把页面调暗（s1.css 用 filter: brightness(.75)）：一章一百多页，每页一个 filter 会拖慢滚动时的绘制，换成盖一层 25% 的黑，颜色完全相同 */
+[data-theme="dark"] .sc-sheet { filter: none; }
+[data-theme="dark"] .sc-sheet::after { content: ""; position: absolute; inset: 0; background: rgb(0 0 0 / .25); pointer-events: none; }
 .sc-sheet svg text { white-space: pre; font-kerning: none; font-variant-ligatures: none; text-spacing-trim: space-all; text-rendering: geometricPrecision; }
 /* PDF 里画成连字（「——」、fi、fl）或按上下文换了字形（Lora 数字间的冒号）的行：和 PDF 一样打开连字和上下文替换 */
 .sc-sheet svg .sc-liga { font-variant-ligatures: common-ligatures contextual; }

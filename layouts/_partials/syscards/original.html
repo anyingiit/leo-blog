@@ -1,6 +1,8 @@
 {{- /*
   原版版式：输出一章的 original.html（导入工具从 PDF 生成，见 tools/syscard-import/chapters.py）：每页一张去掉文字的底图 + 一层 SVG 文字。
-  底图占位 scimg:<文件名> 换成章节目录 bg/ 里的 WebP（导入时已是 2 倍清晰度的 WebP，原样发布），懒加载。
+  底图占位 scimg:<文件名> 换成章节目录 bg/ 里的 WebP（导入时已是 2 倍清晰度的 WebP，原样发布）。
+  data-gate：不懒加载，整章的底图和字体都下载好再一起显示（s1.js 的 gate），之后滑到哪里都是完整的；没好时显示 .sc-wait 的进度。
+  decoding="sync"：滑到时图和字一起画出来，不先空一下。
   外层结构和 S-1 的原版版式相同（.s1-sheets / .s1-sheet），缩放、页码、全屏阅读都用 s1.js。参数 dict "page" 章节页
 */ -}}
 {{- $page := .page -}}
@@ -23,7 +25,8 @@
     {{- errorf "%s: 找不到字体 fonts/%s" $page.File.Path $name -}}
   {{- end -}}
 {{- end -}}
-{{- $html = replace $html `<img class="sc-bg" ` `<img class="sc-bg" loading="lazy" decoding="async" ` -}}
-<div class="s1-sheets sc-sheets" data-first-page="{{ index $page.Params.pages 0 }}">
+{{- $html = replace $html `<img class="sc-bg" ` `<img class="sc-bg" decoding="sync" ` -}}
+<p class="sc-wait" role="status">正在准备整章版面<span></span></p>
+<div class="s1-sheets sc-sheets" data-gate data-first-page="{{ index $page.Params.pages 0 }}">
   <div class="s1-sheets-inner">{{ $html | safeHTML }}</div>
 </div>

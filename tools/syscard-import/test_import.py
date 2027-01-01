@@ -215,7 +215,14 @@ class ImportedCards(unittest.TestCase):
                 orig = open(os.path.join(d, "original.html"), encoding="utf-8").read()
                 pages = range(ch["pages"][0], ch["pages"][1] + 1)
                 self.assertEqual(re.findall(r'aria-label="原文第 (\d+) 页"', orig), [str(p) for p in pages], f"{c['slug']} {ch['slug']}")
-                self.assertEqual(sorted(os.listdir(os.path.join(d, "bg"))), [f"p{p:03d}.webp" for p in pages])
+                # 底图：整页空白的页没有；文件名里的内容摘要和内容相同（浏览器一直缓存，内容变了文件名必须变）
+                names = re.findall(r'src="scimg:([^"]+)"', orig)
+                have = sorted(os.listdir(os.path.join(d, "bg"))) if os.path.isdir(os.path.join(d, "bg")) else []
+                self.assertEqual(sorted(names), have, f"{c['slug']} {ch['slug']} bg/")
+                for n in names:
+                    p, digest = re.fullmatch(r"p(\d{3})\.([0-9a-f]{8})\.webp", n).groups()
+                    self.assertIn(int(p), pages)
+                    self.assertEqual(imp.sha256(os.path.join(d, "bg", n))[:8], digest, n)
                 # 中文字体按章取子集：用到的中文字体在本章 fonts/ 下或（几 KB 的）直接写在 original.html 开头的 <style> 里
                 cjk = sorted(set(re.findall(r'class="(sc-noto[a-z]*cjk[a-z]*)[ "]', orig)))
                 faces = re.findall(r'font-family: "(sc-[a-z]+)"; src: url\(scfont:([\w-]+\.woff2)\)', orig)

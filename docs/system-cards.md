@@ -46,6 +46,8 @@ python3 tools/syscard-import/import.py ../anthropic-system-cards-zh
 
 **原版版式**来自 PDF。每页拆成两层：去掉文字的底图（WebP），加上按 PDF 坐标排的 SVG 文字。文字可以选中、搜索、点链接，每页只有几十 KB。
 
+- 底图裁掉四周的空白再存，整页空白的不存；文件名带内容摘要，浏览器可以一直缓存。
+- 打开时等整章的底图和字体都下载好再一起显示，没好时显示进度（`s1.js` 的 `gate`）。一章最多 119 页、4 MB 左右，边滑边加载会一块一块地拼出来。
 - 中文字体大，按章只取用到的字（章节目录的 `fonts/`）；西文字体小，全部卡共用一份（`static/translations/system-cards/fonts/`）。
 - 为了减小体积，大多数行只记起点，字的位置由浏览器按字体排。导入时逐行核对排出来的位置和 PDF 相同，不同的行才逐字记坐标。
 - 极少数文字浏览器排不出和 PDF 相同的字形，或者在 PDF 里本来就被图片盖住，这些留在底图上，记在 `tools/syscard-import/background-text.json`。测试只允许已知的几处。
@@ -53,5 +55,5 @@ python3 tools/syscard-import/import.py ../anthropic-system-cards-zh
 
 ## 测试
 
-- `tests/syscards.test.mjs`：三种页面的内容和链接；Chromium 和 WebKit 里没有横向滚动；原版版式和 PDF 逐像素比对、逐字核对位置。
+- `tests/syscards.test.mjs`：三种页面的内容和链接；Chromium 和 WebKit 里没有横向滚动；原版版式和 PDF 逐像素比对、逐字核对位置；整章下载好之前不显示。
 - `tools/syscard-import/test_import.py`：导入脚本本身，以及仓库里每份卡的章节、字体、脚注是否完整。

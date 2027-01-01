@@ -12,7 +12,9 @@
   零宽空格和 .notdef（什么也没画）去掉。仍排不出同样字形的段留在底图上（记在 background-text.json）。
 """
 import base64
+import hashlib
 import html
+import io
 import itertools
 import math
 import os
@@ -278,7 +280,7 @@ class Fonts:
 
 
 def original_pages(pdf_path, pages, fonts, out_dir, start_only=True):
-    """把 PDF 的这些页（从 1 数）转成原版版式：底图写到 out_dir/pNNN.webp，返回每页的 HTML（s1-sheet）列表。
+    """把 PDF 的这些页（从 1 数）转成原版版式：底图写到 out_dir/pNNN.<内容摘要>.webp，返回每页的 HTML（s1-sheet）列表。
     start_only=False 时每行都写逐字坐标（reference.py 生成逐字位置的基准用）"""
     from PIL import Image
     doc = pymupdf.open(pdf_path)
@@ -354,13 +356,31 @@ def original_pages(pdf_path, pages, fonts, out_dir, start_only=True):
         page.apply_redactions(images=pymupdf.PDF_REDACT_IMAGE_NONE, graphics=pymupdf.PDF_REDACT_LINE_ART_NONE,
                               text=pymupdf.PDF_REDACT_TEXT_REMOVE)
         pix = page.get_pixmap(matrix=pymupdf.Matrix(SCALE, SCALE))
-        name = f"p{pno:03d}.webp"
-        Image.frombytes("RGB", (pix.width, pix.height), pix.samples).save(os.path.join(out_dir, name), quality=80, method=6)
         sheets.append(
             f'<div class="s1-sheet sc-sheet" style="width:{w:g}pt;height:{h:g}pt">'
-            f'<img class="sc-bg" src="scimg:{name}" alt="" width="{pix.width}" height="{pix.height}">'
+            f'{_background(Image.frombytes("RGB", (pix.width, pix.height), pix.samples), pno, out_dir)}'
             f'<svg viewBox="0 0 {w:g} {h:g}" xmlns="http://www.w3.org/2000/svg" aria-label="原文第 {pno} 页">{"".join(texts)}</svg>{"".join(links)}</div>')
     return sheets
+
+
+def _background(im, pno, out_dir):
+    """底图：裁掉四周的空白，只存有内容的部分，按百分比放回原位；整页空白的不要底图（页面本身是白的）。
+    一章的底图要全部下载好才显示（s1.js），整页整页地存会让浏览器解码约 3 倍的像素。
+    裁切边对齐到 16px（WebP 的编码块），画面和整页编码时相同。文件名带内容摘要：浏览器可以一直缓存（static/_headers）"""
+    from PIL import Image, ImageChops
+    box = ImageChops.difference(im, Image.new("RGB", im.size, "white")).getbbox()
+    if not box:
+        return ""
+    x0, y0 = (v // 16 * 16 for v in box[:2])
+    x1, y1 = (min(-(-v // 16) * 16, full) for v, full in zip(box[2:], im.size))
+    buf = io.BytesIO()
+    im.crop((x0, y0, x1, y1)).save(buf, "WEBP", quality=80, method=6)
+    name = f"p{pno:03d}.{hashlib.sha256(buf.getvalue()).hexdigest()[:8]}.webp"
+    with open(os.path.join(out_dir, name), "wb") as f:
+        f.write(buf.getvalue())
+    W, H = im.size
+    return (f'<img class="sc-bg" src="scimg:{name}" alt="" width="{x1 - x0}" height="{y1 - y0}" '
+            f'style="left:{x0 / W:.4%};top:{y0 / H:.4%};width:{(x1 - x0) / W:.4%};height:{(y1 - y0) / H:.4%}">')
 
 
 def _hidden(doc, pno, bbox, bboxlog):

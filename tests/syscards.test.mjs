@@ -310,6 +310,49 @@ for (const engine of ENGINES) {
     await s.done();
   });
 
+  test(`${engine}：原版版式等整章的底图和字体都好了才一起显示，之后滑到哪里都是完整的`, async (t) => {
+    const s = await open(t, engine, { viewport: { width: 1280, height: 800 } });
+    if (!s) return;
+    // 页数最多的一章；扣住最后一张底图，其余照常下载
+    const [c, ch] = cards.flatMap((c) => c.zh.chapters.map((ch) => [c, ch])).reduce((a, b) => (b[1].pages[1] - b[1].pages[0] > a[1].pages[1] - a[1].pages[0] ? b : a));
+    const srcs = [...read(chap(c, ch)).matchAll(/class="?sc-bg"?[^>]*src="?([^\s>"]+)/g)].map((m) => m[1]);
+    let release;
+    const held = new Promise((ok) => { release = ok; });
+    await s.page.route("**" + srcs.at(-1), async (r) => { await held; await r.continue(); });
+    await s.page.goto(server.url + chap(c, ch), { waitUntil: "domcontentloaded" });
+    await view(s.page, "original");
+    const state = () => s.page.evaluate(() => {
+      const o = document.querySelector(".s1-original"), imgs = [...o.querySelectorAll("img")], w = o.querySelector(".sc-wait");
+      const used = new Set([...o.querySelectorAll("svg text")].map((e) => e.classList[0]));
+      const r = w.getBoundingClientRect();
+      return { shown: getComputedStyle(o.querySelector(".sc-sheet")).visibility, height: o.querySelector(".s1-sheets-inner").offsetHeight, total: imgs.length,
+        loaded: imgs.filter((i) => i.complete && i.naturalWidth > 0).length, wait: getComputedStyle(w).display, text: w.textContent, inView: r.top > 0 && r.top < innerHeight,
+        fonts: [...document.fonts].filter((f) => used.has(f.family.replace(/["']/g, "")) && f.status !== "loaded").length };
+    });
+    await s.page.waitForFunction(() => [...document.querySelectorAll(".s1-original img")].filter((i) => !i.complete).length === 1);
+    const a = await state();
+    assert.equal(a.total, srcs.length);
+    assert.equal(a.shown, "hidden", "还差一张底图就显示了");
+    assert.ok(a.wait === "block" && a.inView && /\d+%/.test(a.text), `没有显示进度：${JSON.stringify(a)}`);
+    release();
+    await s.page.waitForFunction(() => !document.querySelector(".sc-gated"));
+    const b = await state();
+    assert.deepEqual([b.shown, b.wait, b.loaded, b.fonts], ["visible", "none", b.total, 0], JSON.stringify(b));
+    assert.equal(b.height, a.height, "显示前后页面高度变了");
+    await s.done();
+  });
+
+  test(`${engine}：有底图下载失败时，原版版式照样显示`, async (t) => {
+    const s = await open(t, engine, { viewport: { width: 1280, height: 800 } });
+    if (!s) return;
+    const c = cards[0], ch = section2(c), src = read(chap(c, ch)).match(/class="?sc-bg"?[^>]*src="?([^\s>"]+)/)[1];
+    await s.page.route("**" + src, (r) => r.abort());
+    await s.page.goto(server.url + chap(c, ch), { waitUntil: "domcontentloaded" });
+    await view(s.page, "original");
+    await s.page.waitForFunction(() => document.querySelector(".s1-original .sc-sheet") && !document.querySelector(".sc-gated"), null, { timeout: 15000 }); // 比 20 秒的兜底短
+    await s.done();
+  });
+
   test(`${engine}：原版文字层每个字的横坐标和 PDF 相同（大多数行只写起点、由浏览器按字体排，tests/fixtures/syscards/positions.json）`, async (t) => {
     const s = await open(t, engine, { viewport: { width: 1280, height: 900 } });
     if (!s) return;
