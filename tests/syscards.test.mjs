@@ -48,7 +48,7 @@ const notice = (html) => html.match(/<aside class="?s1-notice sc-notice"?[^>]*>(
 const text = (html) => html.replace(/<[^>]+>/g, "").replace(/ |&nbsp;/g, " ").replace(/&#8203;|​/g, "");
 
 test("测试前提：导入了系统卡，中英文页的数据相同，版本号与译文仓库的写法一致", () => {
-  assert.ok(cards.length >= 10, `只有 ${cards.length} 份`);
+  assert.ok(cards.length >= 11, `只有 ${cards.length} 份`);
   for (const c of cards) {
     const { title, description, chapters, source, cascade, ...rest } = c.zh;
     const { title: t, description: d, ...en } = c.en;
@@ -106,9 +106,11 @@ for (const lang of ["zh", "en"]) {
       const html = read(home(c, lang));
       const n = text(notice(html) ?? ""), f = c.zh.facts;
       const pick = (zh, en) => (lang === "zh" ? zh : en);
-      const want = [c.zh.titleEn, f.model, pick("非官方中文译本", "unofficial Chinese translation"), pick("没有人工对照原文核对", "has not been checked against the original by any person"),
-        pick(`第 ${f.s22[0]}–${f.s22[1]} 页`, `pages ${f.s22[0]}–${f.s22[1]}`)];
-      if (f.s22Status === "separate") want.push(pick("另行翻译", "translated separately")); else want.push(pick("保留英文原文", "left in English"));
+      const want = [c.zh.titleEn, f.model, pick("非官方中文译本", "unofficial Chinese translation"), pick("没有人工对照原文核对", "has not been checked against the original by any person")];
+      // 全书都由同一个模型翻译（claude）就不提 2.2 节；另行翻译或保留英文的要说明页码
+      if (f.s22Status === "claude") assert.ok(!/2\.2/.test(n), `${c.slug} 2.2 节没有特别之处就不提`);
+      else want.push(pick(`第 ${f.s22[0]}–${f.s22[1]} 页`, `pages ${f.s22[0]}–${f.s22[1]}`),
+        f.s22Status === "separate" ? pick("另行翻译", "translated separately") : pick("保留英文原文", "left in English"));
       if (f.scattered) want.push(pick(`其他 ${f.scattered} 段相关文字（第 ${f.scatteredPages.join("、")} 页）`, `${f.scattered} related paragraph`));
       if (f.unverifiedNumbers) want.push(pick(`${f.unverifiedNumbers} 处原文数字`, `${f.unverifiedNumbers} numbers`));
       if (f.s22Tool) want.push(f.s22Tool); else assert.ok(!/GPT|使用|using/.test(n), `${c.slug} 没用别的工具就不提`);

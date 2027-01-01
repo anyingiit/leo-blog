@@ -4,7 +4,7 @@ weight: 4
 pages: [9, 10]
 description: "Claude Sonnet 5 系统卡中文译本 · 1 引言（非官方，AI 翻译）"
 ---
-Claude Sonnet 5 是 Anthropic 推出的最新 Sonnet 级模型。它是 Sonnet 4.6 的升级版，在智能体编程和专业工作方面均有提升。它在以往 Sonnet 模型优势的基础上，以 Sonnet 的价格为编程、智能体和日常专业工作带来接近 Opus 的智能水平。
+Claude Sonnet 5 是 Anthropic 推出的最新 Sonnet 级模型。它是 Sonnet 4.6 的升级版，在智能体编程和专业工作方面均有提升。它在此前的 Sonnet 模型优势的基础上，以 Sonnet 的价格为编程、智能体和日常专业工作带来接近 Opus 的智能水平。
 
 ### 1.1 训练数据与过程
 

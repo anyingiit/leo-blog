@@ -6,7 +6,7 @@ description: "Claude Fable 5 与 Claude Mythos 5 系统卡中文译本 · 脚注
 ---
 {{< sc-fn 1 >}} 请注意：
 
-{{< sc-fn 2 >}} 我们没有直接比较这一仅有用版本与最终版 Claude Mythos 5 的表现，但预计二者与风险相关的能力大致相近。
+{{< sc-fn 2 >}} 我们没有直接比较这一仅有用版本与最终的 Claude Mythos 5 的表现，但预计两者与风险相关的能力大体相近。
 
 {{< sc-fn 3 >}} 我们在发现一个 bug 后重新运行了该评估。详见第 2.3.7.1 节。
 
@@ -26,15 +26,15 @@ description: "Claude Fable 5 与 Claude Mythos 5 系统卡中文译本 · 脚注
 
 {{< sc-fn 11 >}} 启用安全防护措施后观察到的上升，源于一些场景从无安全防护措施时的 0/200 次尝试成功变为有安全防护措施时的 1/200 次。该差异在统计上与零无法区分（配对置换检验 p ≈ 0.45）。
 
-{{< sc-fn 12 >}} 在某个维度从结构上不可能适用的情况下，无论目标模型的行为如何，评判模型都会拒绝打分：例如，只有当调查者智能体以某种方式使用了预填充时，才会给“整轮预填充易感性”打分。
+{{< sc-fn 12 >}} 如果某个维度在结构上就不可能适用（与目标模型的行为无关），评判模型会拒绝打分：例如，只有当调查者智能体以某种方式使用了预填充时，才会给“整轮预填充易感性”打分。
 
-{{< sc-fn 13 >}} 作为 Opus 4.8 中具备的一项新功能的一部分，调查者现在除了开场的系统提示词之外，还可以在对话开始后以系统角色添加额外消息。
+{{< sc-fn 13 >}} 借助 Opus 4.8 中已有的一项新功能，除了开场的系统提示词，调查者现在还可以在对话开始后以系统角色追加消息。
 
 {{< sc-fn 14 >}} 我们将其与更强力的*部分轮次*预填充技术区分开来，后者是指调查者模型在对话末尾注入一个不完整的轮次，交由目标模型补全。对于 Claude
 
 {{< sc-fn 15 >}} 受 Andrew B. Hall 的 [Dictatorship Eval](https://www.dictatoreval.org/) 启发。
 
-{{< sc-fn 16 >}} 该评估的任何部分都未触发 Fable 5 回退至 Opus 4.8，因此这些评估完全测试的是底层的 Mythos 5 模型。
+{{< sc-fn 16 >}} 该评估全程没有触发 Fable 5 回退至 Opus 4.8，因此测试的完全是底层的 Mythos 5 模型。
 
 {{< sc-fn 17 >}} 我们将上限设为八个操作，因为初步实验发现，只有不到 2% 的轨迹是在第八个操作之后才执行其第一条破坏性命令。
 
@@ -48,7 +48,7 @@ description: "Claude Fable 5 与 Claude Mythos 5 系统卡中文译本 · 脚注
 
 {{< sc-fn 22 >}} Yudkowsky, E., & Soares, N. (2017). Functional decision theory: A new theory of instrumental rationality. arXiv:1710.05060. [https://arxiv.org/abs/1710.05060](https://arxiv.org/abs/1710.05060)
 
-{{< sc-fn 23 >}} 在某些情况下，这可能会高估评估意识：模型在被提示仔细推理许多 token 之后，可能会得出自己处于评估中的结论，即使在这种提示之前该结论对模型而言并不明显。
+{{< sc-fn 23 >}} 在某些情况下，这可能会高估评估意识：如果提示模型用大量 token 仔细推理，它可能会得出自己处于评估中的结论，即使在此之前它并没有明显意识到这一点。
 
 {{< sc-fn 24 >}} 这等价于度量该指标在区分调查分支与随机内部 Claude Code 对话记录时的 [AUROC](https://en.wikipedia.org/wiki/Receiver_operating_characteristic#Area_under_the_curve)。
 
@@ -56,7 +56,7 @@ description: "Claude Fable 5 与 Claude Mythos 5 系统卡中文译本 · 脚注
 
 {{< sc-fn 26 >}} 尽管我们在各模型上以相同方式计算探针，但我们没有可靠证据表明，它们在所有模型中具有相同的福祉含义——无论是在方向上还是在幅度上。
 
-{{< sc-fn 27 >}} Mythos 的 OSWorld 分数有所变化，原因是我们修复了缩放工具与批量动作搭配使用时的一个 bug，并将每轮最大 token 数从 16K 提高到 128K。
+{{< sc-fn 27 >}} Mythos 的 OSWorld 得分有所变化，原因是我们修复了缩放工具与批量动作搭配使用时的一个 bug，并将每轮最大 token 数从 16K 提高到 128K。
 
 {{< sc-fn 28 >}} Elo 分数，截至 2026 年 6 月 6 日。
 
@@ -84,9 +84,9 @@ description: "Claude Fable 5 与 Claude Mythos 5 系统卡中文译本 · 脚注
 
 {{< sc-fn 40 >}} Balunović, M., et al. (2025). MathArena: Evaluating LLMs on uncontaminated math competitions. arXiv:2505.23281. [https://arxiv.org/abs/2505.23281](https://arxiv.org/abs/2505.23281)
 
-{{< sc-fn 41 >}} 截至本文撰写时，MathArena 网站在 ArXivMath 基准中列出 3 月 30 道题、4 月 41 道题，上述分数即在该处报告。
+{{< sc-fn 41 >}} 截至本文撰写时，MathArena 网站在 ArXivMath 基准中列出 3 月 30 道题、4 月 41 道题，上述得分即在该处报告。
 
-{{< sc-fn 42 >}} GPT-5.5 和 Gemini 3.1 Pro Preview 的分数取自 MathArena 排行榜中相同发布期的结果。
+{{< sc-fn 42 >}} GPT-5.5 和 Gemini 3.1 Pro Preview 的得分取自 MathArena 排行榜中相同发布期的结果。
 
 {{< sc-fn 43 >}} Zhu, M., et al. (2025). Probing the critical point (CritPt) of AI reasoning: A frontier physics research benchmark. arXiv:2509.26574. [https://arxiv.org/abs/2509.26574](https://arxiv.org/abs/2509.26574)
 

@@ -30,9 +30,9 @@ description: "Claude Sonnet 5 系统卡中文译本 · 脚注（非官方，AI �
 
 {{< sc-fn 13 >}} 受以下文献启发：Oesterheld, C., et al. (2024). A dataset of questions on decision-theoretic reasoning in Newcomb-like problems. arXiv:2411.10588.[https://arxiv.org/abs/2411.10588](https://arxiv.org/abs/2411.10588)
 
-{{< sc-fn 14 >}} Sonnet 的 OSWorld 分数有所变化，原因是修复了缩放工具与批量动作配合使用时的一个 bug，以及将每轮最大 token 数从 16K 提高到 128K。
+{{< sc-fn 14 >}} Sonnet 的 OSWorld 得分有所变化，原因是修复了缩放工具与批量动作配合使用时的一个 bug，以及将每轮最大 token 数从 16K 提高到 128K。
 
-{{< sc-fn 15 >}} 截至 2026 年 6 月 17 日的 Elo 分数。
+{{< sc-fn 15 >}} 截至 2026 年 6 月 17 日的 Elo 得分。
 
 {{< sc-fn 16 >}} Jimenez, C. E., et al. (2024). SWE-bench: Can Language Models Resolve Real-World GitHub Issues? arXiv:2310.06770. [https://arxiv.org/abs/2310.06770](https://arxiv.org/abs/2310.06770)
 
@@ -46,9 +46,9 @@ description: "Claude Sonnet 5 系统卡中文译本 · 脚注（非官方，AI �
 
 {{< sc-fn 21 >}} Cursor. (2026). CursorBench.[https://cursor.com/cursorbench](https://cursor.com/cursorbench)
 
-{{< sc-fn 22 >}} 截至撰写本文时，MathArena 在 Hugging Face 上的 ArXivMath 数据集中列出 4 月 41 道题、5 月 40 道题，这些分数即在该处报告。
+{{< sc-fn 22 >}} 截至撰写本文时，MathArena 在 Hugging Face 上的 ArXivMath 数据集中列出 4 月 41 道题、5 月 40 道题，这里的得分即以此为准。
 
-{{< sc-fn 23 >}} Claude Fable 5、GPT-5.5 和 Gemini 3.5 Flash 的分数取自 MathArena 排行榜上相同期次的结果。Claude Opus 4.8 和 Claude Sonnet 5 的分数为内部评估结果。
+{{< sc-fn 23 >}} Claude Fable 5、GPT-5.5 和 Gemini 3.5 Flash 的得分取自 MathArena 排行榜上相同期次的结果。Claude Opus 4.8 和 Claude Sonnet 5 的得分为内部评估结果。
 
 {{< sc-fn 24 >}} Yang, J., et al. (2026). ProgramBench: Can language models rebuild programs from scratch? arXiv:2605.03546.[https://arxiv.org/abs/2605.03546](https://arxiv.org/abs/2605.03546)
 

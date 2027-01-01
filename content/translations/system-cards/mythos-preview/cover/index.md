@@ -6,7 +6,7 @@ description: "Claude Mythos Preview 系统卡中文译本 · 封面（非官方�
 ---
 ![](images/p001_0.webp)
 
-系统卡（System Card）：Claude Mythos Preview
+系统卡：Claude Mythos Preview
 
 2026 年 4 月 7 日
 

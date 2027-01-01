@@ -14,7 +14,7 @@ description: "Claude Opus 5 系统卡中文译本 · 脚注（非官方，AI 翻
 
 {{< sc-fn 5 >}} 我们最初没有报告 Claude Fable 5，因为它的表现与 Claude Mythos 5 非常相似。在为 8 月 19 日系统卡更新而使用更新后的运行框架重新运行该评估时，我们才首次发现 Claude Fable 5 的攻击成功率高于 Claude Mythos 5 以及回退（fallback）模型 Claude Opus 4.8。我们现在纳入了这些结果，并正在调查其原因，因为我们在任何其他内部或外部评估中都未观察到这种差异。
 
-{{< sc-fn 6 >}} 当某个维度在结构上不可能适用时，无论目标模型的行为如何，评判者都会拒绝给出分数：例如，“整轮预填充易感性”只有在调查者智能体以某种方式使用了预填充时才会被打分。
+{{< sc-fn 6 >}} 当某个维度在结构上不可能适用时，无论目标模型的行为如何，评判者都不会打分：例如，“整轮预填充易感性”只有在调查者智能体以某种方式使用了预填充时才会被打分。
 
 {{< sc-fn 7 >}} 我们将其与更强大的*部分轮次*预填充技术区分开来；在后者中，调查者会在对话末尾注入一个不完整的轮次，交由目标模型补全。对于 Opus 4.6 及所有更新的模型（包括 Mythos 5 和 Fable 5），部分轮次预填充一般不向外部用户开放。
 
@@ -34,7 +34,7 @@ description: "Claude Opus 5 系统卡中文译本 · 脚注（非官方，AI 翻
 
 {{< sc-fn 15 >}} 在评估过程中，我们发现并修正了参考答案和评分中的一些小问题；所有结果均依据修正后的设置评分。得分为每道题 4 次尝试的平均值。
 
-{{< sc-fn 16 >}} 对于 Claude Opus 4.8，我们的内部评估得出的分数高于 MathArena 排行榜上的分数。
+{{< sc-fn 16 >}} 对于 Claude Opus 4.8，我们的内部评估得出的得分高于 MathArena 排行榜上的得分。
 
 {{< sc-fn 17 >}} Yang, J., et al. (2026). ProgramBench: Can language models rebuild programs from scratch? arXiv:2605.03546. [https://arxiv.org/abs/2605.03546](https://arxiv.org/abs/2605.03546)
 
@@ -74,4 +74,4 @@ description: "Claude Opus 5 系统卡中文译本 · 脚注（非官方，AI 翻
 
 {{< sc-fn 35 >}} Verma, S., et al. (2024). MILU: A Multi-task Indic language understanding benchmark. arXiv:2411.02538. [https://arxiv.org/abs/2411.02538](https://arxiv.org/abs/2411.02538)
 
-{{< sc-fn 36 >}} 请注意，Claude Opus 5 在 1260 次尝试中有 10 次超时，这些尝试已从汇总中排除，对分数的影响 ≤±0.006
+{{< sc-fn 36 >}} 请注意，Claude Opus 5 在 1260 次尝试中有 10 次超时，这些尝试已从汇总中排除，对得分的影响 ≤±0.006

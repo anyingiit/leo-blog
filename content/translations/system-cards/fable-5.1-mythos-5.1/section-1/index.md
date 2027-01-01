@@ -4,9 +4,9 @@ weight: 3
 pages: [11, 13]
 description: "Claude Fable 5.1 与 Claude Mythos 5.1 系统卡中文译本 · 1 引言（非官方，AI 翻译）"
 ---
-Claude Fable 5.1 和 Claude Mythos 5.1 是 Anthropic 一款全新大语言模型（large language model）的两种配置，二者共享完全相同的模型权重。Fable 5.1 全面开放发布，并配有额外的安全防护措施，用于拦截高风险、两用知识领域中的任务。这些安全防护措施针对的是恶意行为者的滥用：例如，在生物学领域，利用该模型协助开发生物武器；或在网络安全领域，利用它破坏关键公共基础设施。Mythos 5.1 为经审核的个人和组织放宽了其中某些特定领域的安全防护措施：通过我们的生命科学验证计划（Life Sciences Verification Program）放宽生命科学安全防护措施，并在不久的将来通过我们的[网络安全验证计划](http://portal.anthropic.com/programs/cvp)（Cyber Verification Program）放宽网络安全防护措施。另外，[Claude Security](https://claude.com/product/claude-security) 是我们的一款产品，可扫描代码库以查找漏洞并提出补丁建议供人工审核；它面向所有 Claude Enterprise 客户开放，并由 Mythos 5.1 驱动。
+Claude Fable 5.1 和 Claude Mythos 5.1 是 Anthropic 一款全新大语言模型的两种配置，二者共享完全相同的模型权重。Fable 5.1 全面开放发布，并配有额外的安全防护措施，用于拦截高风险、两用知识领域中的任务。这些安全防护措施针对的是恶意行为者的滥用：例如，在生物学领域，利用该模型协助开发生物武器；或在网络安全领域，利用它破坏关键公共基础设施。Mythos 5.1 为经审核的个人和组织放宽了其中某些特定领域的安全防护措施：通过我们的生命科学验证计划（Life Sciences Verification Program）放宽生命科学安全防护措施，并在不久的将来通过我们的[网络安全验证计划](http://portal.anthropic.com/programs/cvp)（Cyber Verification Program）放宽网络安全防护措施。另外，[Claude Security](https://claude.com/product/claude-security) 是我们的一款产品，可扫描代码库以查找漏洞并提出补丁建议供人工审核；它面向所有 Claude Enterprise 客户开放，并由 Mythos 5.1 驱动。
 
-在本系统卡（System Card）中，我们报告了七个领域的一系列部署前评估：[负责任扩展政策](https://www.anthropic.com/responsible-scaling-policy)（Responsible Scaling Policy）评估、网络安全、安全防护与无害性、智能体安全、对齐（alignment）、模型福祉（model welfare）以及能力。每一节都会说明其评估的是该模型的哪种配置。
+在本系统卡（System Card）中，我们报告了七个领域的一系列部署前评估：[负责任扩展政策](https://www.anthropic.com/responsible-scaling-policy)（Responsible Scaling Policy）评估、网络安全、安全防护与无害性、智能体安全、对齐、模型福祉（model welfare）以及能力。每一节都会说明其评估的是该模型的哪种配置。
 
 ### 1.1 训练数据与流程
 
@@ -26,7 +26,7 @@ Anthropic 与数据工作平台合作，聘用工作者通过偏好选择、安�
 
 Anthropic 的[使用政策](https://www.anthropic.com/legal/aup)（Usage Policy）详细规定了我们模型的禁止用途，以及在高风险和其他特定场景中使用的要求。
 
-对于受适用监管制度约束的模型，我们已在[前沿合规框架](https://trust.anthropic.com/resources?s=u0v3axvddg70fujf93ra7&name=anthropic-frontier-compliance-framework)（Frontier Compliance Framework，FCF）中正式规定了我们如何履行此类法规下的义务。FCF 记录了我们当前针对关键风险类别开展系统性风险评估与缓解的技术和组织规程。它是我们适用于相关监管制度的合规框架，包括加利福尼亚州的《前沿人工智能透明度法案》（Transparency in Frontier AI Act，TFAIA）以及《欧盟人工智能法案》（EU AI Act）的通用人工智能行为准则（General-Purpose AI Code of Practice）。
+对于受适用监管制度约束的模型，我们已在[前沿合规框架](https://trust.anthropic.com/resources?s=u0v3axvddg70fujf93ra7&name=anthropic-frontier-compliance-framework)（Frontier Compliance Framework，FCF）中正式规定了我们如何履行此类法规下的义务。FCF 记录了我们当前针对关键风险类别开展系统性风险评估与缓解的技术和组织规程。它是我们针对各项适用监管制度的合规框架，这些制度包括加利福尼亚州的《前沿人工智能透明度法案》（Transparency in Frontier AI Act，TFAIA）以及《欧盟人工智能法案》（EU AI Act）的通用人工智能行为准则（General-Purpose AI Code of Practice）。
 
 Anthropic Ireland, Limited 是 Anthropic 通用人工智能模型在欧洲经济区（European Economic Area）的提供方。
 
@@ -36,7 +36,7 @@ Anthropic Ireland, Limited 是 Anthropic 通用人工智能模型在欧洲经济
 
 在训练过程的不同阶段，我们会获取模型的不同“快照”。训练期间还存在模型的不同版本，包括不含任何安全防护措施的“仅有用（helpful-only）”版本。除非另有说明，本系统卡中的评估均基于 Claude Fable 5.1 或 Claude Mythos 5.1 的最终快照。
 
-在本系统卡中，我们根据具体情况决定评估 Mythos 5.1（无安全防护措施，反映模型的底层能力）还是 Fable 5.1（具有安全防护措施，与普遍访问下的用户体验一致）。全文均明确标注了我们评估的是二者中的哪一个。其他开发者模型的数据通常取自这些开发者公布的结果或公开排行榜，不过在某些情况下，我们自行运行了这些评估。
+在本系统卡中，我们根据具体情况决定评估 Mythos 5.1（无安全防护措施，反映模型的底层能力）还是 Fable 5.1（具有安全防护措施，与全面开放版本的用户体验一致）。全文均明确标注了我们评估的是二者中的哪一个。其他开发者模型的数据通常取自这些开发者公布的结果或公开排行榜，不过在某些情况下，我们自行运行了这些评估。
 
 {{< s1-page 12 >}}
 

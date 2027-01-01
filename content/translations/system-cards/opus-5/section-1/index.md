@@ -22,7 +22,7 @@ Anthropic 与数据工作平台合作，招募工作者通过偏好选择、安�
 
 ### 1.3 使用政策与支持
 
-Anthropic 的[使用政策](https://www.anthropic.com/legal/aup)（Usage Policy）详细规定了我们模型的禁止用途，以及我们对高风险场景和其他特定场景中使用的要求。
+Anthropic 的[使用政策](https://www.anthropic.com/legal/aup)（Usage Policy）详细规定了我们模型的禁止用途，以及在高风险场景和其他特定场景中使用模型须满足的要求。
 
 {{< s1-page 11 >}}
 

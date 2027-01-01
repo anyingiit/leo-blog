@@ -6,7 +6,7 @@ description: "Claude Opus 5 系统卡中文译本 · 封面（非官方，AI 翻
 ---
 ![](images/p001_0.webp)
 
-系统卡（System Card）：Claude Opus 5
+系统卡：Claude Opus 5
 
 2026 年 7 月 24 日
 

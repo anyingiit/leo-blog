@@ -4,7 +4,7 @@ weight: 3
 pages: [9, 11]
 description: "Claude Sonnet 5.5 系统卡中文译本 · 1 引言（非官方，AI 翻译）"
 ---
-Claude Sonnet 5.5 是 Anthropic 推出的一款新的大语言模型（large language model），以全面开放的方式发布。在本系统卡（System Card）中，我们报告了在七个领域开展的一系列部署前评估的结果：负责任扩展政策（Responsible Scaling Policy）评估、网络安全、安全防护与无害性、智能体安全、对齐（alignment）、模型福祉（model welfare）以及能力。
+Claude Sonnet 5.5 是 Anthropic 推出的一款新的大语言模型，以全面开放的方式发布。在本系统卡中，我们报告了在七个领域开展的一系列部署前评估的结果：负责任扩展政策（Responsible Scaling Policy）评估、网络安全、安全防护与无害性、智能体安全、对齐（alignment）、模型福祉（model welfare）以及能力。
 
 ### 1.1 训练数据与过程
 
@@ -42,7 +42,7 @@ Anthropic Ireland, Limited 是 Anthropic 通用人工智能模型在欧洲经济
 - 对于网络安全滥用，我们部署了与 Opus 5 上类似的拦截分类器。这些分类器触发的拦截将回退至 Claude Sonnet 5。
 - 正如我们[2026 年 8 月风险报告](https://anthropic.com/aug-2026-risk-report)第 3 节所讨论的，我们担忧加快模型开发整体步伐的风险，以及递归自我改进（recursive self-improvement，RSI）可能带来的风险。因此，我们已在 Sonnet 5.5 上针对与开发前沿大语言模型（LLM）相关的一小部分能力（例如在某些 ML 加速器上进行内核开发）部署了安全防护措施，与我们在 Claude Opus 5.5 上的相应安全防护措施类似。这些措施不会影响传统 AI 或 ML 开发、研究或一般编程中的绝大多数情形。这些分类器触发的拦截将回退至 Sonnet 5。
 {{< s1-page 10 >}}
-- 我们针对常规武器和高当量炸药研发的拦截分类器，其行为与 Claude Opus 5.5 等先前模型类似，且没有回退模型。
+- 我们针对常规武器和高当量炸药研发的拦截分类器，其行为与 Claude Opus 5.5 等此前的模型类似，且没有回退模型。
 - 我们用于防止对我们的模型进行蒸馏（例如试图提取模型的隐藏推理）的分类器，将在 Sonnet 5.5 上直接拦截，且没有回退模型。
 
 上述回退行为适用于我们的第一方产品，以及在我们的 API 上选择启用此类回退的开发者；通过其他平台和提供商使用我们模型的流量可能会出现不同的行为。我们所有的拦截类安全防护措施均以透明拦截方式运行，不会暗中更改模型的回复。

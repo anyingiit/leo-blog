@@ -1,9 +1,57 @@
 [
  {
-  "card": "opus-5.5",
-  "page": 16,
-  "font": "NotoSansCJKsc-Regular",
-  "text": "【译注】本节（2.2 节）译文由项目发起人使用 GPT‑� Astra 翻译提供，经脚本格式检查后排入，未经 Claude 审校。"
+  "card": "opus-5.6-sonnet-5.6",
+  "page": 218,
+  "font": "Lora-Regular",
+  "text": "73.9† "
+ },
+ {
+  "card": "opus-5.6-sonnet-5.6",
+  "page": 218,
+  "font": "Lora-Regular",
+  "text": "64.0† "
+ },
+ {
+  "card": "opus-5.6-sonnet-5.6",
+  "page": 218,
+  "font": "Lora-Regular",
+  "text": "71.3† "
+ },
+ {
+  "card": "opus-5.6-sonnet-5.6",
+  "page": 218,
+  "font": "Lora-Regular",
+  "text": "64.7† "
+ },
+ {
+  "card": "opus-5.6-sonnet-5.6",
+  "page": 218,
+  "font": "Lora-Regular",
+  "text": "73.9† "
+ },
+ {
+  "card": "opus-5.6-sonnet-5.6",
+  "page": 218,
+  "font": "Lora-Regular",
+  "text": "64.0† "
+ },
+ {
+  "card": "opus-5.6-sonnet-5.6",
+  "page": 218,
+  "font": "Lora-Regular",
+  "text": "71.3† "
+ },
+ {
+  "card": "opus-5.6-sonnet-5.6",
+  "page": 218,
+  "font": "Lora-Regular",
+  "text": "64.7† "
+ },
+ {
+  "card": "opus-5.6-sonnet-5.6",
+  "page": 219,
+  "font": "Lora-Bold",
+  "text": "CVE Rediscovery‡ "
  },
  {
   "card": "fable-5-mythos-5",

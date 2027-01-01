@@ -19,9 +19,9 @@ import chapters, reference  # noqa: E402
 
 # 留在底图上、没进文字层的流水线文字（import.py 写的 background-text.json）：(卡, 页) → 原因
 KNOWN_BACKGROUND = {
-    # 2.2 节译注里「GPT‑6」的 6：PyMuPDF 按西文默认语言的 locl 换了字形，只在前后有西文字母时才换；这一行是两端对齐的逐字坐标，
-    # 每个坐标各排各的，浏览器排不出这个字形（chapters._chunks 试过带上下文的几种分段，位置都对不上）
-    ("opus-5.5", 16): "GPT‑6 的 6 是按上下文换的字形",
+    # 译文仓库的 Lora 子集没有 † 和 ‡（PDF 用的是原版嵌入的字体）：这几格留在底图上，看得见，只是不能选中
+    ("opus-5.6-sonnet-5.6", 218): "73.9† 等四个数字",
+    ("opus-5.6-sonnet-5.6", 219): "CVE Rediscovery‡",
 }
 # PDF 里被后画的图片等盖住、看不见的字（chapters._hidden）：不进文字层（文字层在最上面，放进去会露出来）
 KNOWN_HIDDEN = {
@@ -56,6 +56,9 @@ class VersionsJson(unittest.TestCase):
     def test_facts(self):
         self.assertEqual(imp.facts(VERSION), dict(model="Claude Opus 5.5", s22=[16, 33], s22Status="separate", s22Tool="GPT-6 Astra",
                                                   scattered=0, scatteredPages=[], unverifiedNumbers=3))
+        # 全书都由 Claude 翻译
+        v = dict(VERSION, translation=dict(VERSION["translation"], section_2_2=dict(pages=[16, 30], status="claude", tool=None)))
+        self.assertEqual((imp.facts(v)["s22Status"], imp.facts(v)["s22Tool"]), ("claude", None))
 
 
 class Reuse(unittest.TestCase):
@@ -159,6 +162,11 @@ class BoldAndFootnotes(unittest.TestCase):
         self.assertEqual(self.md("| **Terminal-Bench 2.0*** | **82%** |"), "| **Terminal-Bench 2.0**\\* | **82%** |")
         # 译文里本来就当普通字符用的星号（HTML 里也原样显示）：转义，别和别处配对
         self.assertEqual(self.md("混合在我的二**元决策树里"), "混合在我的二\\*\\*元决策树里")
+        # 注释星号：开头多出的一个，和图注正文里的，都是普通字符；段尾的星号结束图注的斜体
+        self.assertEqual(self.md("**截至 12 月 7 日。*"), "\\**截至 12 月 7 日。*")
+        self.assertEqual(self.md("***[图 1] 标题。**正文。*Sonnet 5 只有一部分。*"), f"***[图 1] 标题。**{z}正文。\\*Sonnet 5 只有一部分。*")
+        # 图注漏了结尾的星号：补上
+        self.assertEqual(self.md("***[表 1] 标题。**正文。"), f"***[表 1] 标题。**{z}正文。*")
         # 代码里的星号不动
         self.assertEqual(self.md("`**kwargs**：`x"), "`**kwargs**：`x")
 
@@ -182,7 +190,7 @@ class ImportedCards(unittest.TestCase):
     cards = cards()
 
     def test_pages(self):
-        self.assertGreaterEqual(len(self.cards), 10)
+        self.assertGreaterEqual(len(self.cards), 11)
         for c in self.cards:
             en = imp.front_matter(os.path.join(DIR, c["slug"], "_index.en.md"))
             for k in ("titleEn", "released", "pages", "official", "version", "repo", "date", "downloads", "facts"):

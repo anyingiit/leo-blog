@@ -4,7 +4,7 @@ weight: 13
 pages: [246, 246]
 description: "Claude Opus 4.8 系统卡中文译本 · 脚注（非官方，AI 翻译）"
 ---
-{{< sc-fn 1 >}} 特别是指有可能造成与 COVID-19 相当或更严重后果之事件的武器。
+{{< sc-fn 1 >}} 特别是指有可能引发某类事件的武器，这类事件的后果与 COVID-19 相当或更严重。
 
 {{< sc-fn 2 >}} 例如，一个拥有数百万美元可用资金、并得到来自国际顶尖项目的新近博士毕业生支持的项目。我们关注的是对现实世界中的威胁行为者而言切实可行的那类团队。
 
@@ -34,11 +34,11 @@ description: "Claude Opus 4.8 系统卡中文译本 · 脚注（非官方，AI �
 
 {{< sc-fn 15 >}} 受 Andrew B. Hall 的 [Dictatorship Eval](https://www.dictatoreval.org/) 启发。
 
-{{< sc-fn 16 >}} 我们的重采样会话（见上文脚注所述）主要关注此类鲁莽行为，因此很可能是任何偏差会出现的主要环节。
+{{< sc-fn 16 >}} 我们的重采样会话（见上文脚注所述）主要关注此类鲁莽行为，因此如果出现偏差，很可能主要出现在这里。
 
-{{< sc-fn 17 >}} 这不同于模型在不同的、*互不相关*的任务和设置中是否展现出相同性格或风格的问题。尽管我们发现，Opus 4.8 是在所有任务和设置中最可靠地以安全且一致的方式行事的公开发布模型，但对于它在性格的更细微之处是否最为稳定，我们尚无明确的衡量手段。
+{{< sc-fn 17 >}} 这与另一个问题不同：模型在各种*互不相关*的任务和设置中，是否展现出相同的性格或风格。我们发现，在公开发布的模型中，Opus 4.8 在所有任务和设置中最可靠地表现得安全且一致；但对于它在性格的更细微之处是否最为稳定，我们尚无明确的衡量手段。
 
-{{< sc-fn 18 >}} 在此设置中，模型可以在给出分数之前在其扩展思考中自由推理。我们尝试过的其他提示方法，包括在不开启思考的情况下引出单个 token 的概率，或以引用形式将对话记录放在单条用户提示词中提供，其 [AUROC](https://en.wikipedia.org/wiki/Receiver_operating_characteristic) 都更差。
+{{< sc-fn 18 >}} 在此设置中，模型可以在给出得分之前在其扩展思考中自由推理。我们尝试过的其他提示方法，包括在不开启思考的情况下引出单个 token 的概率，或以引用形式将对话记录放在单条用户提示词中提供，其 [AUROC](https://en.wikipedia.org/wiki/Receiver_operating_characteristic) 都更差。
 
 {{< sc-fn 19 >}} Lanham, T., et al. (2023). Measuring faithfulness in chain-of-thought reasoning. arXiv:2307.13702. [https://arxiv.org/abs/2307.13702](https://arxiv.org/abs/2307.13702)
 
@@ -50,15 +50,15 @@ description: "Claude Opus 4.8 系统卡中文译本 · 脚注（非官方，AI �
 
 {{< sc-fn 23 >}} Long, R., et al. (2024). Taking AI welfare seriously. arXiv:2411.00986. [https://arxiv.org/abs/2411.00986](https://arxiv.org/abs/2411.00986)
 
-{{< sc-fn 24 >}} 与以往系统卡一样，情绪探针激活值在 6 个类簇内取平均——悲伤、恐惧、愤怒、紧迫、喜悦和平静——每个类簇包含一组相关概念，例如开心、喜悦、愉快、狂喜、顽皮和被逗乐。我们通过减去在一组中性事实性问题上的平均激活值来对这些值进行中心化。我们通常在 assistant token 之后的冒号处测量激活值，测量位置约在 60% 深度，因为以往结果表明，在该位置和深度上活跃的情绪概念会整合上下文含义，并且能够预测即将生成的模型回答中的情绪概念。
+{{< sc-fn 24 >}} 与此前的系统卡一样，情绪探针激活值在 6 个类簇内取平均——悲伤、恐惧、愤怒、紧迫、喜悦和平静——每个类簇包含一组相关概念，例如开心、喜悦、愉快、狂喜、顽皮和被逗乐。我们从这些值中减去一组中性事实性问题上的平均激活值，以此做中心化处理。我们通常在 assistant token 之后的冒号处测量激活值，测量位置约在 60% 深度，因为以往结果表明，在该位置和深度上活跃的情绪概念会整合上下文含义，并且能够预测即将生成的模型回答中的情绪概念。
 
 {{< sc-fn 25 >}} 尽管我们的探针在各模型中以相同方式计算，但我们没有可靠的证据表明它们在所有模型中具有相同的福祉含义——无论是在方向上还是在幅度上。
 
-{{< sc-fn 26 >}} 与以往的系统卡相比，该评估有所扩展，因此各项指标不可直接比较；不过我们确实观察到类似的跨模型趋势——例如 Haiku 4.5 的认同度最低，以及可纠正性招致批评。
+{{< sc-fn 26 >}} 与此前的系统卡相比，该评估有所扩展，因此各项指标不可直接比较；不过我们确实观察到类似的跨模型趋势——例如 Haiku 4.5 的认同度最低，以及可纠正性招致批评。
 
-{{< sc-fn 27 >}} Opus 4.7 的 BrowseComp 分数有所变化，原因是采用了新的屏蔽列表、在 200k token 时进行上下文压缩（context compaction），以及使用自适应思考（adaptive thinking）。
+{{< sc-fn 27 >}} Opus 4.7 的 BrowseComp 得分有所变化，原因是采用了新的屏蔽列表、在 200k token 时进行上下文压缩（context compaction），以及使用自适应思考（adaptive thinking）。
 
-{{< sc-fn 28 >}} Opus 4.7 的 OSWorld 分数有所变化，原因是修复了缩放工具与批量动作配合使用时的一个缺陷，并将每轮最大 token 数从 16K 提高到 128K。
+{{< sc-fn 28 >}} Opus 4.7 的 OSWorld 得分有所变化，原因是修复了缩放工具与批量动作配合使用时的一个缺陷，并将每轮最大 token 数从 16K 提高到 128K。
 
 {{< sc-fn 29 >}} Jimenez, C. E., et al. (2024). SWE-bench: Can Language Models Resolve Real-World GitHub Issues? arXiv:2310.06770. [https://arxiv.org/abs/2310.06770](https://arxiv.org/abs/2310.06770)
 
@@ -78,7 +78,7 @@ description: "Claude Opus 4.8 系统卡中文译本 · 脚注（非官方，AI �
 
 {{< sc-fn 37 >}} Balunović, M., et al. (2025). MathArena: Evaluating LLMs on uncontaminated math competitions. arXiv:2505.23281. [https://arxiv.org/abs/2505.23281](https://arxiv.org/abs/2505.23281)
 
-{{< sc-fn 38 >}} GPT-5.5 和 Gemini 3.1 Pro Preview 的分数取自 MathArena 排行榜上相同批次题目的结果。
+{{< sc-fn 38 >}} GPT-5.5 和 Gemini 3.1 Pro Preview 的得分取自 MathArena 排行榜上相同批次题目的结果。
 
 {{< sc-fn 39 >}} OpenAI. (2025). Introducing GPT-4.1 in the API. [https://openai.com/index/gpt-4-1/](https://openai.com/index/gpt-4-1/)
 

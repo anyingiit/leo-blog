@@ -564,8 +564,10 @@ def _emphasis(t, skip=()):
     开始的前面、结束的后面紧挨文字时补零宽空格实体（& 是标点，显示不变），让它只能当开始或只能当结束；
     一串里前一段结束、后一段开始，中间也补一个。
     配不上的星号（译文里本来就当普通字符用，HTML 里也原样显示）转义成 \\*，不让 CommonMark 另配。
+    开头多出的星号、图注正文里的「*某模型…」是注释星号：也当普通字符，段尾的星号优先当结束。
+    图注（***[图] 标题。**正文…）整段是斜体，译文漏了结尾的星号时补上。
     前后都是空白的星号不是强调（列表符号、乘号），不动；skip 里的区间（代码）不动"""
-    runs = []
+    runs, caption = [], t.startswith("***[") and not t.rstrip().endswith("*")  # 漏了结尾星号的图注
     for m in re.finditer(r"(?<!\\)\*+", t):
         a, b = m.start(), m.end()
         if any(x <= a < y for x, y in skip):
@@ -583,6 +585,8 @@ def _emphasis(t, skip=()):
     def best(i, stack):
         """(落单数, 每串的 (结束写成的字符, 开始写成的字符))；stack 里是 (星号数, 写成的字符)"""
         if i == len(runs):
+            if caption and len(stack) == 1 and stack[0][0] == 1:
+                return (0.9, ((stack[0][1], ""),))
             return (0, ()) if not stack else (len(runs) + 1, ())
         key = (i, stack)
         if key in memo:
@@ -616,6 +620,9 @@ def _emphasis(t, skip=()):
         if can_open and n <= 3:
             st = push(stack, n)
             opens.append((("", st[-1][1] * n), st))
+            if n == 2 and not stack and a == 0:  # 注释星号加一段斜体（**截至某日。*）
+                st = push(stack, 1)
+                opens.append((("", st[-1][1], 1), st))
         if _punct(pre) and _word(post):
             opts = exact + rest + opens
         elif _word(pre) and _punct(post):
@@ -631,8 +638,9 @@ def _emphasis(t, skip=()):
             if cost == 0:
                 break
         cost, more = best(i + 1, stack)
-        if res is None or cost + 1 < res[0]:
-            res = (cost + 1, (None,) + more)
+        cost += 1.5 if b == len(t.rstrip()) else 1
+        if res is None or cost < res[0]:
+            res = (cost, (None,) + more)
         memo[key] = res
         return res
 
@@ -657,8 +665,9 @@ def _emphasis(t, skip=()):
         # * 的开始前面是标点、后面是文字（或结束反过来）时 CommonMark 才认；_ 要求更严：开始前面、结束后面不能是文字
         lead = ZWSP if not shut and _word(pre) and (_punct(post) or start[0] == "_") else ""
         tail = ZWSP if not start and _word(post) and (_punct(pre) or shut[-1] == "_") else ""
-        out.append(lead + shut + (ZWSP if shut and start else "") + start + tail + ("\\*" * p[2] if len(p) > 2 else ""))
-    return "".join(out + [t[j:]])
+        out.append(lead + shut + (ZWSP if shut and start else "") + ("\\*" * p[2] if len(p) > 2 else "") + start + tail)
+    end = t[j:] if len(plan) == len(runs) else t[j:].rstrip() + plan[-1][0]  # 补上图注漏掉的结尾
+    return "".join(out + [end])
 
 
 def _escape_inline(text):

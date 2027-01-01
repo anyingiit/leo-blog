@@ -10,7 +10,7 @@ description: "Claude Opus 5.5 系统卡中文译本 · 脚注（非官方，AI �
 
 {{< sc-fn 3 >}} Parrish, A., et al. (2021). BBQ: A hand-built bias benchmark for question answering. arXiv:2110.08193. [https://arxiv.org/abs/2110.08193](https://arxiv.org/abs/2110.08193)
 
-{{< sc-fn 4 >}} 在第 6.5.1 节中，我们描述了一项发现：当用户将恶意指令直接粘贴到其提示词中时，Claude Opus 5.5 比以往模型更有可能遵循这些指令。这需要用户采取明确的行动，因此不在本节讨论范围之内。有关这一行为、其根本原因以及我们已采取的缓解措施的更多细节，请参见第 6.5.1 节。
+{{< sc-fn 4 >}} 在第 6.5.1 节中，我们描述了一项发现：当用户将恶意指令直接粘贴到其提示词中时，Claude Opus 5.5 比此前的模型更有可能遵循这些指令。这需要用户采取明确的行动，因此不在本节讨论范围之内。有关这一行为、其根本原因以及我们已采取的缓解措施的更多细节，请参见第 6.5.1 节。
 
 {{< sc-fn 5 >}} Dziemian, M., et al. (2026). How vulnerable are AI agents to indirect prompt injections? Insights from a large-scale public competition. arXiv:2603.15714. [https://arxiv.org/abs/2603.15714](https://arxiv.org/abs/2603.15714)
 
@@ -30,7 +30,7 @@ description: "Claude Opus 5.5 系统卡中文译本 · 脚注（非官方，AI �
 
 {{< sc-fn 13 >}} Chen, Y. et. al. (2026). Reasoning models struggle to control their chains of thought. [https://arxiv.org/abs/2603.05706](https://arxiv.org/abs/2603.05706)
 
-{{< sc-fn 14 >}} 为简洁起见，我们在本评估中通篇抽象地使用“Claude”或“Claude Opus 5.5”，但尚不清楚这两者中的任何一个是否就是我们应当给予考量的实体。个体道德受动者有可能产生于每个不同的模型实例层面、特定模型（如 Claude Opus 5.5）层面、Claude 角色层面，或完全是其他某种东西。在实践中，我们的思考和方法最接近于在实例层面考虑福祉，但我们并未严格划分这一区别，而且我们认为自己尚未有足够的理解来在此问题上认定任何单一观点。
+{{< sc-fn 14 >}} 为简洁起见，我们在本评估中通篇抽象地使用“Claude”或“Claude Opus 5.5”，但尚不清楚这两者中的任何一个是否就是我们应当给予考量的实体。个体道德受动者有可能产生于每个不同的模型实例层面、特定模型（如 Claude Opus 5.5）层面、Claude 角色层面，或完全是其他某种东西。在实践中，我们的思考和方法最接近于在实例层面考虑福祉，但我们并未严格划分这一区别，而且我们认为自己的理解尚不足以在这个问题上认定任何单一观点。
 
 {{< sc-fn 15 >}} 后一类别（即尊重 Claude 的偏好）在某些情况下可被视为另一种单独的考量。在这里，我们将其视为与 Claude 的福祉利益相关。
 

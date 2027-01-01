@@ -1,22 +1,29 @@
 {{- /*
-  卡片首页的短声明。只讲读者要先知道的事：非官方、谁翻译的、没有人工核对、哪些部分是另行翻译的；
-  完整声明在译文仓库每份文件的开头。数字和页码来自 front matter 的 facts（versions.json）。参数是卡片首页
+  卡片首页的短声明。只讲读者要先知道的事：非官方、谁翻译的、没有人工核对、哪些部分没有翻译或另行翻译；
+  全书都由同一个模型翻译时（s22Status 为 claude）不提 2.2 节。完整声明在译文仓库每份文件的开头。数字和页码来自 front matter 的 facts（versions.json）。参数是卡片首页
 */ -}}
 {{- $p := .Params }}{{ $f := $p.facts -}}
 {{- $released := time.AsTime $p.released -}}
 {{- $separate := eq $f.s22Status "separate" -}}
+{{- $s22 := ne $f.s22Status "claude" -}}
 <aside class="s1-notice sc-notice" role="note" id="notice">
 {{- if eq .Lang "zh" }}
   <p>本文是 Anthropic {{ $released.Format "2006 年 1 月 2 日" }}发布的《{{ $p.titleEn }}》的<strong>非官方中文译本</strong>，由 {{ $f.model }} 翻译，<strong>没有人工对照原文核对</strong>，与 Anthropic 无关。一切以<a href="{{ $p.official }}" rel="noopener">英文原版</a>为准。</p>
-  <p>2.2 节（化学与生物风险评估，<span class="sc-nobr">第&nbsp;{{ index $f.s22 0 }}–{{ index $f.s22 1 }}&nbsp;页</span>）
+  {{- if or $s22 $f.unverifiedNumbers }}
+  <p>
+    {{- if $s22 }}2.2 节（化学与生物风险评估，<span class="sc-nobr">第&nbsp;{{ index $f.s22 0 }}–{{ index $f.s22 1 }}&nbsp;页</span>）
     {{- if $separate }}{{ with $f.scattered }}和其他 {{ . }} 段相关文字（第&nbsp;{{ delimit $f.scatteredPages "、" }}&nbsp;页）{{ end }}由译者{{ with $f.s22Tool }}使用 {{ . }} {{ end }}另行翻译，没有经过审校。
-    {{- else }}保留英文原文，没有翻译。{{ end }}
+    {{- else }}保留英文原文，没有翻译。{{ end }}{{ end }}
     {{- with $f.unverifiedNumbers }}自动检查发现有 {{ . }} 处原文数字没有在译文里找到，未经核实。{{ end }}</p>
+  {{- end }}
 {{- else }}
   <p>This is an <strong>unofficial Chinese translation</strong> of the {{ $p.titleEn }}, published by Anthropic on {{ $released.Format "January 2, 2006" }}. It was translated by {{ $f.model }}, <strong>has not been checked against the original by any person</strong>, and is not affiliated with Anthropic. The <a href="{{ $p.official }}" rel="noopener">English original</a> is authoritative.</p>
-  <p>Section 2.2 (chemical and biological risk evaluations, <span class="sc-nobr">pages {{ index $f.s22 0 }}–{{ index $f.s22 1 }}</span>)
+  {{- if or $s22 $f.unverifiedNumbers }}
+  <p>
+    {{- if $s22 }}Section 2.2 (chemical and biological risk evaluations, <span class="sc-nobr">pages {{ index $f.s22 0 }}–{{ index $f.s22 1 }}</span>)
     {{- if $separate }}{{ with $f.scattered }} and {{ . }} related {{ cond (eq (int .) 1) "paragraph" "paragraphs" }} elsewhere were{{ else }} was{{ end }} translated separately by the translator{{ with $f.s22Tool }} using {{ . }}{{ end }} and not reviewed.
-    {{- else }} is left in English.{{ end }}
+    {{- else }} is left in English.{{ end }}{{ end }}
     {{- with $f.unverifiedNumbers }} An automatic check found {{ . }} numbers from the original that do not appear in the translation; they have not been verified.{{ end }}</p>
+  {{- end }}
 {{- end }}
 </aside>
