@@ -6,7 +6,7 @@
 .sc-sheet { position: relative; margin: 10px auto; background: #fff; overflow: hidden; }
 .sc-sheet svg { position: absolute; inset: 0; width: 100% !important; height: 100% !important; margin: 0; }
 .sc-sheet svg path { stroke-miterlimit: 10; }
-.sc-sheet .sc-pic { position: absolute; max-width: none; margin: 0; border-radius: 0; } /* 位置和大小写在 style 里 */
+.sc-sheet .sc-pic { position: absolute; left: 0; top: 0; max-width: none; margin: 0; border-radius: 0; } /* 位置（transform）和大小写在 style 里 */
 .sc-sheet .sc-link { position: absolute; box-shadow: none; text-decoration: none; }
 /* 深色主题把页面调暗（s1.css 用 filter: brightness(.75)）：一章一百多页，每页一个 filter 会拖慢滚动时的绘制，换成盖一层 25% 的黑，颜色完全相同 */
 [data-theme="dark"] .sc-sheet { filter: none; }

@@ -213,6 +213,30 @@ test("章节页：重排版没有漏掉的 Markdown，页码分隔和原版版�
 });
 
 // ---------- 浏览器 ----------
+test("chromium：每份卡每一章的原版版式，浏览器从网页里读出来的每一页和导入的 original.html 相同（网页压缩没有弄坏结构，没有少页、少字、少图形）", async (t) => {
+  const s = await open(t, "chromium", {});
+  let pages = 0;
+  for (const c of cards) for (const ch of c.zh.chapters) {
+    const [want, got] = await s.page.evaluate((both) => both.map((html, i) => {
+      const doc = new DOMParser().parseFromString(html, "text/html");
+      const from = i ? doc.querySelector("template.s1-original-tpl").content : doc;
+      return [...from.querySelectorAll(".sc-sheet")].map((el) => ({
+        page: [...el.querySelectorAll("svg[aria-label]")].map((x) => x.getAttribute("aria-label")).join(),
+        nested: el.querySelectorAll(".sc-sheet").length,
+        lines: [...el.querySelectorAll("text")].map((x) => x.textContent.trim()).join("\n"),
+        shapes: ["path", "rect", "use", "img", "a"].map((x) => `${x} ${el.querySelectorAll(x).length}`).join(),
+      }));
+    }), [readFileSync(join(DIR, c.slug, ch.slug, "original.html"), "utf8"), read(chap(c, ch))]);
+    const [a, b] = ch.pages;
+    assert.deepEqual(got.map((x) => x.page), Array.from({ length: b - a + 1 }, (_, k) => `原文第 ${a + k} 页`), `${chap(c, ch)} 的页`);
+    assert.ok(got.every((x) => x.nested === 0), `${chap(c, ch)} 有页套在另一页里`);
+    want.forEach((x, i) => assert.deepEqual(got[i], x, `${chap(c, ch)} ${x.page}`));
+    pages += got.length;
+  }
+  t.diagnostic(`核对了 ${cards.length} 份卡的 ${pages} 页`);
+  await s.done();
+});
+
 async function open(t, engine, opts) {
   if (!browsers[engine]) { t.skip("本地没有安装 WebKit（npx playwright install webkit）"); return null; }
   const ctx = await browsers[engine].newContext(opts);
@@ -223,34 +247,36 @@ async function open(t, engine, opts) {
     done: async () => { await ctx.close(); assert.deepEqual(errors.map((e) => e.message), [], "页面不应有脚本错误"); } };
 }
 
-// 原版版式截图和 PDF 渲染的基准比对（在页面里用 canvas 算）：灰度，先在 ±2px 内找整体错位最小的对齐（浏览器和 PDF 渲染器的取整差 1px），
+// 原版版式截图和 PDF 渲染的基准比对（在页面里用 canvas 算）：红绿蓝三个通道分别比，截图按 2 倍截、2×2 像素平均成 1 个（基准也是，见 reference.py），先在 ±2px 内找整体错位最小的对齐（浏览器和 PDF 渲染器的取整差 1px），
 // 再按 8×8 像素块取平均比较：两种渲染器的抗锯齿不同，逐像素必然有差；按块比较能抓出错位、缺字、字体不对、图不对
 const compare = (pg, shot, ref) => pg.evaluate(async ([a, b]) => {
   const load = (src) => new Promise((ok) => { const i = new Image(); i.onload = () => ok(i); i.src = src; });
   const [ia, ib] = await Promise.all([load(a), load(b)]);
-  const W = Math.min(ia.width, ib.width), H = Math.min(ia.height, ib.height);
-  const gray = (img) => {
+  const pixels = (img, k) => {
     const cv = document.createElement("canvas"); cv.width = img.width; cv.height = img.height;
     const g = cv.getContext("2d"); g.drawImage(img, 0, 0);
-    const d = g.getImageData(0, 0, img.width, img.height).data, out = new Float32Array(img.width * img.height);
-    for (let i = 0; i < out.length; i++) out[i] = (d[i * 4] + d[i * 4 + 1] + d[i * 4 + 2]) / 3;
-    return { w: img.width, px: out };
+    const d = g.getImageData(0, 0, img.width, img.height).data, w = Math.floor(img.width / k), h = Math.floor(img.height / k), px = new Float32Array(w * h * 3);
+    for (let y = 0; y < h * k; y++) for (let x = 0; x < w * k; x++) {
+      const i = (y * img.width + x) * 4, o = (Math.floor(y / k) * w + Math.floor(x / k)) * 3;
+      for (let c = 0; c < 3; c++) px[o + c] += d[i + c] / (k * k);
+    }
+    return { w, h, px };
   };
-  const A = gray(ia), B = gray(ib), M = 2, w = W - 2 * M, h = H - 2 * M;
-  const at = (X, x, y) => X.px[y * X.w + x];
+  const A = pixels(ia, Math.round(ia.width / ib.width)), B = pixels(ib, 1), M = 2, w = Math.min(A.w, B.w) - 2 * M, h = Math.min(A.h, B.h) - 2 * M;
+  const at = (X, x, y, c) => X.px[(y * X.w + x) * 3 + c];
   let best = null;
   for (let dy = -M; dy <= M; dy++) for (let dx = -M; dx <= M; dx++) {
     let sum = 0;
-    for (let y = 0; y < h; y += 2) for (let x = 0; x < w; x += 2) sum += Math.abs(at(A, x + M + dx, y + M + dy) - at(B, x + M, y + M));
+    for (let y = 0; y < h; y += 2) for (let x = 0; x < w; x += 2) sum += Math.abs(at(A, x + M + dx, y + M + dy, 1) - at(B, x + M, y + M, 1));
     if (!best || sum < best.sum) best = { sum, dx, dy };
   }
   let worst = 0, total = 0, n = 0;
-  for (let y = 0; y + 8 <= h; y += 8) for (let x = 0; x + 8 <= w; x += 8) {
+  for (let y = 0; y + 8 <= h; y += 8) for (let x = 0; x + 8 <= w; x += 8) for (let c = 0; c < 3; c++) {
     let sa = 0, sb = 0;
-    for (let yy = y; yy < y + 8; yy++) for (let xx = x; xx < x + 8; xx++) { sa += at(A, xx + M + best.dx, yy + M + best.dy); sb += at(B, xx + M, yy + M); }
+    for (let yy = y; yy < y + 8; yy++) for (let xx = x; xx < x + 8; xx++) { sa += at(A, xx + M + best.dx, yy + M + best.dy, c); sb += at(B, xx + M, yy + M, c); }
     const d = Math.abs(sa - sb) / 64; worst = Math.max(worst, d); total += d; n++;
   }
-  return { size: [ia.width, ia.height, ib.width, ib.height], dx: best.dx, dy: best.dy, worst, mean: total / n };
+  return { size: [A.w, A.h, B.w, B.h], dx: best.dx, dy: best.dy, worst, mean: total / n };
 }, [`data:image/png;base64,${shot.toString("base64")}`, ref]);
 
 const view = (pg, v) => pg.evaluate((v) => document.querySelector(`.s1-switch button[data-view=${v}]`)?.click(), v);
@@ -282,7 +308,7 @@ for (const engine of ENGINES) {
   }
 
   test(`${engine}：原版版式与 PDF 同一页逐像素比对（tests/fixtures/syscards/）`, async (t) => {
-    const s = await open(t, engine, { viewport: { width: 1280, height: 900 }, deviceScaleFactor: 1 });
+    const s = await open(t, engine, { viewport: { width: 1280, height: 900 }, deviceScaleFactor: 2 });
     if (!s) return;
     for (const f of readdirSync(FIX).filter((x) => x.endsWith(".png"))) {
       const [, slug, n] = f.match(/^(.+)-p(\d+)\.png$/);
@@ -299,9 +325,9 @@ for (const engine of ENGINES) {
       const ref = `data:image/png;base64,${readFileSync(join(FIX, f)).toString("base64")}`;
       const r = await compare(s.page, await sheet.screenshot(), ref);
       assert.ok(Math.abs(r.size[0] - r.size[2]) <= 2 && Math.abs(r.size[1] - r.size[3]) <= 2, `${f} 尺寸 ${r.size}`);
-      // 平均差和最大块差的界线。WebKit 的字形比 Chromium 略重，整页文字都均匀地多出一点差（不是错位）：
-      // 字密的第 12 页平均约 1.1，封面大字最大约 27.7；Chromium 各页平均不到 0.6，最大不到 19
-      const [MEAN, WORST] = engine === "webkit" ? [1.5, 28] : [1, 25];
+      // 平均差和最大块差的界线。Chromium 各页平均不到 0.4，最大 14.2（缩小后的图里粗体标题的边缘，图以外不到 9）；
+      // WebKit 的字形比 Chromium 略重，整页文字都均匀地多出一点差（不是错位），放宽一些
+      const [MEAN, WORST] = engine === "webkit" ? [1.5, 28] : [0.6, 18];
       const same = (x) => x.mean < MEAN && x.worst < WORST;
       const show = (x) => `8×8 块平均差 ${x.mean.toFixed(2)}，最大 ${x.worst.toFixed(1)}`;
       assert.ok(same(r), `${f} 与 PDF 不同：${show(r)}（错位 ${r.dx},${r.dy}）`);

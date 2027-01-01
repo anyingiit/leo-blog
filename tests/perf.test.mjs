@@ -18,12 +18,15 @@ const KB = 1024;
 // 2026-10-30 的实测最大值写在每项后面；预算约留一倍余量，只拦住明显的退步（多引入一个库、原图没压缩、样式表翻倍）。
 // html、total 按路径前缀取第一个匹配的值（顺序有关），"" 是其余所有页面
 export const BUDGET = {
-  requests: 15, //                                     实测最多 7（S-1 章节页，电脑）
+  requests: 15, //                                     实测最多 13（系统卡章节页，电脑）
   css: 20 * KB, // 所有样式表合计（gzip）               实测 9 KB（PaperMod 样式表加本站样式；S-1 另加 s1.css 也在内）
   js: 20 * KB, //  外部脚本合计（gzip，内联的算在 HTML 里）实测最多 3 KB（S-1 的 s1.js）
   image: 300 * KB, // 单张图片                          实测最大 55 KB（短文配图，电脑）
   html: [["translations/", 600 * KB], ["en/translations/", 600 * KB], ["", 60 * KB]], // S-1「风险因素」章 404 KB；其余最多 15 KB
-  total: [["translations/", 900 * KB], ["en/translations/", 900 * KB], ["", 400 * KB]], // S-1 章节最多 434 KB；其余最多 111 KB（短文栏目第 2 页，电脑）
+  total: [["translations/", 900 * KB], ["en/translations/", 900 * KB], ["", 400 * KB]], // 系统卡章节最多 670 KB，S-1 章节最多 434 KB；其余最多 111 KB（短文栏目第 2 页，电脑）
+  // 系统卡章节的原版版式（电脑默认显示）：整章的图表一打开就全部下载，滑到哪里都是完整的。不挡文字显示，单独算一份预算，
+  // 上面几项只算其余的；手机默认看重排版，图是懒加载的，仍算在上面几项里
+  charts: { requests: 120, total: 4500 * KB }, //       实测最多 74 张、2.4 MB（Fable 5 第 6 章，119 页）
   cls: 0.1, // Web Vitals「良好」线；实测最多 0.035（S-1 短章节在电脑上插入原版版式时页脚翻页条下移，时有时无）
 };
 // 加载时允许请求的第三方网站：有公式的页面用 KaTeX（extend_head.html），正式站有 Cloudflare 访问统计（extend_footer.html）
@@ -97,6 +100,8 @@ function pages() {
 }
 
 const sum = (rs, k) => rs.filter((r) => kind(r.type) === k).reduce((s, r) => s + r.bytes, 0);
+// 系统卡章节在电脑上为原版版式下载的图表
+const isChart = (r, x) => r.vp === "desktop" && /^\/translations\/system-cards\/[^/]+\/[^/]+\/images\//.test(x.path);
 const where = (r) => `${r.page}（${r.vp === "phone" ? "手机" : "电脑"}）`;
 function report(rows) { return rows.length ? `\n  ${rows.slice(0, 30).join("\n  ")}${rows.length > 30 ? `\n  …共 ${rows.length} 处` : ""}\n` : ""; }
 
@@ -111,19 +116,24 @@ test("测量范围：全站页面都打开过（中英文首页、文章、短�
 
 test("首屏下载的字节数和请求数在预算内（HTML、样式、脚本、单张图片、合计）", () => {
   const bad = [];
+  const bytes = (rs) => rs.reduce((s, x) => s + x.bytes, 0);
   for (const r of results) {
-    const checks = [["请求数", r.requests.length, BUDGET.requests, String],
-      ["HTML", sum(r.requests, "html"), budgetFor(BUDGET.html, r.page), fmt],
-      ["样式表", sum(r.requests, "css"), BUDGET.css, fmt],
-      ["脚本", sum(r.requests, "js"), BUDGET.js, fmt],
-      ["合计", r.requests.reduce((s, x) => s + x.bytes, 0), budgetFor(BUDGET.total, r.page), fmt]];
+    const charts = r.requests.filter((x) => isChart(r, x)), rest = r.requests.filter((x) => !isChart(r, x));
+    const checks = [["请求数", rest.length, BUDGET.requests, String],
+      ["HTML", sum(rest, "html"), budgetFor(BUDGET.html, r.page), fmt],
+      ["样式表", sum(rest, "css"), BUDGET.css, fmt],
+      ["脚本", sum(rest, "js"), BUDGET.js, fmt],
+      ["合计", bytes(rest), budgetFor(BUDGET.total, r.page), fmt],
+      ["原版版式图表数", charts.length, BUDGET.charts.requests, String],
+      ["原版版式图表合计", bytes(charts), BUDGET.charts.total, fmt]];
     for (const x of r.requests.filter((x) => kind(x.type) === "image")) checks.push([`图片 ${x.path}`, x.bytes, BUDGET.image, fmt]);
     for (const [what, v, max, f] of checks) if (v > max) bad.push(`${where(r)} ${what} ${f(v)}，预算 ${f(max)}`);
   }
   const maxOf = (fn) => results.reduce((m, r) => { const v = fn(r); return v > m.v ? { v, r } : m; }, { v: -1 });
   const img = maxOf((r) => Math.max(0, ...r.requests.filter((x) => kind(x.type) === "image").map((x) => x.bytes)));
-  const tot = maxOf((r) => r.requests.reduce((s, x) => s + x.bytes, 0));
-  console.log(`实测最大：合计 ${fmt(tot.v)}（${where(tot.r)}），单张图片 ${fmt(img.v)}（${where(img.r)}），请求数 ${maxOf((r) => r.requests.length).v}`);
+  const tot = maxOf((r) => bytes(r.requests.filter((x) => !isChart(r, x))));
+  const ch = maxOf((r) => bytes(r.requests.filter((x) => isChart(r, x))));
+  console.log(`实测最大：合计 ${fmt(tot.v)}（${where(tot.r)}），单张图片 ${fmt(img.v)}（${where(img.r)}），请求数 ${maxOf((r) => r.requests.filter((x) => !isChart(r, x)).length).v}；原版版式图表 ${fmt(ch.v)}（${where(ch.r)}），${maxOf((r) => r.requests.filter((x) => isChart(r, x)).length).v} 张`);
   assert.ok(!bad.length, `超出预算（预算在 tests/perf.test.mjs 的 BUDGET 里）：${report(bad)}`);
 });
 

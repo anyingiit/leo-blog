@@ -1,4 +1,4 @@
-"""原版版式里文字以外的内容：PDF 一页去掉流水线排入的文字以后，剩下的表格线、色块、圆点、边框和图表图片。
+"""原版版式里文字以外的内容：PDF 一页除去已放进文字层的字，剩下的表格线、色块、圆点、边框和图表图片。
 
 线条、色块和原版留下的少量字形（圆点、表情等）转成 SVG 路径，直接写在网页里；图表图片用 HTML 的 <img>，
 和重排版是同一个文件（import.py 按译文仓库的图存的 AVIF，见 Pictures），所以两种版式共用一份下载。
@@ -146,12 +146,18 @@ def _picture(defs, g, m, mask=None):
     return (m[4], ys[0], m[4] + m[0] * w, ys[1]), im
 
 
-def items(page):
-    """这一页（已经去掉流水线文字的）要画的全部图元，按画的先后"""
+def items(page, layer=()):
+    """这一页要画的全部图元，按画的先后。layer 是已经放进文字层的字的起点，这些字不再画；
+    按每个字自己的起点去掉，不按范围，旁边和同一处的别的内容（如写在空格位置上的表情）一个不少"""
     root = ET.fromstring(page.get_svg_image(text_as_path=True))
     defs = {e.get("id"): e for e in root.iter() if e.get("id")}
     paper = (0, 0, page.rect.width, page.rect.height)
-    out = []
+    out, done = [], {}
+    for x, y in layer:
+        for a in (-1, 0, 1):
+            for b in (-1, 0, 1):
+                done.setdefault((round(x * 20) + a, round(y * 20) + b), []).append((x, y))
+    hit = set()
 
     def add(it, clips):
         """加上裁剪：没碰到边的裁剪不用管；矩形色块直接裁小；其余带着裁剪范围画"""
@@ -210,6 +216,10 @@ def items(page):
         elif tag == "use":
             shape, m2 = defs[_href(e)[1:]], _mul(m, _matrix(e))
             if _tag(shape) == "path":
+                at = done.get((round(m2[4] * 20), round(m2[5] * 20)))
+                if at:
+                    hit.update(at)
+                    return
                 segs = _path(shape.get("d"), m2)
                 if segs:  # 空格没有轮廓
                     add(Item("fill", _bbox(segs), segs=segs, color=e.get("fill") or "#000000", rule=None), clips)
@@ -230,6 +240,8 @@ def items(page):
                 walk(k, m, clips)
 
     walk(root, (1, 0, 0, 1, 0, 0), [paper])
+    if len(hit) != len(set(layer)):
+        raise ValueError(f"文字层里有 {len(set(layer) - hit)} 个字在页面上找不到：{sorted(set(layer) - hit)[:5]}")
     # 看不见的：白色画在还什么都没有的地方（网页的纸面本来就是白的）
     seen = []
     for it in out:
@@ -286,10 +298,10 @@ def _svg(its, page_id):
     return (f"<defs>{''.join(defs)}</defs>" if defs else "") + "".join(out)
 
 
-def layers(page, pno, pictures):
+def layers(page, pno, pictures, layer=()):
     """返回 (垫在图片下面的 SVG 元素, 图片 <img>, 图片上面的 SVG 元素)。
     pictures(pno, 图) 返回这张图的 (地址, 说明, 宽, 高)"""
-    its = items(page)
+    its = items(page, layer)
     pics = [i for i, it in enumerate(its) if it.kind == "image"]
     under = {i for i, it in enumerate(its) if it.kind != "image" and any(i < j and _overlap(it.seen, its[j].seen) for j in pics)}
     while True:  # 垫在下面的那些，比它先画又和它重叠的也要垫在下面
@@ -306,7 +318,8 @@ def layers(page, pno, pictures):
         it = its[j]
         src, alt, w, h = pictures(pno, it.im)
         x0, y0, x1, y1 = it.box
-        css = f"left:{x0 / W:.4%};top:{y0 / H:.4%};width:{(x1 - x0) / W:.4%};height:{(y1 - y0) / H:.4%}"
+        # 位置用 translate（百分比按图自己的宽高算）：用 left/top 时浏览器会把图对齐到整像素，和 PDF 最多差 1px
+        css = f"width:{(x1 - x0) / W:.4%};height:{(y1 - y0) / H:.4%};transform:translate({x0 / (x1 - x0):.4%},{y0 / (y1 - y0):.4%})"
         if it.clip:
             a, b, c, d = it.clip
             css += f";clip-path:inset({(b - y0) / (y1 - y0):.3%} {(x1 - c) / (x1 - x0):.3%} {(y1 - d) / (y1 - y0):.3%} {(a - x0) / (x1 - x0):.3%})"

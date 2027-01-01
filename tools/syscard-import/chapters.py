@@ -295,6 +295,7 @@ def original_pages(pdf_path, pages, fonts, pictures, start_only=True):
         for sp in page.get_texttrace():
             for u, gid, (ox, oy), _ in sp["chars"]:
                 trace[(round(ox, 2), round(oy, 2))] = gid
+        layer = []  # 放进文字层的字的起点：页面的其余部分（art.py）不再画它们
         raw = page.get_text("rawdict", flags=pymupdf.TEXT_PRESERVE_WHITESPACE | pymupdf.TEXT_PRESERVE_LIGATURES)
         bboxlog = page.get_bboxlog()
         texts = []
@@ -307,7 +308,7 @@ def original_pages(pdf_path, pages, fonts, pictures, start_only=True):
                     f = fonts.file_for(s["font"])
                     if not f or not s["chars"]:
                         continue  # 英文原版自己的字体：画成路径（art.py）
-                    if _hidden(doc, pno, s["bbox"], bboxlog):
+                    if _hidden(doc, pno, s, bboxlog, page):
                         fonts.hidden.append((pno, s["font"], "".join(c["c"] for c in s["chars"])))
                         continue  # PDF 里被后画的图片等盖住、看不见的字：文字层画在最上面会露出来，不放进去（art.py 照样画在图片下面）
                     items = _resolve(page, s, f, fonts, pdfg, trace)
@@ -321,13 +322,12 @@ def original_pages(pdf_path, pages, fonts, pictures, start_only=True):
                         items.pop()
                     txt = "".join(c["c"] for c in items)
                     if not txt:
-                        page.add_redact_annot(s["bbox"])  # 只有空格（什么也没画）
-                        continue
+                        continue  # 只有空格，什么也没画
                     liga = any("want" in c for c in items)
                     x0, y = items[0]["origin"]
                     xs_pdf = [c["origin"][0] for c in items]
                     idx = list(itertools.accumulate([0] + [len(c["c"]) for c in items[:-1]]))
-                    body, cls = html.escape(txt, quote=False), font_class(f) + (" sc-liga" if liga else "")
+                    body, cls = html.escape(txt), font_class(f) + (" sc-liga" if liga else "")
                     if (round(dx, 3), round(dy, 3)) == (1.0, 0.0):
                         if start_only and fonts.layout(f, txt, s["size"], x0, xs_pdf, liga, idx):
                             xs, tr = f"{x0:.2f}", ""  # 浏览器从起点排出来和 PDF 一样（见 Fonts.layout），只写起点
@@ -343,7 +343,7 @@ def original_pages(pdf_path, pages, fonts, pictures, start_only=True):
                             xs, tr = " ".join(f"{x:.2f}" for x in xs_pdf), ""
                     else:
                         xs, tr = f"{x0:.2f}", f' transform="rotate({math.degrees(math.atan2(dy, dx)):.1f} {x0:.2f} {y:.2f})"'
-                    page.add_redact_annot(s["bbox"])
+                    layer += [c["origin"] for c in items if not c["c"].isspace()]
                     fonts.use(f, txt + ("\u00a0" if "<tspan" in body else ""))
                     fill = "" if s["color"] == 0 else f' fill="#{s["color"]:06x}"'
                     texts.append(f'<text x="{xs}" y="{y:.2f}" font-size="{s["size"]:.2f}" class="{cls}"{fill}{tr}>{body}</text>')
@@ -355,9 +355,7 @@ def original_pages(pdf_path, pages, fonts, pictures, start_only=True):
                 r = ln["from"]
                 x, y, rw, rh = (round(v, 2) for v in (r.x0, r.y0, r.width, r.height))
                 links.append(f'<a class="sc-link" href="{html.escape(ln["uri"])}" rel="noopener" style="left:{x / w:.3%};top:{y / h:.3%};width:{rw / w:.3%};height:{rh / h:.3%}"></a>')
-        page.apply_redactions(images=pymupdf.PDF_REDACT_IMAGE_NONE, graphics=pymupdf.PDF_REDACT_LINE_ART_NONE,
-                              text=pymupdf.PDF_REDACT_TEXT_REMOVE)
-        under, images, over = art.layers(page, pno, pictures) if pictures else ("", "", "")
+        under, images, over = art.layers(page, pno, pictures, layer) if pictures else ("", "", "")
         box = f'viewBox="0 0 {w:g} {h:g}" xmlns="http://www.w3.org/2000/svg"'
         sheets.append(
             f'<div class="s1-sheet sc-sheet" style="width:{w:g}pt;height:{h:g}pt">'
@@ -366,10 +364,22 @@ def original_pages(pdf_path, pages, fonts, pictures, start_only=True):
     return sheets
 
 
-def _hidden(doc, pno, bbox, bboxlog):
-    """这段文字在 PDF 里被后画的东西盖住、看不见吗：画的顺序里，这段文字之后有图片、色块或渐变和它相交时，
-    把这一页单独拿出来去掉这段文字再渲染这一块，和原来逐像素相同就是看不见"""
-    r = pymupdf.Rect(bbox)
+def _hidden(doc, pno, s, bboxlog, page):
+    """这段文字在 PDF 里被后画的东西盖住、看不见吗：
+    - 之后画了一个不透明的矩形色块，把它整个盖住（盖住它的色块上又写了别的字时，只能这样看出来）；或者
+    - 画的顺序里，这段文字之后有图片、色块或渐变和它相交，把这一页单独拿出来去掉这段文字再渲染这一块，和原来逐像素相同"""
+    ink = [c for c in s["chars"] if not c["c"].isspace()]
+    if not ink:
+        return False
+    box = pymupdf.Rect(ink[0]["origin"][0], ink[0]["origin"][1] - s["size"] * 0.75, ink[-1]["bbox"][2], ink[0]["origin"][1])
+    r = pymupdf.Rect(s["bbox"])
+    covers = [d["seqno"] for d in page.get_drawings() if "f" in d["type"] and d.get("fill_opacity") == 1
+              and any(i[0] == "re" and i[1].contains(box) for i in d["items"])] if any(
+                  t == "fill-path" and pymupdf.Rect(b).contains(box) for t, b in bboxlog[1:]) else []
+    if covers:
+        seq = [sp["seqno"] for sp in page.get_texttrace() for _, _, o, _ in sp["chars"] if math.dist(o, ink[0]["origin"]) < 0.1]
+        if seq and max(seq) < max(covers):
+            return True
     last = max((i for i, (t, b) in enumerate(bboxlog) if "text" in t and pymupdf.Rect(b).intersects(r)), default=None)
     if last is None or not any(t in ("fill-image", "fill-shade", "fill-path") and pymupdf.Rect(b).intersects(r)
                                for t, b in bboxlog[last + 1:]):
@@ -387,8 +397,9 @@ def _resolve(page, s, f, fonts, pdfg, trace):
     """一段文字（PDF 的一个 span）在文字层里写成哪些字：[{c: 文字, origin: PDF 里的起点, want?: PDF 画的字形}]，
     每项对应 PDF 画的一个字形（连字的 c 有几个字）；排不出和 PDF 同样的字形时返回 None（这段画成路径）"""
     items = []
-    rk = [(round(c["origin"][0], 2), round(c["origin"][1], 2)) for c in s["chars"]]
-    lig = [k + 1 < len(rk) and rk[k] == rk[k + 1] and not c["c"].isspace() for k, c in enumerate(s["chars"])]
+    # 和下一个字同一个起点（PyMuPDF 算出的两个坐标可能差 0.01 左右，不能按四舍五入后相等来比）
+    at = [c["origin"] for c in s["chars"]]
+    lig = [k + 1 < len(at) and math.dist(at[k], at[k + 1]) < 0.05 and not c["c"].isspace() for k, c in enumerate(s["chars"])]
     for k, c in enumerate(s["chars"]):
         if c["c"] == "\u200b":
             continue  # 零宽空格：什么也没画
@@ -489,7 +500,7 @@ def _tspans(chunks, f, fonts):
             if txt[i] == " " and fonts.covers(f, "\u00a0"):
                 txt = txt[:i] + "\u00a0" + txt[i + 1:]
         xs = part if kind == "run" else part[:1]
-        out.append('<tspan x="' + " ".join(f"{c['origin'][0]:.2f}" for c in xs) + '">' + html.escape(txt, quote=False) + "</tspan>")
+        out.append('<tspan x="' + " ".join(f"{c['origin'][0]:.2f}" for c in xs) + '">' + html.escape(txt) + "</tspan>")
     return out
 
 

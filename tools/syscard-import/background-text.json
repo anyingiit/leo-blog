@@ -75,6 +75,13 @@
   "hidden": true
  },
  {
+  "card": "fable-5-mythos-5",
+  "page": 130,
+  "font": "Lora-Regular",
+  "text": "4.",
+  "hidden": true
+ },
+ {
   "card": "opus-4.7",
   "page": 229,
   "font": "Lora-Regular",
@@ -86,13 +93,6 @@
   "page": 111,
   "font": "Lora-Regular",
   "text": "42.",
-  "hidden": true
- },
- {
-  "card": "mythos-preview",
-  "page": 111,
-  "font": "Lora-Italic",
-  "text": " ",
   "hidden": true
  }
 ]
