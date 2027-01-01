@@ -15,23 +15,24 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { n: 0, v: short, engine: chromium, observe: page, hold: 0, ch: chromium }
-          - { n: 1, v: short, engine: chromium, observe: page, hold: 0, ch: chromium }
-          - { n: 2, v: short, engine: chromium, observe: page, hold: 0, ch: chromium }
-          - { n: 3, v: short, engine: chromium, observe: page, hold: 0, ch: chromium }
-          - { n: 4, v: short, engine: chromium, observe: page, hold: 0, ch: chromium }
-          - { n: 5, v: short, engine: chromium, observe: page, hold: 0, ch: chromium }
-          - { n: 6, v: short, engine: chromium, observe: page, hold: 0, ch: chromium }
-          - { n: 7, v: short, engine: chromium, observe: page, hold: 0, ch: chromium }
-          - { n: 0, v: asis, engine: chromium, observe: page, hold: 0, ch: chromium }
-          - { n: 1, v: asis, engine: chromium, observe: page, hold: 0, ch: chromium }
-          - { n: 2, v: asis, engine: chromium, observe: page, hold: 0, ch: chromium }
-          - { n: 0, v: short, engine: chromium, observe: page, hold: 0, ch: "" }
-          - { n: 1, v: short, engine: chromium, observe: page, hold: 0, ch: "" }
-          - { n: 2, v: short, engine: chromium, observe: page, hold: 0, ch: "" }
-          - { n: 10, v: short, engine: webkit, observe: page, hold: 0, ch: "" }
-          - { n: 11, v: short, engine: webkit, observe: page, hold: 0, ch: "" }
-          - { n: 12, v: short, engine: webkit, observe: page, hold: 0, ch: "" }
+          - { n: 0, w: after, e: chromium, r: 60 }
+          - { n: 1, w: after, e: chromium, r: 60 }
+          - { n: 2, w: after, e: chromium, r: 60 }
+          - { n: 3, w: after, e: chromium, r: 60 }
+          - { n: 4, w: after, e: chromium, r: 60 }
+          - { n: 5, w: after, e: chromium, r: 60 }
+          - { n: 6, w: after, e: chromium, r: 60 }
+          - { n: 7, w: after, e: chromium, r: 60 }
+          - { n: 8, w: after, e: chromium, r: 60 }
+          - { n: 9, w: after, e: chromium, r: 60 }
+          - { n: 0, w: before, e: chromium, r: 60 }
+          - { n: 1, w: before, e: chromium, r: 60 }
+          - { n: 2, w: before, e: chromium, r: 60 }
+          - { n: 3, w: before, e: chromium, r: 60 }
+          - { n: 4, w: before, e: chromium, r: 60 }
+          - { n: 0, w: after, e: webkit, r: 25 }
+          - { n: 1, w: after, e: webkit, r: 25 }
+          - { n: 2, w: after, e: webkit, r: 25 }
     defaults:
       run:
         working-directory: tests
@@ -47,11 +48,17 @@ jobs:
           key: hugo-resources-v2-${{ hashFiles('build.sh', 'layouts/_markup/**') }}-${{ hashFiles('content/**', 'assets/**', 'tests/fixtures/**', 'tests/theme/site-fixture/**') }}
           restore-keys: hugo-resources-v2-${{ hashFiles('build.sh', 'layouts/_markup/**') }}-
       - run: npm ci
+      # 真正的测试文件，只把「每种浏览器跑一遍」改成跑 R 遍；before 再把完整版 Chromium 改回默认的精简版
       - env:
-          VARIANT: ${{ matrix.v }}
-          ENGINE: ${{ matrix.engine }}
-          OBSERVE: ${{ matrix.observe }}
-          HOLD: ${{ matrix.hold }}
-          CHANNEL: ${{ matrix.ch }}
-          DEBUG: ${{ matrix.debug }}
-        run: node flake-probe.mjs
+          E: ${{ matrix.e }}
+          R: ${{ matrix.r }}
+          W: ${{ matrix.w }}
+        run: |
+          sed -i "s/\[\"chromium\", \"webkit\"\]/Array($R).fill(\"$E\")/" s1-behavior.test.mjs s1-links.test.mjs
+          [ "$W" = before ] && sed -i 's/chromium\.launch({ channel: "chromium" })/chromium.launch()/' s1-behavior.test.mjs s1-links.test.mjs
+          grep -n "fill(\|chromium.launch" s1-behavior.test.mjs s1-links.test.mjs
+          node --test --test-concurrency=1 --test-reporter=spec --test-name-pattern="按住 Ctrl 点目录" --test-name-pattern="下载卡片「在浏览器打开」" --test-name-pattern="HTML 在新标签页打开" s1-behavior.test.mjs s1-links.test.mjs > out.txt 2>&1 || true
+          ok=$(grep -cE "^ *✔ $E" out.txt || true); bad=$(sed '/failing tests/,$d' out.txt | grep -cE "^ *✖ $E" || true)
+          echo "RESULT real-tests $W $E pass=$ok fail=$bad"
+          sed '/failing tests/,$d' out.txt | grep -E "^ *✖" | cut -c1-120 || true
+          grep -E "TimeoutError|Timeout [0-9]+ms" out.txt | sort | uniq -c | head; tail -12 out.txt
