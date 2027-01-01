@@ -12,7 +12,7 @@ import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { chromium, webkit, devices } from "playwright";
-import { build, serve, root, s1Versions, sheetMargins, cfEmailObfuscation, CF_DECODER } from "./helpers.mjs";
+import { build, serve, root, s1Versions, sheetMargins, cfEmailObfuscation, CF_DECODER, forward } from "./helpers.mjs";
 
 const BASE = "https://douseful.eu.org";
 const R = "/translations/anthropic-s1/";
@@ -54,7 +54,7 @@ const read = (p) => readFileSync(join(site.out, p.endsWith("/") ? p + "index.htm
 async function open(t, engine, opts = DESKTOP) {
   if (!browsers[engine]) { t.skip("本地没有安装 WebKit（npx playwright install webkit）"); return null; }
   const ctx = await browsers[engine].newContext(opts);
-  await ctx.route(BASE + "/**", async (r) => r.fulfill({ response: await ctx.request.fetch(r.request().url().replace(BASE, server.url)) }));
+  await forward(ctx, BASE, server.url);
   const errors = [];
   const page = await ctx.newPage();
   page.on("pageerror", (e) => errors.push(e));

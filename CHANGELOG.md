@@ -34,6 +34,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - 招股书网页测试「按住 Ctrl 点目录在新标签页打开」偶发超时：网页没有问题，是 Playwright 默认的精简版 Chromium 偶尔漏报新标签页；会打开新标签页的测试改用完整版 Chromium，`tests/site.test.mjs` 加规则防止再犯。
+- 招股书网页测试偶发报「Fetch response has been disposed」：网页没有问题，是测试关页面时还有请求（多半是网站图标）没转发完；转发统一改用 `tests/helpers.mjs` 的 `forward`，关页面前先撤掉转发，`tests/site.test.mjs` 加规则防止再犯。
 - 短文图集灯箱：灯箱里有选区时（Ctrl/Cmd+A，或图片加载前在灯箱上拖出的），电脑上按住图片拖动变成浏览器原生的拖动选区，换图失效；现在灯箱里取消原生拖动。这也是「电脑上用鼠标拖动换图」测试偶发显示 1 / 12 的原因。新增回归测试「有选区时鼠标拖动图片照样换图」（Chromium、WebKit 各三种设备），以及「长短文靠近页尾时收起，滚到最底」。
 - 主题截图测试偶发差几十个像素（点状下划线随绘制过程变化）：截图前让整页重新绘制一遍，并加回归测试 `tests/theme/repaint.spec.mjs`。
 
