@@ -167,6 +167,11 @@ class BoldAndFootnotes(unittest.TestCase):
         self.assertEqual(self.md("[^7]: Parrish, A., et al."), "{{< sc-fn 7 >}} Parrish, A., et al.")
         self.assertEqual(self.md("`a[^1]`"), "`a[^1]`")
 
+    def test_in_page_links_become_text(self):
+        """页内链接没有锚点可跳，只留文字；站外链接和图片不动"""
+        self.assertEqual(chapters._escape_inline("见[第 31 页](#zlk31a)和[原文](https://a.b/#c)"),
+                         "见第 31 页和[原文](https://a.b/#c)")
+
     def test_to_hugo_footnote_paragraphs(self):
         ch = dict(pages=[10, 10], lines=["[^1]: a", "[^2]: b"])
         self.assertEqual(chapters.to_hugo(ch), "{{< sc-fn 1 >}} a\n\n{{< sc-fn 2 >}} b\n")

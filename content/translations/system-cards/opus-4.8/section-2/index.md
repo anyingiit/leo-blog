@@ -254,16 +254,16 @@ Mythos Preview 和 Opus 4.8 都能从上下文内迭代中受益（图 B）。My
 
 我们目前的判定是：
 
-- 自主性威胁模型 1 *适用于* Claude Opus 4.8，正如它适用于我们之前的一些 AI 模型一样。在与自主性相关的评估中，Claude Opus 4.8 的能力比 Claude Opus 4.7 有中等程度的提升，但仍不及 Claude Mythos Preview；我们的对齐评估发现，它实施隐蔽行为或颠覆监控器行为的能力较低，且与 Claude Opus 4.7 大体相当，而其整体行为对齐表现总体上较 Opus 4.7 有所改进。因此，我们认为 Claude Opus 4.8 不会使该威胁模型下的风险水平超出《Claude Mythos Preview 对齐风险更新（Alignment Risk Update）》中所评估的水平。与 Claude Opus 4.7 一样，Claude Opus 4.8 将以全面开放的方式发布；由此纳入考量范围的额外风险路径将在[第 2.4 节](#zlk31a)中讨论。
+- 自主性威胁模型 1 *适用于* Claude Opus 4.8，正如它适用于我们之前的一些 AI 模型一样。在与自主性相关的评估中，Claude Opus 4.8 的能力比 Claude Opus 4.7 有中等程度的提升，但仍不及 Claude Mythos Preview；我们的对齐评估发现，它实施隐蔽行为或颠覆监控器行为的能力较低，且与 Claude Opus 4.7 大体相当，而其整体行为对齐表现总体上较 Opus 4.7 有所改进。因此，我们认为 Claude Opus 4.8 不会使该威胁模型下的风险水平超出《Claude Mythos Preview 对齐风险更新（Alignment Risk Update）》中所评估的水平。与 Claude Opus 4.7 一样，Claude Opus 4.8 将以全面开放的方式发布；由此纳入考量范围的额外风险路径将在第 2.4 节中讨论。
 - 自主性威胁模型 2 *不*适用于 Claude Opus 4.8。该模型并未推进我们的能力前沿，能力前沿仍由 Claude Mythos Preview 确定。我们认为，Claude Opus 4.8 并未改变我们最近一次风险报告中针对该威胁模型所呈现的情况。
 
-下文将进一步详述自主性威胁模型 2。自主性威胁模型 1 将在[第 2.4 节](#zlk31b)中讨论。
+下文将进一步详述自主性威胁模型 2。自主性威胁模型 1 将在第 2.4 节中讨论。
 
 #### 2.3.2 关于我们作出该判定之理由的概要说明
 
-此处的论证较为简短，因为 Claude Opus 4.8 的 AI 研发能力低于我们此前在 Claude Mythos Preview 上观察到的水平。在 [Claude Mythos](https://www-cdn.anthropic.com/08ab9158070959f88f296514c21b7facce6f52bc.pdf) [Preview 系统卡](https://www-cdn.anthropic.com/08ab9158070959f88f296514c21b7facce6f52bc.pdf)中，我们判定 Mythos Preview 未越过自动化 AI 研发阈值，依据是：（1）我们没有观察到能力进展中出现持续的、可归因于 AI 的 2 倍加速；（2）该模型似乎还不接近能够替代我们的研究科学家和研究工程师，尤其是相对资深的人员。根据 Anthropic ECI（[§2.3.4](#zlk31c)）所衡量的能力，Claude Opus 4.8 介于 Claude Opus 4.7 与 Claude Mythos Preview 之间，且未推进能力前沿，因此上述两项结论均可直接沿用。
+此处的论证较为简短，因为 Claude Opus 4.8 的 AI 研发能力低于我们此前在 Claude Mythos Preview 上观察到的水平。在 [Claude Mythos](https://www-cdn.anthropic.com/08ab9158070959f88f296514c21b7facce6f52bc.pdf) [Preview 系统卡](https://www-cdn.anthropic.com/08ab9158070959f88f296514c21b7facce6f52bc.pdf)中，我们判定 Mythos Preview 未越过自动化 AI 研发阈值，依据是：（1）我们没有观察到能力进展中出现持续的、可归因于 AI 的 2 倍加速；（2）该模型似乎还不接近能够替代我们的研究科学家和研究工程师，尤其是相对资深的人员。根据 Anthropic ECI（§2.3.4）所衡量的能力，Claude Opus 4.8 介于 Claude Opus 4.7 与 Claude Mythos Preview 之间，且未推进能力前沿，因此上述两项结论均可直接沿用。
 
-我们没有针对该模型开展新的内部问卷调查。关于我们对该阈值的操作化定义的完整讨论，请读者参阅 [Claude Mythos Preview 系统卡](https://www-cdn.anthropic.com/08ab9158070959f88f296514c21b7facce6f52bc.pdf)第 2.3 节以及 [Claude Opus 4.7 系统卡](https://www.anthropic.com/claude-opus-4-7-system-card)第 2.3.5 节。不过，我们会在[第 2.3.3 节](#zlk32a)中给出在 Claude Opus 4.8 的内部部署前使用中，它未能替代 Anthropic 研究人员的若干示例。
+我们没有针对该模型开展新的内部问卷调查。关于我们对该阈值的操作化定义的完整讨论，请读者参阅 [Claude Mythos Preview 系统卡](https://www-cdn.anthropic.com/08ab9158070959f88f296514c21b7facce6f52bc.pdf)第 2.3 节以及 [Claude Opus 4.7 系统卡](https://www.anthropic.com/claude-opus-4-7-system-card)第 2.3.5 节。不过，我们会在第 2.3.3 节中给出在 Claude Opus 4.8 的内部部署前使用中，它未能替代 Anthropic 研究人员的若干示例。
 
 {{< s1-page 31 >}}
 
