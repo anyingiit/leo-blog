@@ -1,0 +1,3 @@
+{{- /* 全文下载：三个文件都在译文仓库的 GitHub Release，本站不存副本（地址由 tools/syscard-import 按 versions.json 写好）。参数是卡片首页 */ -}}
+{{- $d := .Params.downloads -}}
+<span class="s1-dl-line"><a href="{{ $d.pdf }}">PDF ↓</a><a href="{{ $d.html }}">HTML ↓</a><a href="{{ $d.md }}">Markdown ↓</a></span>

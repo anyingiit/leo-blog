@@ -172,8 +172,9 @@ test("草稿不发布", () => {
 
 // ── 中英文副本（项目规则：每篇文章都有英文副本）─────────────────────────
 
-// 例外：S-1 这类英文文件的中文译本（translations/<译本>/<版本>/），英文版就是原文（SEC 上的原件），只在译本首页给英文说明
-const isS1Version = (f) => /^translations\/[^/]+\/v[^/]+\//.test(f);
+// 例外：英文文件的中文译本，英文版就是原文，只在译本首页给英文说明：S-1 的版本目录（translations/<译本>/<版本>/）、
+// 系统卡的章节（translations/system-cards/<卡>/<章>/）
+const isS1Version = (f) => /^translations\/([^/]+\/v[^/]+|system-cards\/[^/]+\/[^/]+)\//.test(f);
 
 test("每篇已发布的中文文章都有英文副本，反之亦然", () => {
   for (const f of contentFiles.filter((f) => !isDraft(f) && !isS1Version(f))) {
@@ -374,10 +375,12 @@ test("Mermaid 引用的每个分块都发布了，页面上的地址在构建结
   assert.ok(seen.size > 50, `只找到 ${seen.size} 个分块，解析 import 的正则可能失效了`);
 });
 
-test("Mermaid 文件设了长期缓存，其他文件不受影响", () => {
+test("Mermaid 文件和系统卡底图设了长期缓存，其他文件不受影响", () => {
   const headers = readFileSync(join(site.out, "_headers"), "utf8");
-  assert.match(headers, /^\/vendor\/mermaid\/\*\n\s+Cache-Control: public, max-age=31536000, immutable$/m);
-  assert.equal(headers.match(/immutable/g).length, 1);
+  // 只有内容变了网址也一定变的文件才能这样设：Mermaid 的目录带版本号，系统卡底图的文件名带内容摘要（test_import.py 核对）
+  const cached = [...headers.matchAll(/^(\/\S+)\n\s+Cache-Control: public, max-age=31536000, immutable$/gm)].map((m) => m[1]).sort();
+  assert.deepEqual(cached, ["/translations/system-cards/:card/:chapter/images/*", "/vendor/mermaid/*"]);
+  assert.equal(headers.match(/immutable/g).length, 2);
 });
 
 test("Playwright 的 npm 版本与 CI 镜像一致（浏览器装在镜像里，版本不同会找不到浏览器）", () => {

@@ -13,6 +13,10 @@
 /:section/:root/:version/files/*
   X-Robots-Tag: noindex
 
+# 系统卡的图表：文件名带内容摘要（tools/syscard-import），一章可以有几十张，再次打开不用逐张回源确认
+/translations/system-cards/:card/:chapter/images/*
+  Cache-Control: public, max-age=31536000, immutable
+
 # Mermaid 放在带版本号的目录里，文件内容永远不变（tools/vendor-mermaid.sh）。画一张图要加载约 27 个文件，
 # 不写这条时 Cloudflare 默认每次都要回源确认，每个文件多一次往返
 /vendor/mermaid/*

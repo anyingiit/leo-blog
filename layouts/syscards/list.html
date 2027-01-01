@@ -1,0 +1,44 @@
+{{- /*
+  Anthropic 系统卡中文译本的栏目页和每份卡的首页（内容由 tools/syscard-import/import.py 生成）：
+  - 栏目页（content/translations/system-cards/_index.md）：和站内其他列表一样的 PaperMod 条目，每份卡一条，按原版发布日期从新到旧
+  - 卡片首页（<卡>/_index.md）：短声明、章节目录、下载。英文页只有声明和中文页的链接
+  章节页见 single.html
+*/ -}}
+{{- define "main" }}
+{{- $zh := eq .Lang "zh" }}
+{{- if .Params.titleEn }}
+  <header class="page-header s1-header">
+    {{- with .Parent }}<div class="s1-crumb"><a href="{{ .RelPermalink }}">{{ .Title }}</a></div>{{ end }}
+    <h1>{{ .Title }}</h1>
+    <div class="post-description">{{ partial "syscards/info.html" . }}</div>
+  </header>
+  {{- partial "syscards/notice.html" . }}
+  {{- if $zh }}
+  <h2>目录</h2>
+  {{- partial "syscards/toc.html" (dict "card" .) }}
+  <h2 id="download">下载</h2>
+  <p>{{ partial "syscards/downloads.html" . }}</p>
+  <p class="s1-small">v{{ .Params.version }}，{{ .Date.Format "2006-01-02" }} 定稿。文件和更新记录在<a href="{{ .Params.repo }}">译文仓库</a>。</p>
+  {{- else }}
+  {{- with .Translations }}{{ with index . 0 }}
+  <p>Read the Chinese translation: <a href="{{ .RelPermalink }}">{{ .Title }}</a></p>
+  {{- end }}{{ end }}
+  {{- end }}
+{{- else }}
+  <header class="page-header">
+    <h1>{{ .Title }}</h1>
+    {{- with .Description }}<div class="post-description">{{ . }}</div>{{ end }}
+  </header>
+  {{- range sort .Sections "Params.released" "desc" }}
+  {{- $name := cond $zh (strings.TrimSuffix "中文译本" .Title) .Params.titleEn }}
+  <article class="post-entry">
+    <header class="entry-header"><h2 class="entry-hint-parent">{{ $name }}</h2></header>
+    {{- /* 没有摘要时 PaperMod 也输出空的 entry-content，标题和日期之间留出同样的间距 */}}
+    <div class="entry-content"><p></p></div>
+    <footer class="entry-footer">{{ partial "syscards/info.html" . }}</footer>
+    <a class="entry-link" aria-label="{{ if not $zh }}post link to {{ end }}{{ $name }}" href="{{ .Permalink }}"></a>
+  </article>
+  {{- end }}
+{{- end }}
+{{- partial "syscards/rights.html" . }}
+{{- end }}

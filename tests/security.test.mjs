@@ -172,7 +172,7 @@ const SECRETS = {
   "私钥": /-----BEGIN (RSA |EC |DSA |OPENSSH |PGP |ENCRYPTED )?PRIVATE KEY( BLOCK)?-----/,
   "网址里的密码": /\bhttps?:\/\/[^\s/:@"'$]+:[^\s/@"'$]{6,}@[\w.-]+/,
 };
-const BINARY = new Set([".png", ".jpg", ".jpeg", ".webp", ".gif", ".ico", ".pdf", ".woff", ".woff2", ".ttf", ".otf", ".mp3", ".mp4", ".m4a", ".zip"]);
+const BINARY = new Set([".png", ".jpg", ".jpeg", ".webp", ".avif", ".gif", ".ico", ".pdf", ".woff", ".woff2", ".ttf", ".otf", ".mp3", ".mp4", ".m4a", ".zip"]);
 
 export function findSecrets(text) {
   return Object.entries(SECRETS).filter(([, re]) => re.test(text)).map(([k]) => k);

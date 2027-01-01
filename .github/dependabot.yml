@@ -34,5 +34,6 @@ updates:
       - "/tools/image-i18n"
       - "/tools/s1-import"
       - "/tools/bilingual-import"
+      - "/tools/syscard-import"
     schedule:
       interval: "weekly"

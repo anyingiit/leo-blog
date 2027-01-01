@@ -56,6 +56,15 @@
       number(original);
     }
   };
+  // 系统卡的原版版式（data-eager）：提前放进页面（还没选它时是隐藏的），图片随即开始下载；字体要用到才下载，这里主动取。
+  // 点开时、滑到哪里时，图和字都已经在了
+  const eager = !!tpl?.content.querySelector("[data-eager]");
+  const prepareOriginal = () => {
+    ensureOriginal();
+    getComputedStyle(original).color; // 刚插入的 <style>（本章字体）先生效，document.fonts 里才有
+    const used = new Set([...original.querySelectorAll("svg text")].flatMap((e) => [...e.classList]));
+    for (const f of document.fonts) if (used.has(f.family.replace(/["']/g, ""))) f.load().catch(() => {});
+  };
   // 阅读位置 = 原文页码 + 在这一页里读到的比例，切换版式、缩放、进出沉浸时保持
   // 沉浸阅读里和 s1.css 的 scroll-padding-top（顶栏高度 + 8）一致，锚点跳到的页算作当前页；顶栏在很窄的屏幕上折成两行
   const TOP = () => (immersive() ? (ibar?.offsetHeight || 52) + 8 : 80);
@@ -267,6 +276,14 @@
 
   // ---------- 方案 C：重排/原版切换 ----------
   if (sw) {
+    // 电脑上页面加载完、空下来就备好；手机上省流量，碰到「原版版式」按钮才开始
+    if (eager) {
+      sw.querySelector('[data-view="original"]')?.addEventListener("pointerenter", prepareOriginal, { once: true });
+      if (!narrow() && !navigator.connection?.saveData) {
+        const idle = window.requestIdleCallback ?? ((f) => setTimeout(f, 200));
+        if (document.readyState === "complete") idle(prepareOriginal); else addEventListener("load", () => idle(prepareOriginal), { once: true });
+      }
+    }
     sw.addEventListener("click", (e) => {
       const b = e.target.closest("button");
       if (!b) return;

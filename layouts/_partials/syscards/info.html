@@ -1,0 +1,3 @@
+{{- /* 一行信息：原版发布日期 · 页数（列表条目和卡片首页标题下） */ -}}
+{{- $released := time.AsTime .Params.released -}}
+<span title="{{ $released.Format "2006-01-02" }}">{{ $released | time.Format (default ":date_long" site.Params.DateFormat) }}</span>&nbsp;·&nbsp;{{ .Params.pages }}{{ if eq .Lang "zh" }}&nbsp;页{{ else }}&nbsp;pages{{ end -}}
