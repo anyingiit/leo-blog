@@ -49,7 +49,8 @@ let site, server, browsers = {};
 before(async () => {
   site = build();
   server = await serve(site.out);
-  browsers.chromium = await chromium.launch();
+  // 完整版 Chromium：默认的精简版（headless shell）打开新标签页时偶尔漏报，测试会一直等到超时（docs/testing.md「新标签页」）
+  browsers.chromium = await chromium.launch({ channel: "chromium" });
   // CI 里必须有 WebKit；本地没装时只跳过 WebKit 的点击测试
   browsers.webkit = await webkit.launch().catch((e) => { if (process.env.CI) throw e; return null; });
 });
