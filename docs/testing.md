@@ -102,6 +102,16 @@ PR 合并后可以删掉对应的 `ci-baselines/` 分支。
 
 Playwright 1.62 起有同样的报告（[microsoft/playwright#42142](https://github.com/microsoft/playwright/issues/42142)），那里追到了 Chromium 的一处改动。升级 Playwright 后如果想换回精简版，先用同样的办法反复跑这一步。
 
+**转发请求**：页面里的链接是正式域名的绝对地址，测试把它们转给本地服务器时一律用 `helpers.mjs` 的 `forward`，`site.test.mjs` 有一条规则检查。它在关浏览器上下文之前先撤掉转发。不这样做的话，Playwright 关闭时先丢弃取回的答复，再真正关闭，这时还在转发的请求会报 `Fetch response has been disposed`：测试都通过了，整个文件仍算失败。
+
+2027-01-01 改用完整版 Chromium（见上）后，这个错误变得很常见：完整版会多请求一次网站图标，测试关页面时它常常还没转发完。2027-01-02 在 CI 里反复跑整个文件：
+
+| 代码 | `s1-behavior` 失败/次数 | `s1-links` 失败/次数 |
+| --- | --- | --- |
+| 精简版 Chromium，自己写的转发 | 0/22 | 0/22 |
+| 完整版 Chromium，自己写的转发 | 16/21 | 3/21 |
+| 完整版 Chromium，`forward` | 0/22 | 0/22 |
+
 **构建必须可复现**：截图比的是浏览器画出来的页面，页面本身（Hugo 生成的 HTML）也必须每次构建都一样。Hugo 0.153 起（本仓库 2026-10-28 从 0.151 升到 0.158），同一个标签在不同文章里写法大小写不同时，标签名每次构建随机取其中一种：PaperMod 示例站的 Markdown 语法页写 `html`、音视频页写 `HTML`，本机连续构建 40 次，`Html` 17 次、`HTML` 23 次（0.151、0.152 各 20 次全是 `Html`）。标签页和这两篇文章因此有两种样子，CI 上 example-markdown（浅色、深色）、example-tags 三种设备共 9 张截图随机失败，约 1% 像素不同，和当次改动无关。浏览器端的稳定措施（`repaint`、`freezeViewportUnits`）管不到这一层。
 
 办法是给这种标签建 `<标签类>/<标签>/_index.md`，在 `title` 里固定标题。示例站内容保持原样，固定标题放在 `tests/theme/example-site-terms/`，由 `example-site.overrides.yaml` 挂进示例站的 content（取 `Html`，与 0.152 及以前的结果相同，生成的文件与随机到 `Html` 时逐字节相同）；主题测试站的 `test`/`Test` 同样固定（`site-fixture/content/tags/test/_index.en.md`，输出不变）。`tests/taxonomy-case.test.mjs` 检查所有站点，以后正式文章出现 `AI`/`ai` 这类写法时也会报出来，否则线上标签名会随每次部署来回变。

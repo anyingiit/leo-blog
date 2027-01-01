@@ -1,8 +1,9 @@
 // 浏览器交互：手机和电脑视口下的图集、折叠、布局
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
+import { createServer } from "node:http";
 import { chromium, devices } from "playwright";
-import { build, serve } from "./helpers.mjs";
+import { build, serve, forward } from "./helpers.mjs";
 
 let site, server, browser;
 before(async () => {
@@ -313,4 +314,22 @@ test("读屏：没写说明的图片念「查看图片 3 / 12」，第 9 张加�
     assert.equal(await card(page, "image-test").locator("img.photo").first().getAttribute("aria-label"), null, "有 alt 就不另加名字");
     await ctx.close();
   }
+});
+
+// helpers.mjs 的 forward：关上下文时还有请求在转发，也不留下没人处理的错误（node:test 会把这种错误算成失败）
+test("测试工具：关页面时还有请求没转发完，不报错", async () => {
+  let arrived;
+  const waiting = new Promise((ok) => { arrived = ok; });
+  const slow = createServer(() => arrived()); // 收到请求后一直不答复
+  await new Promise((ok) => slow.listen(0, "127.0.0.1", ok));
+  try {
+    const ctx = await browser.newContext();
+    await forward(ctx, "https://forward.example", `http://127.0.0.1:${slow.address().port}`);
+    const page = await ctx.newPage();
+    await page.goto(server.url + "/notes/");
+    await page.evaluate(() => { fetch("https://forward.example/x", { mode: "no-cors" }).catch(() => {}); });
+    await waiting;
+    await ctx.close();
+    await new Promise((ok) => setTimeout(ok, 50)); // 留出时间，让没人处理的错误在本测试里报出来
+  } finally { slow.closeAllConnections(); slow.close(); }
 });

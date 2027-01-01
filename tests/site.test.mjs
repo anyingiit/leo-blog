@@ -417,6 +417,14 @@ test("会等新标签页的测试都用完整版 Chromium（精简版偶尔漏�
   }
 });
 
+// 自己写转发又直接关上下文，关的时候还有请求在途就会报错，测试偶发失败（原因和数据见 docs/testing.md「转发请求」）
+test("测试里把请求转给本地服务器都用 helpers.mjs 的 forward（它关页面前先撤掉转发）", () => {
+  const src = (f) => readFileSync(join(root, "tests", f), "utf8");
+  const files = readdirSync(join(root, "tests")).filter((f) => f.endsWith(".test.mjs"));
+  assert.ok(files.some((f) => /await forward\(ctx, /.test(src(f))), "测试前提：有测试用 forward");
+  for (const f of files) assert.doesNotMatch(src(f), /\.fulfill\(\{ *response:/, `${f} 要用 helpers.mjs 的 forward 转发请求`);
+});
+
 // ── 网站图标（static/，tools/favicon/build.mjs 生成，docs/favicon.md）──────────────
 
 const ICONS = ["favicon.ico", "favicon-16x16.png", "favicon-32x32.png", "apple-touch-icon.png", "safari-pinned-tab.svg"];
