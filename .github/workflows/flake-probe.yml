@@ -15,14 +15,23 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { v: asis, burn: 0, debug: "" }
-          - { v: asis, burn: 4, debug: "" }
-          - { v: asis, burn: 0, debug: "pw:protocol" }
-          - { v: asis, burn: 4, debug: "pw:protocol" }
-          - { v: noroute, burn: 0, debug: "" }
-          - { v: noroute, burn: 4, debug: "" }
-          - { v: short, burn: 0, debug: "" }
-          - { v: short, burn: 4, debug: "" }
+          - { n: 0, v: short, engine: chromium, observe: page, hold: 0 }
+          - { n: 1, v: short, engine: chromium, observe: page, hold: 0 }
+          - { n: 2, v: short, engine: chromium, observe: page, hold: 0 }
+          - { n: 0, v: short, engine: chromium, observe: page, hold: 100 }
+          - { n: 1, v: short, engine: chromium, observe: page, hold: 100 }
+          - { n: 2, v: short, engine: chromium, observe: page, hold: 100 }
+          - { n: 0, v: short, engine: chromium, observe: page, hold: 300 }
+          - { n: 1, v: short, engine: chromium, observe: page, hold: 300 }
+          - { n: 2, v: short, engine: chromium, observe: page, hold: 300 }
+          - { n: 0, v: short, engine: chromium, observe: request, hold: 0 }
+          - { n: 1, v: short, engine: chromium, observe: request, hold: 0 }
+          - { n: 2, v: short, engine: chromium, observe: request, hold: 0 }
+          - { n: 0, v: asis, engine: chromium, observe: request, hold: 0 }
+          - { n: 0, v: asis, engine: webkit, observe: request, hold: 0 }
+          - { n: 0, v: short, engine: webkit, observe: request, hold: 0 }
+          - { n: 0, v: short, engine: webkit, observe: page, hold: 0 }
+          - { n: 0, v: short, engine: chromium, observe: page, hold: 0, debug: "pw:protocol" }
     defaults:
       run:
         working-directory: tests
@@ -40,6 +49,8 @@ jobs:
       - run: npm ci
       - env:
           VARIANT: ${{ matrix.v }}
-          BURN: ${{ matrix.burn }}
+          ENGINE: ${{ matrix.engine }}
+          OBSERVE: ${{ matrix.observe }}
+          HOLD: ${{ matrix.hold }}
           DEBUG: ${{ matrix.debug }}
         run: node flake-probe.mjs
