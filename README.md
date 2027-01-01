@@ -18,7 +18,7 @@
 
 - `content/`：长文、短文和译文
 - `layouts/`：在主题之外自己写的页面模板
-- `assets/`：样式、脚本和译文用到的图片
+- `assets/`：样式、脚本、译文用到的图片，以及短片
 - `static/`：原样发布的文件，例如网站图标和画图用的 Mermaid
 - `i18n/`：界面文字的中英文翻译
 - `archetypes/`：新建文章时用的模板
@@ -29,6 +29,7 @@
   - <a id="getting-started"></a>[`docs/getting-started.md`](docs/getting-started.md)：下载、本地预览和构建
   - [`docs/writing.md`](docs/writing.md)：怎么写长文和短文、放图片、加英文版
   - [`docs/bilingual-translations.md`](docs/bilingual-translations.md)：怎么发布双语对照译文
+  - [`docs/films.md`](docs/films.md)：怎么把 HTML 动画短片放进博客、录成 MP4
   - [`docs/image-translation.md`](docs/image-translation.md)：怎么给配图做英文版
   - [`docs/deploy.md`](docs/deploy.md)：正式发布和 PR 预览
   - [`docs/testing.md`](docs/testing.md)：测试清单和运行方法
