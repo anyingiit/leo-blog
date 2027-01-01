@@ -13,6 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Initial project structure.
 - 「短文」栏目（`content/notes/`，`/notes/`）：随笔、感想与长文分开，首页和归档只列长文。
 - 「译文」栏目（`/translations/`）：Anthropic S-1 非官方中文译本全文 v1.0，原版版式 / 重排版切换、全屏阅读、历史版本，完整 HTML 和 PDF 直链下载（`tools/s1-import/`）。
+- 「译文」栏目新增 Anthropic 系统卡中文译本（`/translations/system-cards/`）：10 份 Claude 系统卡按章在线阅读，可在重排版和原版版式之间切换；PDF、HTML、Markdown 从译文仓库 anthropic-system-cards-zh 的 Release 下载（`tools/syscard-import/`，说明见 `docs/system-cards.md`）。
 
 ### Changed
 
