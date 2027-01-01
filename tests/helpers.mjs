@@ -140,3 +140,12 @@ export async function cfEmailObfuscation(ctx, base, opts) {
   });
   return served;
 }
+
+// 页面里的链接是正式域名的绝对地址，测试里把它们转给本地服务器。
+// 关上下文前先撤掉转发：Playwright 关闭时先丢弃取回的答复，再真正关闭，这时还在转发的请求（多半是网站图标）会报错，
+// 测试都通过了，整个文件仍算失败（docs/testing.md「转发请求」）
+export async function forward(ctx, from, to) {
+  await ctx.route(from + "/**", async (r) => r.fulfill({ response: await ctx.request.fetch(r.request().url().replace(from, to)) }));
+  const close = ctx.close.bind(ctx);
+  ctx.close = async (opts) => { await ctx.unrouteAll({ behavior: "ignoreErrors" }); await close(opts); };
+}

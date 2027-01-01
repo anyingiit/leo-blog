@@ -14,7 +14,7 @@ import { tmpdir } from "node:os";
 import { spawnSync } from "node:child_process";
 import { pathToFileURL } from "node:url";
 import { chromium, webkit, devices } from "playwright";
-import { build, serve, root, s1Versions } from "./helpers.mjs";
+import { build, serve, root, s1Versions, forward } from "./helpers.mjs";
 
 const PROD = "https://douseful.eu.org";
 const LATEST = readFileSync(join(root, "content/translations/anthropic-s1/_index.md"), "utf8").match(/^latest: (\S+)$/m)[1];
@@ -49,7 +49,8 @@ let site, server, browsers = {};
 before(async () => {
   site = build();
   server = await serve(site.out);
-  browsers.chromium = await chromium.launch();
+  // 完整版 Chromium：默认的精简版（headless shell）打开新标签页时偶尔漏报，测试会一直等到超时（docs/testing.md「新标签页」）
+  browsers.chromium = await chromium.launch({ channel: "chromium" });
   // CI 里必须有 WebKit；本地没装时只跳过 WebKit 的点击测试
   browsers.webkit = await webkit.launch().catch((e) => { if (process.env.CI) throw e; return null; });
 });
@@ -284,7 +285,7 @@ test("PDF 页内链接：目录链接指向各章首页，原版链接指向和 
 // 页面里的绝对地址指向正式域名，测试里把它们转给本地服务器
 async function open(engine, opts = { viewport: { width: 1440, height: 900 } }) {
   const ctx = await browsers[engine].newContext(opts);
-  await ctx.route((u) => u.origin === PROD, async (r) => r.fulfill({ response: await r.fetch({ url: r.request().url().replace(PROD, server.url) }) }));
+  await forward(ctx, PROD, server.url);
   const page = await ctx.newPage();
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message));

@@ -12,7 +12,7 @@ import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { chromium, webkit, devices } from "playwright";
-import { build, serve, root, s1Versions, sheetMargins, cfEmailObfuscation, CF_DECODER } from "./helpers.mjs";
+import { build, serve, root, s1Versions, sheetMargins, cfEmailObfuscation, CF_DECODER, forward } from "./helpers.mjs";
 
 const BASE = "https://douseful.eu.org";
 const R = "/translations/anthropic-s1/";
@@ -41,7 +41,8 @@ const browsers = {};
 before(async () => {
   site = build();
   server = await serve(site.out);
-  browsers.chromium = await chromium.launch();
+  // 完整版 Chromium：默认的精简版（headless shell）打开新标签页时偶尔漏报，测试会一直等到超时（docs/testing.md「新标签页」）
+  browsers.chromium = await chromium.launch({ channel: "chromium" });
   // CI 里必须有 WebKit；本地没装时只跳过 WebKit 的用例
   browsers.webkit = await webkit.launch().catch((e) => { if (process.env.CI) throw e; return null; });
 });
@@ -53,7 +54,7 @@ const read = (p) => readFileSync(join(site.out, p.endsWith("/") ? p + "index.htm
 async function open(t, engine, opts = DESKTOP) {
   if (!browsers[engine]) { t.skip("本地没有安装 WebKit（npx playwright install webkit）"); return null; }
   const ctx = await browsers[engine].newContext(opts);
-  await ctx.route(BASE + "/**", async (r) => r.fulfill({ response: await ctx.request.fetch(r.request().url().replace(BASE, server.url)) }));
+  await forward(ctx, BASE, server.url);
   const errors = [];
   const page = await ctx.newPage();
   page.on("pageerror", (e) => errors.push(e));

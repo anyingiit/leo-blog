@@ -405,6 +405,27 @@ test("逐行量文字位置的测试都在 Chromium 和 WebKit 里跑（防止�
   }
 });
 
+// Playwright 默认用的精简版 Chromium（headless shell）偶尔漏报新标签页的第一次跳转，等新标签页的测试就会超时，页面其实没问题。
+// 完整版 Chromium 没有这个问题，所以会等新标签页的测试都用它（原因和数据见 docs/testing.md「新标签页」）
+test("会等新标签页的测试都用完整版 Chromium（精简版偶尔漏报新标签页，测试偶发超时）", () => {
+  const files = readdirSync(join(root, "tests")).filter((f) => f.endsWith(".test.mjs"));
+  const opening = files.filter((f) => /waitForEvent\(\s*["'](?:page|popup)["']/.test(readFileSync(join(root, "tests", f), "utf8")));
+  for (const must of ["s1-behavior.test.mjs", "s1-links.test.mjs"]) assert.ok(opening.includes(must), `测试前提：${must} 会打开新标签页`);
+  for (const f of opening) {
+    for (const [launch] of readFileSync(join(root, "tests", f), "utf8").matchAll(/chromium\.launch\([^)]*\)/g)) {
+      assert.match(launch, /channel: "chromium"/, `${f} 会打开新标签页，要用 chromium.launch({ channel: "chromium" })`);
+    }
+  }
+});
+
+// 自己写转发又直接关上下文，关的时候还有请求在途就会报错，测试偶发失败（原因和数据见 docs/testing.md「转发请求」）
+test("测试里把请求转给本地服务器都用 helpers.mjs 的 forward（它关页面前先撤掉转发）", () => {
+  const src = (f) => readFileSync(join(root, "tests", f), "utf8");
+  const files = readdirSync(join(root, "tests")).filter((f) => f.endsWith(".test.mjs"));
+  assert.ok(files.some((f) => /await forward\(ctx, /.test(src(f))), "测试前提：有测试用 forward");
+  for (const f of files) assert.doesNotMatch(src(f), /\.fulfill\(\{ *response:/, `${f} 要用 helpers.mjs 的 forward 转发请求`);
+});
+
 // ── 网站图标（static/，tools/favicon/build.mjs 生成，docs/favicon.md）──────────────
 
 const ICONS = ["favicon.ico", "favicon-16x16.png", "favicon-32x32.png", "apple-touch-icon.png", "safari-pinned-tab.svg"];

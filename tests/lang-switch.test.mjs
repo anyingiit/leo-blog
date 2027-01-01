@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 import { chromium, webkit, devices } from "playwright";
-import { build, serve, root } from "./helpers.mjs";
+import { build, serve, root, forward } from "./helpers.mjs";
 
 const BASE = "https://douseful.eu.org";
 let site, server, browsers = {}, dom;
@@ -115,7 +115,7 @@ for (const [engine, devs] of [["chromium", [["电脑", { viewport: { width: 1280
       if (!browsers[engine]) return t.skip("本地没有安装 WebKit（npx playwright install webkit）");
       const ctx = await browsers[engine].newContext(opts);
       // 页面里的链接是正式域名的绝对地址，转到本地服务器
-      await ctx.route(BASE + "/**", async (r) => r.fulfill({ response: await ctx.request.fetch(r.request().url().replace(BASE, server.url)) }));
+      await forward(ctx, BASE, server.url);
       const page = await ctx.newPage();
       await page.goto(BASE + "/posts/hello-world/");
       await page.locator(".header .lang-menu a").click();
