@@ -24,9 +24,9 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(HERE))
 OUT = os.path.join(REPO, "tests", "fixtures", "syscards")
 DPI = 96
-# 有代表性的页：封面（大图）、表格和图注、2.2 节正文、整页图表；
+# 有代表性的页：封面（大图）、表格和图注、2.2 节的表格、整页图表；
 # 连字和上下文替换：haiku-5.5 第 20 页（「——」连字、Lora 的 fi）、opus-4.7 第 210 页（参考文献里数字间的 colon.case，分段写的行）
-PAGES = [("haiku-5.5", 1), ("haiku-5.5", 12), ("haiku-5.5", 20), ("opus-4.7", 210), ("opus-5.5", 16), ("opus-5.5", 40)]
+PAGES = [("haiku-5.5", 1), ("haiku-5.5", 12), ("haiku-5.5", 20), ("opus-4.7", 210), ("opus-5.5", 18), ("opus-5.5", 40)]
 
 
 def pdf_of(src, slug):

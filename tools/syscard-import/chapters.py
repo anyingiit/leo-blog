@@ -343,21 +343,23 @@ def original_pages(pdf_path, pages, fonts, out_dir, start_only=True):
                     fonts.use(f, txt + ("\u00a0" if "<tspan" in body else ""))
                     fill = "" if s["color"] == 0 else f' fill="#{s["color"]:06x}"'
                     texts.append(f'<text x="{xs}" y="{y:.2f}" font-size="{s["size"]:.2f}" class="{cls}"{fill}{tr}>{body}</text>')
-        # 原版里的外部链接：在文字层上按 PDF 的链接区域放透明的可点区域（内部跳转在 PDF 里已经丢失，见译文仓库的说明）
+        # 原版里的外部链接：按 PDF 的链接区域放透明的可点区域（内部跳转在 PDF 里已经丢失，见译文仓库的说明）。
+        # 用盖在上面的 HTML <a>，不用 SVG 的 <a>：SVG 的 a.href 不是字符串，正式站上 Cloudflare 的邮件解码脚本读它会出错
+        w, h, links = page.rect.width, page.rect.height, []
         for ln in page.get_links():
             if ln.get("kind") == pymupdf.LINK_URI and ln.get("uri", "").startswith(("http://", "https://")):
                 r = ln["from"]
-                texts.append(f'<a href="{html.escape(ln["uri"])}" rel="noopener"><rect x="{r.x0:.2f}" y="{r.y0:.2f}" width="{r.width:.2f}" height="{r.height:.2f}" fill="transparent"/></a>')
+                x, y, rw, rh = (round(v, 2) for v in (r.x0, r.y0, r.width, r.height))
+                links.append(f'<a class="sc-link" href="{html.escape(ln["uri"])}" rel="noopener" style="left:{x / w:.3%};top:{y / h:.3%};width:{rw / w:.3%};height:{rh / h:.3%}"></a>')
         page.apply_redactions(images=pymupdf.PDF_REDACT_IMAGE_NONE, graphics=pymupdf.PDF_REDACT_LINE_ART_NONE,
                               text=pymupdf.PDF_REDACT_TEXT_REMOVE)
         pix = page.get_pixmap(matrix=pymupdf.Matrix(SCALE, SCALE))
         name = f"p{pno:03d}.webp"
         Image.frombytes("RGB", (pix.width, pix.height), pix.samples).save(os.path.join(out_dir, name), quality=80, method=6)
-        w, h = page.rect.width, page.rect.height
         sheets.append(
             f'<div class="s1-sheet sc-sheet" style="width:{w:g}pt;height:{h:g}pt">'
             f'<img class="sc-bg" src="scimg:{name}" alt="" width="{pix.width}" height="{pix.height}">'
-            f'<svg viewBox="0 0 {w:g} {h:g}" xmlns="http://www.w3.org/2000/svg" aria-label="原文第 {pno} 页">{"".join(texts)}</svg></div>')
+            f'<svg viewBox="0 0 {w:g} {h:g}" xmlns="http://www.w3.org/2000/svg" aria-label="原文第 {pno} 页">{"".join(texts)}</svg>{"".join(links)}</div>')
     return sheets
 
 

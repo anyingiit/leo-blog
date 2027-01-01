@@ -5,6 +5,7 @@
 /* 原版版式：一页 = 底图（PDF 去掉文字后渲染）+ 同尺寸的 SVG 文字层（每个字按 PDF 坐标定位） */
 .sc-sheet { position: relative; margin: 10px auto; background: #fff; overflow: hidden; }
 .sc-sheet .sc-bg, .sc-sheet svg { position: absolute; inset: 0; width: 100% !important; height: 100% !important; margin: 0; }
+.sc-sheet .sc-link { position: absolute; box-shadow: none; text-decoration: none; }
 .sc-sheet svg text { white-space: pre; font-kerning: none; font-variant-ligatures: none; text-spacing-trim: space-all; text-rendering: geometricPrecision; }
 /* PDF 里画成连字（「——」、fi、fl）或按上下文换了字形（Lora 数字间的冒号）的行：和 PDF 一样打开连字和上下文替换 */
 .sc-sheet svg .sc-liga { font-variant-ligatures: common-ligatures contextual; }

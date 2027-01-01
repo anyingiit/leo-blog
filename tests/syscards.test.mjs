@@ -193,6 +193,7 @@ test("章节页：重排版没有漏掉的 Markdown，页码分隔和原版版�
       for (const m of tpl.matchAll(/class="?sc-bg"?[^>]*src="?([^\s>"]+)/g)) assert.ok(site.exists(m[1]), `${p} 底图 ${m[1]} 没有发布`);
       // 中文字体按章取子集（章节目录 fonts/），模板把占位 scfont: 换成发布后的地址
       assert.ok(!tpl.includes("scfont:"), `${p} 字体占位没有换掉`);
+      for (const m of tpl.matchAll(/<svg[\s\S]*?<\/svg>/g)) assert.ok(!m[0].includes("<a "), `${p} 链接要放在 SVG 外面（邮件解码脚本读 SVG 的 a.href 会出错）`);
       for (const m of tpl.matchAll(/url\(([^)]+\.woff2)\)/g)) assert.ok(site.exists(m[1]), `${p} 字体 ${m[1]} 没有发布`);
       for (const m of reflow.matchAll(/href="?\.\.\/footnotes\/#fn-(\d+)/g)) if (!fnIds.has(m[1])) missing.push(m[1]);
       const prev = c.zh.chapters[i - 1], next = c.zh.chapters[i + 1];
