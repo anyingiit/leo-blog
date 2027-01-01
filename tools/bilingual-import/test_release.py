@@ -93,6 +93,19 @@ class Script(unittest.TestCase):
         self.assertNotIn("@page", out, "打印用的纸张、页脚只加在打印副本里")
         self.assertIn('content: "非官方译文 · v2.0 · 以原文为准"', release.print_css(fm))
 
+    def test_fix_pdf_keeps_pages_and_text(self):
+        """用已发布的 PDF 副本跑一遍写 PDF 的那一步（pypdf 写、pikepdf 压缩），升级这两个库时能发现不兼容"""
+        from pypdf import PdfReader
+
+        b, fm = next(bundles())
+        src = os.path.join(b, fm["downloads"]["pdf"]["file"])
+        dst = os.path.join(self.tmp, "x.pdf")
+        shutil.copyfile(src, dst)
+        release.fix_pdf(dst, fm)
+        release.check_pdf(dst)
+        text = lambda path: [p.extract_text() for p in PdfReader(path).pages]
+        self.assertEqual(text(dst), text(src))
+
     def test_shares_s1_text_layer_fix(self):
         self.assertEqual(release.s1_release().fix_tounicode(b"<0001> <2F00>"), b"<0001> <4E00>")
 

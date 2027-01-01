@@ -34,10 +34,10 @@ const meta = (h, key) => {
 };
 const urlToFile = (u) => decodeURIComponent(u.slice(BASE.length - 1)).replace(/\/$/, "/index.html").slice(1);
 
-// 构建出的每个 HTML 页面（跳过 alias 跳转页、下载文件、单文件完整 HTML）
+// 构建出的每个 HTML 页面（跳过 alias 跳转页、下载文件）
 function pages() {
   return readdirSync(out, { recursive: true }).map(String)
-    .filter((f) => f.endsWith(".html") && !f.includes("/files/") && !f.endsWith("full.html"))
+    .filter((f) => f.endsWith(".html") && !f.includes("/files/"))
     .map((f) => {
       const h = read(f);
       return { f, h, redirect: /http-equiv="?refresh/.test(h.slice(0, 600)),

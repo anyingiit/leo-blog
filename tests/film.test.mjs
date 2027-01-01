@@ -54,21 +54,21 @@ test("播放器原样发布到 films/<名字>/play/，只在 <head> 插入 noind
   assert.ok(!site.exists(`${PLAY}poster.png`), "封面原图不发布（缩成 WebP）");
 });
 
-test("可下载的 MP4：中英文各一份，H.264 + AAC，单个文件不超过 Cloudflare Pages 的 25 MiB；文章里是直链下载卡片，文件名是文章标题", () => {
+test("可下载的 MP4：中英文各一份，H.264 + AAC，单个文件不超过 Cloudflare Pages 的 25 MiB；文章里是一行直链下载，写明大小，文件名是文章标题", () => {
   for (const [lang, file, title] of [["zh", "video.mp4", "谁在控制 Anthropic"], ["en", "video.en.mp4", "Who Controls Anthropic"]]) {
     const bytes = statSync(join(site.out, PLAY, file)).size;
     assert.ok(bytes > 5 * 2 ** 20 && bytes <= 25 * 2 ** 20, `${file} ${bytes} 字节`);
     const head = readFileSync(join(site.out, PLAY, file)).subarray(0, 64).toString("latin1");
     assert.match(head, /ftyp/, `${file} 是 MP4`);
     const html = read(PAGE[lang]);
-    const card = html.match(/<div class="?s1-dl-cards film-dl"?>([\s\S]*?)<\/div>\s*<\/div>/)?.[1];
-    assert.ok(card, `${lang} 页面有下载卡片`);
+    const card = html.match(/<p class="?film-dl"?>([\s\S]*?)<\/p>/)?.[1];
+    assert.ok(card, `${lang} 页面有下载链接`);
     assert.match(card, new RegExp(`href=/?${rx(PLAY + file)} download="?${rx(title)}\\.mp4"?`));
-    assert.match(card, new RegExp(`<small>${Math.round(bytes / 2 ** 20)} MB</small>`), "写明大小");
+    assert.match(card, new RegExp(`${Math.round(bytes / 2 ** 20)} MB`), "写明大小");
   }
 });
 
-test("文章页：播放器跳出正文栏，章节目录（PaperMod 的 details.toc，默认展开）条目和文字稿的三级标题一一对应、顺序一致", () => {
+test("文章页：章节目录（PaperMod 的 details.toc，默认展开）条目和文字稿的三级标题一一对应、顺序一致", () => {
   for (const lang of ["zh", "en"]) {
     const html = read(PAGE[lang]);
     assert.match(html, /<div class="?film-stage"? id="?film-stage"?>/);

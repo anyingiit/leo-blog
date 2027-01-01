@@ -304,8 +304,8 @@ test("预览构建（非 main 分支）里的链接指向预览地址，main 分
 
 // 站点生成的所有 .html（含下载文件），路径相对于输出目录
 const htmlFiles = (dir) => readdirSync(dir, { recursive: true }).filter((f) => f.endsWith(".html"));
-// 原样提供的下载文件（S-1 冻结 HTML、双语译文全文）、S-1 的单文件完整 HTML，以及原样发布的短片播放器（在文章的 iframe 里，文章已经计数）
-const isDownload = (f) => /(^|\/)files\//.test(f) || f.endsWith("/full.html") || /^films\/[^/]+\/play\//.test(f);
+// 原样提供的下载文件（S-1 冻结 HTML、双语译文全文）和原样发布的短片播放器（在文章的 iframe 里，文章已经计数）
+const isDownload = (f) => /(^|\/)files\//.test(f) || /^films\/[^/]+\/play\//.test(f);
 const BEACON = "static.cloudflareinsights.com/beacon.min.js";
 
 test("访问统计只在正式站加载：main 分支每个站点页面都有，下载文件、预览站、本地构建都没有", () => {
@@ -387,6 +387,20 @@ test("Playwright 的 npm 版本与 CI 镜像一致（浏览器装在镜像里，
   for (const [file, name] of [["tests/package.json", "playwright"], ["tests/theme/package.json", "@playwright/test"]]) {
     const v = JSON.parse(readFileSync(join(root, file), "utf8")).devDependencies[name];
     for (const img of images) assert.equal(v, img, `${file} 的 ${name} 是 ${v}，CI 镜像是 v${img}`);
+  }
+});
+
+// 文字排版（重叠、断行）在 Mac 的 Safari 和 Chrome 上可能不同：S-1 v1.1 封面抄送栏的重叠只在 Safari 上看到，
+// 当时的检查只用 Chromium，没查出来。以后凡是逐行量文字位置的测试（Range.getClientRects），都必须也在 WebKit 里跑，
+// 且 CI 里 WebKit 不能缺（本地没装可以跳过）。tests/theme 的 spec 由 playwright.config.mjs 自动在两种内核里跑，不在此列
+test("逐行量文字位置的测试都在 Chromium 和 WebKit 里跑（防止只在 Safari 出现的重叠、断行漏查）", () => {
+  const files = readdirSync(join(root, "tests")).filter((f) => f.endsWith(".test.mjs"));
+  const measuring = files.filter((f) => /getClientRects\(/.test(readFileSync(join(root, "tests", f), "utf8")));
+  assert.ok(measuring.includes("s1-overlap.test.mjs"), "测试前提：s1-overlap.test.mjs 逐行量文字位置");
+  for (const f of measuring) {
+    const src = readFileSync(join(root, "tests", f), "utf8");
+    assert.match(src, /chromium\.launch\(/, `${f} 没有启动 Chromium`);
+    assert.match(src, /webkit\.launch\([^)]*\)\.catch\(\(e\) => \{ if \(process\.env\.CI\) throw e;/, `${f} 要启动 WebKit，且 CI 里启动失败必须报错（照 s1-overlap.test.mjs 的写法）`);
   }
 });
 

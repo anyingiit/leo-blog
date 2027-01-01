@@ -1,6 +1,6 @@
 {{- /*
   短片文章里的播放区（_shortcodes/film.html）。参数：f（partial "film.html" 的结果）、page 当前页面。
-  依次是：跳出 720px 正文栏的宽幅播放器（同 S-1 原版版式，最宽 1240px）→ 章节目录 → MP4 下载卡片（同 S-1 的下载卡片）。
+  依次是：和正文一样宽的播放器 → 章节目录 → 一行 MP4 下载链接。
   播放器是沙箱 iframe（?embed=page），高度由短片报来（extend_footer.html）；没有脚本时显示封面。
   画面上的大播放键和章节目录的「从这里播放」默认隐藏，有脚本时才出现（没有脚本时按了也没用）。
   全屏：短片自己的「全屏」按钮。浏览器能让元素全屏时（电脑、安卓）用浏览器全屏；不能时（iPhone）短片发 film:fullscreen，
@@ -29,11 +29,5 @@
 {{- end }}
 
 {{- with $f.video }}
-<div class="s1-dl-cards film-dl">
-<div class="s1-dl-card">
-<div class="s1-dl-kind">{{ i18n "film_mp4" }} <small>{{ .size }}</small></div>
-<p>{{ i18n "film_mp4_desc" }}</p>
-<p class="s1-dl-acts"><a href="{{ .url }}" download="{{ .name }}">{{ i18n "film_mp4_get" }} ↓</a></p>
-</div>
-</div>
+<p class="film-dl"><a href="{{ .url }}" download="{{ .name }}">{{ i18n "film_mp4_get" }}</a>{{ printf (i18n "film_mp4_desc") .size }}</p>
 {{- end }}

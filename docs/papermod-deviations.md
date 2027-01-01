@@ -10,7 +10,6 @@
 | 配置 | 为什么 |
 |---|---|
 | `mainSections: [posts]`、`permalinks`、菜单「短文 / 译文」 | 短文和译文栏目（用户要求，PR #14、#24） |
-| `outputFormats.s1full` | S-1 完整 HTML 下载（用户选定 D4，PR #24） |
 | `cascade.build.publishResources: false` | 原图不上线，只发 WebP（用户确认，PR #16） |
 | `ignoreFiles`、`markup.goldmark.passthrough` | 英文配图描述文件不进站；公式（站点上线时就有） |
 | `params.author: Leo`，长文/短文/S-1 的 `hideAuthor` | 作者写进 `<meta name=author>` 和结构化数据，日期那一行照旧不显示（SEO 问题 7，用户选定署名 Leo，`docs/seo.md`） |

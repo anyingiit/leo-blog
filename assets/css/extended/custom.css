@@ -71,13 +71,13 @@
 [data-theme="dark"] :is(.md-content table, .md-content pre code, .post-content .katex-display) { --scroll-shadow: rgb(0 0 0 / 0.7); }
 /* 代码块在两种主题下都是深底，黑色阴影看不见 */
 :root .md-content pre code { --scroll-shadow: rgb(255 255 255 / 0.3); }
-/* 短片（docs/films.md）。博客这一侧沿用 PaperMod（文章目录 details.toc）和 S-1 译本（原版版式的宽度、s1-dl-cards 下载卡片）的样子，
+/* 短片（docs/films.md）。样子沿用 PaperMod（正文宽度、圆角、文章目录 details.toc、普通链接），
    这里只补播放器的尺寸、大播放键、「从这里播放」和铺满窗口。结构见 _partials/film_stage.html */
-/* 宽幅：跳出 720px 正文栏，和 S-1 原版版式同一个上限 1240px；整个播放器（画面 + 约 200px 的字幕和控制条）放得进一屏 */
-.film-stage { --w: min(1240px, 100vw - 2 * var(--gap), (100vh - 240px) * 16 / 9); --w: min(1240px, 100vw - 2 * var(--gap), (100svh - 240px) * 16 / 9);
-  position: relative; width: var(--w); margin: 0 0 var(--content-gap) calc(50% - var(--w) / 2); }
-@media (max-height: 500px) { .film-stage { --w: min(1240px, 100vw - 2 * var(--gap), (100svh - 1rem) * 16 / 9); } }
-.film-stage iframe { display: block; width: 100%; height: calc(var(--w) * 9 / 16 + 200px); border: 0; background: center / contain no-repeat; }
+/* 和正文里的图片一样宽（720px 正文栏）；窗口矮时按高度收窄、居中，让整个播放器（画面 + 约 200px 的字幕和控制条）放得进一屏 */
+.film-stage { --w: min(var(--main-width), 100vw - 2 * var(--gap), (100vh - 240px) * 16 / 9); --w: min(var(--main-width), 100vw - 2 * var(--gap), (100svh - 240px) * 16 / 9);
+  position: relative; width: var(--w); margin: 0 auto var(--content-gap); }
+@media (max-height: 500px) { .film-stage { --w: min(var(--main-width), 100vw - 2 * var(--gap), (100svh - 1rem) * 16 / 9); } }
+.film-stage iframe { display: block; width: 100%; height: calc(var(--w) * 9 / 16 + 200px); border: 0; border-radius: var(--radius); background: center / contain no-repeat; }
 .film-still { display: block; width: 100%; height: auto; border-radius: var(--radius); }
 /* 开播前画面上一个大播放键，放在开场画面下方的空白处（不挡标题和五个字母）；浅色圆底，深浅两种主题下都看得清 */
 .film-start { position: absolute; left: calc(50% - 2rem); top: calc(var(--w) * 9 / 16 * .8 - 2rem); width: 4rem; height: 4rem; border: 0; border-radius: 50%; background: rgb(255 255 255 / .92); box-shadow: 0 2px 12px rgb(0 0 0 / .35); cursor: pointer; }
@@ -101,7 +101,7 @@
 .film-wbar { display: none; }
 body.film-watch { overflow: hidden; }
 body.film-watch .film-stage { position: fixed; inset: 0; z-index: 50; width: 100vw; height: 100vh; height: 100dvh; margin: 0; display: flex; flex-direction: column; background: #0f1522; }
-body.film-watch .film-stage iframe { flex: 1; height: auto !important; }
+body.film-watch .film-stage iframe { flex: 1; height: auto !important; border-radius: 0; }
 body.film-watch .film-start, body.film-watch .top-link { display: none !important; }
 body.film-watch .film-wbar { display: flex; align-items: center; gap: 10px; height: 44px; padding: 0 4px 0 12px; padding-top: env(safe-area-inset-top); box-sizing: content-box; background: #0f1522; color: #e6e9ef; font-size: 14px; white-space: nowrap; }
 .film-wbar-title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; font-weight: 600; }

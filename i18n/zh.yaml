@@ -26,12 +26,10 @@
   translation: 从这里播放
 - id: film_exit
   translation: 退出
-- id: film_mp4
-  translation: MP4 视频
 - id: film_mp4_desc
-  translation: 1920×1080，中文配音，字幕在画面上。
+  translation: （1080p，中文配音，%s）
 - id: film_mp4_get
-  translation: 下载 .mp4
+  translation: 下载 MP4
 # 双语对照译文（layouts/bilingual/）
 - id: bl_published
   translation: "原文发表于"

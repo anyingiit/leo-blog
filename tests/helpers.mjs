@@ -1,12 +1,24 @@
 // 测试共用：用 build.sh（锁定的 Hugo 版本）加上测试短文构建整站，再起一个静态文件服务器
 import { spawnSync } from "node:child_process";
 import { createServer } from "node:http";
-import { mkdtempSync, readFileSync, existsSync, statSync, rmSync } from "node:fs";
+import { mkdtempSync, readFileSync, readdirSync, existsSync, statSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, extname, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 
 export const root = join(dirname(fileURLToPath(import.meta.url)), "..");
+
+// 招股书译本各版本的全文下载（版本页 front matter 的 downloads），从旧到新：{ v, downloads, stored }。
+// stored：HTML 和 PDF 存在本站（v2.0.1 及更早）；之后的版本链到译文仓库的 Release，文件由那边的 CI 检查
+export function s1Versions() {
+  const dir = join(root, "content/translations/anthropic-s1"), num = (v) => v.slice(1).split(".").map(Number);
+  return readdirSync(dir).filter((d) => /^v\d/.test(d))
+    .sort((a, b) => { const [x, y] = [num(a), num(b)]; return x[0] - y[0] || x[1] - y[1] || (x[2] ?? 0) - (y[2] ?? 0); })
+    .map((v) => {
+      const downloads = JSON.parse(readFileSync(join(dir, v, "_index.md"), "utf8").match(/^downloads: (.+)$/m)[1]);
+      return { v, downloads, stored: !!downloads.html.file };
+    });
+}
 
 export function build() {
   const out = mkdtempSync(join(tmpdir(), "leo-blog-test-"));

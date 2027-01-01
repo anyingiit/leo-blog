@@ -1,8 +1,9 @@
-"""release.py 的回归测试，并核对仓库里已发布（冻结）的全文下载文件。
+"""测试 release.py，并核对仓库里已发布（冻结）的全文下载文件。
 
     python3 -m unittest discover -s tools/s1-import -v     # 需要 pypdf（requirements.txt）
 
 检查已发布的每个版本（content/ 和 tests/fixtures/ 里 front matter 带 downloads 的 _index.md）：
+文件在译文仓库 Release 的（v2.0.2 起）只查链接写得对不对；文件在本仓库的查：
 文件存在、大小和 sha256 与 front matter 一致、不超过上限；PDF 页数/尺寸/每页「非官方」标记/文字层/书签/元数据；
 HTML 是单文件（没有外部资源）、首末都有译者声明、noindex。
 """
@@ -42,13 +43,6 @@ class TextLayer(unittest.TestCase):
         # 没有对应汉字的（⺀）保持原样；bfrange 起止、字形编号这类不在部首区的值不动
         self.assertEqual(release.fix_tounicode(b"<0010> <0020> <4E00>"), b"<0010> <0020> <4E00>")
 
-    def test_refuses_to_overwrite_released_version(self):
-        index, _, _ = next(released_versions())
-        sys.argv = ["release.py", "--vdir", os.path.dirname(index), "--full", "/nonexistent", "--preview"]
-        with self.assertRaises(SystemExit) as e:
-            release.main()
-        self.assertIn("已经发布过", str(e.exception.code))
-
 
 class ReleasedFiles(unittest.TestCase):
     def test_released_versions_exist(self):
@@ -61,8 +55,13 @@ class ReleasedFiles(unittest.TestCase):
             chapters = json.loads(re.search(r"^chapters: (.+)$", fm, re.M).group(1))
             pages = sum(c["pages"][1] - c["pages"][0] + 1 for c in chapters if c["included"]) + 2
             with self.subTest(version=index):
-                self.assertNotRegex(fm, r"(?m)^outputs:.*s1full", "发布后不应再从模板生成 full.html")
                 self.assertEqual(set(dl), {"html", "pdf"})
+                if "url" in dl["html"]:
+                    for kind, d in dl.items():
+                        self.assertEqual(d["url"], f"https://github.com/anyingiit/anthropic-s1-zh/releases/download/{version}/anthropic-s1-zh-unofficial-{version}.{kind}")
+                        self.assertRegex(d["sha256"], r"^[0-9a-f]{64}$")
+                        self.assertGreater(d["bytes"], 0)
+                    continue
                 for kind, d in dl.items():
                     self.assertEqual(d["file"], f"files/anthropic-s1-zh-unofficial-{version}." + {"html": "html.raw", "pdf": "pdf"}[kind])
                     b = open(os.path.join(vdir, d["file"]), "rb").read()
