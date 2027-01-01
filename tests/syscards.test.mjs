@@ -45,8 +45,8 @@ const attr = (html, name, value) => html.includes(`${name}=${value}`) || html.in
 const main = (html) => html.match(/<main[\s\S]*<\/main>/)[0];
 const notice = (html) => html.match(/<aside class="?s1-notice sc-notice"?[^>]*>([\s\S]*?)<\/aside>/)?.[1];
 // 比对文字：去掉标签，不换行空格当普通空格
+const text = (html) => html.split(/<[^>]+>/).join("").replace(/ |&nbsp;/g, " ").replace(/&#8203;|​/g, "");
 const picsOf = (html) => [...html.matchAll(/class="?sc-pic"?[^>]*src="?([^\s>"]+)/g)].map((m) => m[1]); // 原版版式的图表
-const text = (html) => html.replace(/<[^>]+>/g, "").replace(/ |&nbsp;/g, " ").replace(/&#8203;|​/g, "");
 
 test("测试前提：导入了系统卡，中英文页的数据相同，版本号与译文仓库的写法一致", () => {
   assert.ok(cards.length >= 11, `只有 ${cards.length} 份`);
