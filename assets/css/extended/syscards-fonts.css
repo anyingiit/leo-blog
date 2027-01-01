@@ -1,16 +1,16 @@
 /* 系统卡原版版式文字层用的西文字体（tools/syscard-import 按全部卡用到的字取子集生成，不要手改）；只在打开原版版式时下载。
    中文字体按章取子集，@font-face 在各章 original.html 开头 */
-@font-face { font-family: "sc-lorabold"; src: url(/translations/system-cards/fonts/Lora-Bold.woff2) format("woff2"); font-display: block; }
+@font-face { font-family: "sc-lorabold"; src: url(/translations/system-cards/fonts/Lora-Bold.woff2) format("woff2"); font-display: swap; }
 .sc-lorabold { font-family: "sc-lorabold"; }
-@font-face { font-family: "sc-lorabolditalic"; src: url(/translations/system-cards/fonts/Lora-BoldItalic.woff2) format("woff2"); font-display: block; }
+@font-face { font-family: "sc-lorabolditalic"; src: url(/translations/system-cards/fonts/Lora-BoldItalic.woff2) format("woff2"); font-display: swap; }
 .sc-lorabolditalic { font-family: "sc-lorabolditalic"; }
-@font-face { font-family: "sc-loraitalic"; src: url(/translations/system-cards/fonts/Lora-Italic.woff2) format("woff2"); font-display: block; }
+@font-face { font-family: "sc-loraitalic"; src: url(/translations/system-cards/fonts/Lora-Italic.woff2) format("woff2"); font-display: swap; }
 .sc-loraitalic { font-family: "sc-loraitalic"; }
-@font-face { font-family: "sc-loraregular"; src: url(/translations/system-cards/fonts/Lora-Regular.woff2) format("woff2"); font-display: block; }
+@font-face { font-family: "sc-loraregular"; src: url(/translations/system-cards/fonts/Lora-Regular.woff2) format("woff2"); font-display: swap; }
 .sc-loraregular { font-family: "sc-loraregular"; }
-@font-face { font-family: "sc-poppinsmedium"; src: url(/translations/system-cards/fonts/Poppins-Medium.woff2) format("woff2"); font-display: block; }
+@font-face { font-family: "sc-poppinsmedium"; src: url(/translations/system-cards/fonts/Poppins-Medium.woff2) format("woff2"); font-display: swap; }
 .sc-poppinsmedium { font-family: "sc-poppinsmedium"; }
-@font-face { font-family: "sc-poppinssemibold"; src: url(/translations/system-cards/fonts/Poppins-SemiBold.woff2) format("woff2"); font-display: block; }
+@font-face { font-family: "sc-poppinssemibold"; src: url(/translations/system-cards/fonts/Poppins-SemiBold.woff2) format("woff2"); font-display: swap; }
 .sc-poppinssemibold { font-family: "sc-poppinssemibold"; }
-@font-face { font-family: "sc-robotomonoregular"; src: url(/translations/system-cards/fonts/RobotoMono-Regular.woff2) format("woff2"); font-display: block; }
+@font-face { font-family: "sc-robotomonoregular"; src: url(/translations/system-cards/fonts/RobotoMono-Regular.woff2) format("woff2"); font-display: swap; }
 .sc-robotomonoregular { font-family: "sc-robotomonoregular"; }

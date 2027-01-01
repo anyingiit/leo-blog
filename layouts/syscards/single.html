@@ -1,7 +1,7 @@
 {{- /*
   系统卡译本的一章，和 S-1 译本的章节页（layouts/s1/single.html）同一套结构、样式和脚本（s1.js）。声明和下载在卡片首页，这里不重复。
   原版版式（original.html，PDF 页面）和重排版（index.md）两者都有，读者切换
-  （选择记在本机；没选过时电脑默认原版、手机默认重排），原版放在 <template> 里，选了才插入页面，图片也才下载。
+  （选择记在本机；没选过时电脑默认原版、手机默认重排），原版放在 <template> 里，由 s1.js 插入页面（电脑上提前备好，手机上选了才插入、才下载图片）。
   原版在宽屏上跳出正文栏加宽显示（data-wide）；?read=1 进入全屏阅读（data-immersive，隐藏站点外壳，只留一条顶栏）
 */ -}}
 {{- define "main" }}
@@ -49,8 +49,9 @@
     <a class="s1-read-link" href="?read=1" data-enter title="隐藏网站页头页脚，只留正文">⤢ 全屏阅读</a>
   </div>
   {{- /* 电脑上默认显示原版版式：s1.js（defer）运行前先不排版重排版（syscards.css 的 .sc-pre），免得重排版开头的配图白白下载；
-         判断同 s1.js（记住的版式，否则按屏宽），DOMContentLoaded 时去掉，那时 s1.js 已经显示了该显示的版式 */}}
-  <script>(function(){var d=document.documentElement,n=!matchMedia("(min-width: 900px)").matches,v=null;try{v=localStorage.getItem(n?"s1-view-narrow":"s1-view")}catch(e){}if((v||(n?"reflow":"original"))==="original"){d.classList.add("sc-pre");document.addEventListener("DOMContentLoaded",function(){d.classList.remove("sc-pre")})}})()</script>
+         判断同 s1.js（记住的版式，否则按屏宽），DOMContentLoaded 时去掉，那时 s1.js 已经显示了该显示的版式；
+         要显示原版版式时，本章的字体现在就开始下载，不等后面的正文（几百 KB）传完 */}}
+  <script>(function(){var d=document.documentElement,n=!matchMedia("(min-width: 900px)").matches,v=null;try{v=localStorage.getItem(n?"s1-view-narrow":"s1-view")}catch(e){}if((v||(n?"reflow":"original"))==="original"){d.classList.add("sc-pre");[{{ range $i, $f := .Resources.Match "fonts/*.woff2" }}{{ if $i }},{{ end }}{{ $f.RelPermalink }}{{ end }}].forEach(function(u){var l=document.createElement("link");l.rel="preload";l.as="font";l.type="font/woff2";l.crossOrigin="";l.href=u;document.head.append(l)});document.addEventListener("DOMContentLoaded",function(){d.classList.remove("sc-pre")})}})()</script>
   <div class="post-content md-content s1-reflow" data-view="reflow">{{ .Content }}</div>
   <div class="s1-original" data-view="original" hidden></div>
   <template class="s1-original-tpl">{{ partial "syscards/original.html" (dict "page" .) }}</template>

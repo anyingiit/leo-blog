@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """原版版式的像素基准：把译文 PDF 的几页按 96 dpi（612pt 宽的页 → 816px）渲染成 PNG，放在 tests/fixtures/syscards/。
-tests/syscards.test.mjs 在浏览器里把同一页的原版版式（底图 + SVG 文字层）截图，和这些基准逐像素比对。
+tests/syscards.test.mjs 在浏览器里把同一页的原版版式（SVG + 图表图片）截图，和这些基准逐像素比对。
 同时生成这几页文字层每个字在 PDF 里的横坐标（positions.json）：网页的文字层大多只写每行的起点、由浏览器按字体排，
 tests/syscards.test.mjs 在 Chromium 和 WebKit 里逐字核对排出来的位置和 PDF 相同。
 pdfs.json 记录用的是哪份 PDF；这几份卡换了 PDF 以后 test_import.py 会提示重新运行：
@@ -13,7 +13,6 @@ import json
 import os
 import re
 import sys
-import tempfile
 
 import pymupdf
 
@@ -26,7 +25,9 @@ OUT = os.path.join(REPO, "tests", "fixtures", "syscards")
 DPI = 96
 # 有代表性的页：封面（大图）、表格和图注、2.2 节的表格、整页图表；
 # 连字和上下文替换：haiku-5.5 第 20 页（「——」连字、Lora 的 fi）、opus-4.7 第 210 页（参考文献里数字间的 colon.case，分段写的行）
-PAGES = [("haiku-5.5", 1), ("haiku-5.5", 12), ("haiku-5.5", 20), ("opus-4.7", 210), ("opus-5.5", 18), ("opus-5.5", 40)]
+# 两边带图的正文页：fable-5-mythos-5 第 134 页
+PAGES = [("haiku-5.5", 1), ("haiku-5.5", 12), ("haiku-5.5", 20), ("opus-4.7", 210), ("opus-5.5", 18), ("opus-5.5", 40),
+         ("fable-5-mythos-5", 134)]
 
 
 def pdf_of(src, slug):
@@ -48,23 +49,22 @@ def name(slug, page):
 def positions(src):
     """每页：[[一行文字, [每个字的横坐标 pt]], …]，顺序同网页文字层（chapters.original_pages 不省坐标时的输出）"""
     fonts, out = chapters.Fonts(src), {}
-    with tempfile.TemporaryDirectory() as tmp:
-        for slug, page in PAGES:
-            sheet = chapters.original_pages(pdf_of(src, slug), [page], fonts, tmp, start_only=False)[0]
-            rows = []
-            for xs, body in re.findall(r'<text x="([^"]+)"[^>]*>(.*?)</text>', sheet):
-                if "<tspan" not in body:
-                    rows.append([html.unescape(body), [float(v) for v in xs.split()]])
-                    continue
-                # 分段写的行（chapters._chunks）：普通的段每个字一个坐标；连字和上下文那段只给起点，其余字的位置记 null（不核对）
-                text, pos = "", []
-                for txs, t in re.findall(r'<tspan x="([^"]+)">([^<]*)</tspan>', body):
-                    t = html.unescape(t)
-                    v = [float(x) for x in txs.split()]
-                    text += t
-                    pos += v + [None] * (len(t) - len(v))
-                rows.append([text, pos])
-            out[name(slug, page)[:-4]] = rows
+    for slug, page in PAGES:
+        sheet = chapters.original_pages(pdf_of(src, slug), [page], fonts, None, start_only=False)[0]
+        rows = []
+        for xs, body in re.findall(r'<text x="([^"]+)"[^>]*>(.*?)</text>', sheet):
+            if "<tspan" not in body:
+                rows.append([html.unescape(body), [float(v) for v in xs.split()]])
+                continue
+            # 分段写的行（chapters._chunks）：普通的段每个字一个坐标；连字和上下文那段只给起点，其余字的位置记 null（不核对）
+            text, pos = "", []
+            for txs, t in re.findall(r'<tspan x="([^"]+)">([^<]*)</tspan>', body):
+                t = html.unescape(t)
+                v = [float(x) for x in txs.split()]
+                text += t
+                pos += v + [None] * (len(t) - len(v))
+            rows.append([text, pos])
+        out[name(slug, page)[:-4]] = rows
     return out
 
 

@@ -32,7 +32,7 @@ const VIEWPORTS = { phone: { width: 390, height: 844 }, desktop: { width: 1280, 
 
 const BASE = readFileSync(join(root, "hugo.yaml"), "utf8").match(/^baseURL: (\S+)$/m)[1];
 const TYPES = { ".html": "text/html", ".css": "text/css", ".js": "text/javascript", ".mjs": "text/javascript", ".json": "application/json",
-  ".webp": "image/webp", ".png": "image/png", ".jpg": "image/jpeg", ".gif": "image/gif", ".svg": "image/svg+xml", ".ico": "image/x-icon", ".woff2": "font/woff2" };
+  ".webp": "image/webp", ".avif": "image/avif", ".png": "image/png", ".jpg": "image/jpeg", ".gif": "image/gif", ".svg": "image/svg+xml", ".ico": "image/x-icon", ".woff2": "font/woff2" };
 export const kind = (type) => (type.startsWith("image/") ? "image" : type === "text/css" ? "css" : type === "text/javascript" ? "js" : type === "text/html" ? "html" : "other");
 export const budgetFor = (list, page) => list.find(([prefix]) => page.startsWith(prefix))[1];
 const fmt = (b) => `${(b / KB).toFixed(1)} KB`;

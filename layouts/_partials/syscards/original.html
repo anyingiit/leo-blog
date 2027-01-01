@@ -1,21 +1,20 @@
 {{- /*
-  原版版式：输出一章的 original.html（导入工具从 PDF 生成，见 tools/syscard-import/chapters.py）：每页一张去掉文字的底图 + 一层 SVG 文字。
-  底图占位 scimg:<文件名> 换成章节目录 bg/ 里的 WebP（导入时已是 2 倍清晰度的 WebP，原样发布）。
-  data-gate：不懒加载，整章的底图和字体都下载好再一起显示（s1.js 的 gate），之后滑到哪里都是完整的；没好时显示 .sc-wait 的进度。
-  decoding="sync"：滑到时图和字一起画出来，不先空一下。
+  原版版式：输出一章的 original.html（导入工具从 PDF 生成，见 tools/syscard-import/chapters.py）：每页是一个 SVG（文字、线条、色块）加图表图片。
+  图表占位 scimg:<章>/<文件名> 换成那一章 images/ 里的图（和重排版用的是同一个文件；两章同在一页时，图可能属于相邻的一章）。
+  data-eager：图不懒加载，s1.js 还会在电脑上提前备好，滑到哪里都已经有图。decoding="sync"：滑到时图和字一起画出来，不先空一下。
   外层结构和 S-1 的原版版式相同（.s1-sheets / .s1-sheet），缩放、页码、全屏阅读都用 s1.js。参数 dict "page" 章节页
 */ -}}
 {{- $page := .page -}}
 {{- $html := "" -}}
 {{- with $page.Resources.Get "original.html" }}{{ $html = .Content }}{{ end -}}
-{{- range uniq (findRESubmatch `scimg:([^"]+)` $html) -}}
-  {{- $name := index . 1 -}}
-  {{- with $page.Resources.Get (printf "bg/%s" $name) -}}
-    {{- $html = replace $html (printf "scimg:%s" $name) .RelPermalink -}}
-  {{- else -}}
-    {{- errorf "%s: 找不到底图 bg/%s" $page.File.Path $name -}}
-  {{- end -}}
+{{- range uniq (findRESubmatch `scimg:([^/"]+)/([^"]+)` $html) -}}
+  {{- $ref := index . 0 -}}
+  {{- $file := printf "images/%s" (index . 2) -}}
+  {{- with $page.Parent.GetPage (index . 1) -}}{{- with .Resources.Get $file -}}
+    {{- $html = replace $html $ref .RelPermalink -}}
+  {{- end -}}{{- end -}}
 {{- end -}}
+{{- with findRE `scimg:[^"]+` $html }}{{ errorf "%s: 找不到图 %v" $page.File.Path . }}{{ end -}}
 {{- /* 这一章的中文字体子集：scfont:<文件名> 换成章节目录 fonts/ 里的 woff2 */ -}}
 {{- range uniq (findRESubmatch `scfont:([^)]+)` $html) -}}
   {{- $name := index . 1 -}}
@@ -25,8 +24,7 @@
     {{- errorf "%s: 找不到字体 fonts/%s" $page.File.Path $name -}}
   {{- end -}}
 {{- end -}}
-{{- $html = replace $html `<img class="sc-bg" ` `<img class="sc-bg" decoding="sync" ` -}}
-<p class="sc-wait" role="status">正在准备整章版面<span></span></p>
-<div class="s1-sheets sc-sheets" data-gate data-first-page="{{ index $page.Params.pages 0 }}">
+{{- $html = replace $html `<img class="sc-pic" ` `<img class="sc-pic" decoding="sync" ` -}}
+<div class="s1-sheets sc-sheets" data-eager data-first-page="{{ index $page.Params.pages 0 }}">
   <div class="s1-sheets-inner">{{ $html | safeHTML }}</div>
 </div>

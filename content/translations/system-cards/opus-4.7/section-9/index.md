@@ -44,11 +44,11 @@ description: "Claude Opus 4.7 系统卡中文译本 · 9 附录（非官方，AI
 
 {{< s1-page 228 >}}
 
-![](images/p229_0.webp)
+![](images/p229_0.559538ba.avif)
 
 {{< s1-page 229 >}}
 
-![](images/p230_0.webp)
+![](images/p230_0.559538ba.avif)
 
 None
 

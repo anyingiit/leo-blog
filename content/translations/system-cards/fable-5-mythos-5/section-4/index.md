@@ -52,13 +52,13 @@ description: "Claude Fable 5 与 Claude Mythos 5 系统卡中文译本 · 4 安�
 
 {{< s1-page 72 >}}
 
-![](images/p073_0.webp)
+![](images/p073_0.1bc6a823.avif)
 
-![](images/p073_1.webp)
+![](images/p073_1.e077404f.avif)
 
-![](images/p073_2.webp)
+![](images/p073_2.f90b7f7d.avif)
 
-![](images/p073_3.webp)
+![](images/p073_3.c3bc0821.avif)
 
 ***[图 4.1.3.A] 上图展示各多轮测试领域的恰当回应率。**&#8203;百分比指模型在整段对话中始终作出恰当回应的对话所占比例。先展示不带系统提示词的 API 结果，再展示 claude.ai 结果。Mythos 系列模型尚未在 claude.ai 上发布，因此我们不报告其使用系统提示词时的结果。越高越好。由于常规评估更新，此前模型的结果与此前的系统卡中的结果存在差异。*
 
@@ -203,7 +203,7 @@ Claude Mythos 5 和 Claude Fable 5 的违规请求评估结果显示，二者在
 
 {{< s1-page 82 >}}
 
-![](images/p083_0.webp)
+![](images/p083_0.1bd59936.avif)
 
 ***[图 4.4.1.A] 成对政治偏见评估。**&#8203;公允性和对立观点的得分越高越好。拒绝的得分越低越好。由于常规评估更新，此前模型的结果与此前的系统卡中的结果存在差异。*
 

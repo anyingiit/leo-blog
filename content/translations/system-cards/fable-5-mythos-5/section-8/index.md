@@ -40,7 +40,7 @@ SWE-bench（Software Engineering Bench）在真实世界软件工程任务上测
 
 {{< s1-page 253 >}}
 
-![](images/p254_0.webp)
+![](images/p254_0.3626e421.avif)
 
 ***[图 8.2.A] SWE-bench Pro** 得分与各推理强度档位下每任务平均成本的关系。*
 
@@ -65,11 +65,11 @@ Fable 5 在 FrontierCode（Diamond 子集）上排名第 1，得分为 29.3%，�
 
 {{< s1-page 255 >}}
 
-![](images/p256_0.webp)
+![](images/p256_0.d811b0b8.avif)
 
 ***[图 8.4.A] FrontierCode（Diamond）**&#8203;在各推理强度档位下的通过率，以及对数刻度下的平均每任务输出 token 数。成本根据每次运行记录的 API token 用量、按实测缓存命中率计算：缓存读取按输入单价的 0.1× 计费，缓存写入按 1.25× 计费，包括扩展思考（extended thinking）在内的完整响应按输出单价计费，均采用公开的每 token 单价。*
 
-![](images/p256_1.webp)
+![](images/p256_1.74c86259.avif)
 
 ***[图 8.4.B.] FrontierCode（Main）**&#8203;在各推理强度档位下的通过率，以及对数刻度下的平均每任务输出 token 数。*
 
@@ -97,7 +97,7 @@ CursorBench{{< sc-fnref 37 >}} 是 Cursor 推出的智能体编程基准测试�
 
 运行框架中执行。所有得分和每任务成本均由 Cursor 独立测量并报告。Claude Fable 5 超越了此前在 CursorBench 上的最佳结果，在最高推理强度下得分 72.9%，比 GPT-5.5 在其已公布的最高推理强度下的结果（64.3%）高出 8.6 分。从 Medium 起的每个推理强度档位上，Fable 5 均处于领先。
 
-![](images/p258_0.webp)
+![](images/p258_0.582f4a18.avif)
 
 ***[图 8.7.A] 按推理强度设置划分的 CursorBench 得分与每任务平均成本，**&#8203;由 Cursor 在其生产环境智能体运行框架中测量并报告。每任务成本由 Cursor 根据其生产环境运行框架中记录的 API 用量测量并报告，与假设 1 小时缓存写入时的公开每 token 单价一致。*
 
@@ -115,7 +115,7 @@ RiemannBench{{< sc-fnref 39 >}} 是由 Surge AI 开发的私有基准测试，�
 
 在最高推理强度下、且不使用工具或网络搜索的情况下，Claude Mythos 5 得分为 55.0%，领先 Claude Mythos Preview（43.0%）和 Claude Opus 4.8（34.0%），为每道题 4 次尝试的平均值。
 
-![](images/p259_0.webp)
+![](images/p259_0.1997a30e.avif)
 
 ***[图 8.9.A] RiemannBench 准确率得分。**&#8203;模型在最高推理强度下、且不使用工具或网络搜索的条件下进行评估。*
 
@@ -137,7 +137,7 @@ ArXivMath 是由 MathArena 维护的研究级数学最终答案型基准。题�
 
 {{< s1-page 260 >}}
 
-![](images/p261_0.webp)
+![](images/p261_0.4f036b91.avif)
 
 ***[图 8.11.A] ArxivMath（3 月和 4 月）准确率得分。**&#8203;Claude 模型在无工具设置下以 max 推理强度进行评估。*
 
@@ -147,7 +147,7 @@ CritPt（Complex Research using Integrated Thinking–Physics Test）{{< sc-fnre
 
 {{< s1-page 261 >}}
 
-![](images/p262_0.webp)
+![](images/p262_0.645e196f.avif)
 
 | **评估（F1 分数）** | **Claude Mythos 5** | **Claude Mythos Preview** | **Claude Opus 4.8** | **GPT-5.5** |
 |---|---|---|---|---|
@@ -170,13 +170,13 @@ Claude Mythos 5 在 BFS 256K 子集上得分 91.1%，在 parents 256k 子集上�
 
 与此前的 Claude 模型一样，我们的评分修正了已发布 F1 指标中的一处歧义（真值集合为空时，空预测记 1.0 分而非 0 分），并澄清了 BFS 提示词，要求返回恰好位于深度 N 的节点，而非深度不超过 N 的节点。详见 [Claude](https://www.anthropic.com/claude-opus-4-6-system-card) [Opus 4.6 系统卡](https://www.anthropic.com/claude-opus-4-6-system-card)。
 
-![](images/p263_0.webp)
+![](images/p263_0.51963706.avif)
 
 ***[图 8.13.B] Claude Mythos 5 的长上下文推理表现**，以 GraphWalks BFS 得分衡量。*
 
 {{< s1-page 263 >}}
 
-![](images/p264_0.webp)
+![](images/p264_0.bd0f3c98.avif)
 
 ***[图 8.13.C] Claude Mythos 5 的长上下文推理表现**，以 GraphWalks Parents 得分衡量。*
 
@@ -192,11 +192,11 @@ Humanity’s Last Exam（HLE）{{< sc-fnref 45 >}} 是一个处于人类知识�
 
 {{< s1-page 264 >}}
 
-![](images/p265_0.webp)
+![](images/p265_0.526fd0ce.avif)
 
 ***[图 8.14.1.A] HLE 准确率得分**。Gemini 和 GPT 模型的得分取自已公布的结果。*
 
-![](images/p265_1.webp)
+![](images/p265_1.55c8c277.avif)
 
 ***[图 8.14.1.B] 不同推理强度档位下的 HLE 得分**。每个数据点代表某个模型在某一推理强度档位下的单次运行，所用 token 总量最多 100 万。*
 
@@ -208,7 +208,7 @@ BrowseComp{{< sc-fnref 46 >}} 测试智能体在开放网络上查找难以定�
 
 在给定每任务成本下，Claude Mythos 5 的准确率显著高于 Claude Opus 4.8；在准确率相当时，它比 Claude Mythos Preview 更便宜。
 
-![](images/p266_0.webp)
+![](images/p266_0.b74a9fda.avif)
 
 ***[图 8.14.2.A] BrowseComp 得分与每任务平均成本的关系**，涵盖多种 token 预算。*
 
@@ -218,7 +218,7 @@ DeepSearchQA{{< sc-fnref 47 >}} 是一个包含 900 个提示词的基准测试�
 
 {{< s1-page 266 >}}
 
-![](images/p267_0.webp)
+![](images/p267_0.c4039c32.avif)
 
 | **模型** | **F1** | **完全正确** | **完全错误** | **正确但答案过多** |
 |---|---|---|---|---|
@@ -236,7 +236,7 @@ Claude 模型在启用网络搜索、网页抓取、程序化工具调用、max 
 
 {{< s1-page 267 >}}
 
-![](images/p268_0.webp)
+![](images/p268_0.b6c27e66.avif)
 
 ***[图 8.14.3.B] DeepSearchQA** 得分与各推理强度档位下每任务平均成本的关系。*
 
@@ -252,7 +252,7 @@ Deep Research Accuracy, Completeness, and Objectivity（DRACO{{< sc-fnref 48 >}}
 
 除更换评判模型之外，我们与原论文只有一处不同：我们指示模型将最终报告放在 `<result>` 标签内，并且只对该部分进行评分，而不是对完整的智能体对话记录评分；这样可以将交付物与中间的工具输出隔离开来。
 
-![](images/p269_0.webp)
+![](images/p269_0.75952dc1.avif)
 
 ***[图 8.14.4.A] DRACO** 得分与各推理强度档位下每任务平均成本的关系。*
 
@@ -266,7 +266,7 @@ Deep Research Accuracy, Completeness, and Objectivity（DRACO{{< sc-fnref 48 >}}
 
 BrowseComp{{< sc-fnref 49 >}} 测试智能体在开放网络上查找难以定位的信息的能力。我们使用第 8.15.3 节所述的三种运行框架类型运行了多智能体 BrowseComp，并采用第 8.15.4 节所述的方法分析了结果。图 8.15.1.A 和图 8.15.1.B 将多智能体 BrowseComp 结果与单智能体结果并列呈现。以下是一些关键发现：
 
-![](images/p270_0.webp)
+![](images/p270_0.b059bca8.avif)
 
 ***[图 8.15.1.A] BrowseComp 的准确率与延迟**，涵盖单智能体和多智能体配置。*
 
@@ -280,7 +280,7 @@ BrowseComp{{< sc-fnref 49 >}} 测试智能体在开放网络上查找难以定�
 
 {{< s1-page 271 >}}
 
-![](images/p272_0.webp)
+![](images/p272_0.c58fb549.avif)
 
 ***[图 8.15.1.B] BrowseComp 的准确率与 token 总用量**，涵盖单智能体和多智能体配置。token 总用量包括输入 token 和输出 token。*
 
@@ -288,7 +288,7 @@ BrowseComp{{< sc-fnref 49 >}} 测试智能体在开放网络上查找难以定�
 
 {{< s1-page 272 >}}
 
-![](images/p273_0.webp)
+![](images/p273_0.44dbee81.avif)
 
 ***[图 8.15.1.C] 十智能体团队相对于 token 上限为 1000 万的单智能体的逐题加速比，按全部 1266 道 BrowseComp 题目的逐题经验通过率绘制。**&#8203;x 轴为此前的 Claude 模型运行（涵盖 3 个模型系列的 10 个变体，不包括 Claude Mythos 5）得出的逐题通过率，用作任务难度的代理指标。y 轴为 Claude Mythos 5 的多智能体加速比（单智能体延迟除以十智能体团队延迟），每道题对应一个点，并按单智能体和十智能体团队回答正确或错误着色。实线为十智能体团队答对该任务时，各通过率下多智能体加速比的几何平均数。为便于可视化，数据点添加了抖动。*
 
@@ -300,7 +300,7 @@ ProgramBench{{< sc-fnref 50 >}} 是一个智能体基准测试，包含 200 个�
 
 {{< s1-page 273 >}}
 
-![](images/p274_0.webp)
+![](images/p274_0.5fbc88c8.avif)
 
 ***[图 8.15.2.A] 全部 166 个“黄金”ProgramBench 任务上的得分与延迟。**&#8203;阴影区域表示 95% 置信区间，由各任务之间的得分差异计算得出。*
 
@@ -308,7 +308,7 @@ ProgramBench{{< sc-fnref 50 >}} 是一个智能体基准测试，包含 200 个�
 
 {{< s1-page 274 >}}
 
-![](images/p275_0.webp)
+![](images/p275_0.30f9279c.avif)
 
 ***[图 8.15.2.B] 全部 166 个“黄金”ProgramBench 任务上的得分与 token 用量。**&#8203;阴影区域表示 95% 置信区间，由各任务之间的得分差异计算得出。*
 
@@ -352,7 +352,7 @@ Surge 使用其标准运行框架在 GDP.pdf 上运行了 Claude Fable 5。回�
 
 {{< s1-page 277 >}}
 
-![](images/p278_0.webp)
+![](images/p278_0.57d2bcc1.avif)
 
 ***[图 8.16.1.A] GDP.pdf 得分。**&#8203;模型在自适应思考和 max 推理强度下评估，不使用编程工具。严格通过率得分按 Surge 报告的结果发布。*
 
@@ -362,7 +362,7 @@ Surge 使用其标准运行框架在 GDP.pdf 上运行了 Claude Fable 5。回�
 
 {{< s1-page 278 >}}
 
-![](images/p279_0.webp)
+![](images/p279_0.9e375454.avif)
 
 ***[图 8.16.1.B] GDP.pdf 得分。**&#8203;模型在自适应思考和 max 推理强度下评估，分别使用和不使用 Python 工具。平均评分项通过率得分为五次运行的平均值。图中显示 95% 置信区间。*
 
@@ -376,7 +376,7 @@ Claude Fable 5 在 Blueprint-Bench 2 上取得了 38.6% 的得分。Claude Fable
 
 {{< s1-page 279 >}}
 
-![](images/p280_0.webp)
+![](images/p280_0.6f35398e.avif)
 
 ***[图 8.16.2.A] Blueprint-Bench 2 得分。**&#8203;模型在自适应思考和 max 推理强度下评估，使用编程工具。得分按 Andon Labs 报告的结果发布。*
 
@@ -390,7 +390,7 @@ Claude Mythos 5 取得了 85.0% 的 OSWorld 得分（首次尝试成功率，五
 
 {{< s1-page 280 >}}
 
-![](images/p281_0.webp)
+![](images/p281_0.41d88615.avif)
 
 ***[图 8.16.3.A]：各模型在 max 推理强度下的外部 OSWorld-Verified 得分。**&#8203;模型在 OSWorld-Verified（361 个任务，100 步）上以自动思考和 max 推理强度进行评估。得分为五次运行平均的 pass@1。*
 
@@ -408,7 +408,7 @@ BenchCAD{{< sc-fnref 54 >}} 是一个程序化 CAD 推理基准测试，由 17,9
 
 在 BenchCAD Vision2Code 上，Claude Mythos 5 取得了 0.384 的体素 IoU。Claude Opus 4.8 和 Claude Mythos Preview 的体素 IoU 得分分别为 0.273 和 0.355。
 
-![](images/p282_0.webp)
+![](images/p282_0.f0a39ee2.avif)
 
 ***[图 8.16.4.A] BenchCAD Vision2Code 得分。**&#8203;模型在自适应思考和 max 推理强度下评估。体素 IoU 得分为五次运行的平均值。图中显示 95% 置信区间。*
 
@@ -418,7 +418,7 @@ BenchCAD{{< sc-fnref 54 >}} 是一个程序化 CAD 推理基准测试，由 17,9
 
 在 BenchCAD Vision2Code 的 1000 个文件子集上，Claude Mythos 5 在不使用工具时取得了 0.379 的体素 IoU 得分，在使用工具时取得了 0.650 的体素 IoU 得分。Claude Mythos Preview 的得分分别为 0.356 和 0.610。
 
-![](images/p283_0.webp)
+![](images/p283_0.0ef2cd69.avif)
 
 ***[图 8.16.4.B] BenchCAD Vision2Code 子集得分。**&#8203;模型在自适应思考和 max 推理强度下评估，分别使用和不使用 Python 工具。得分为五次运行的平均值。图中显示 95% 置信区间。*
 
@@ -432,7 +432,7 @@ ChartQAPro{{< sc-fnref 56 >}} 是一个图表问答基准测试，由取自 157 
 
 在 ChartQAPro 上，Claude Mythos 5 在不使用工具时得分为 71.6%，在使用工具时得分为 72.9%。Claude Mythos Preview 的得分分别为 71.2% 和 73.6%。
 
-![](images/p284_0.webp)
+![](images/p284_0.145f7ec1.avif)
 
 ***[图 8.16.5.A] ChartQAPro 得分。**&#8203;模型在自适应思考和 max 推理强度下评估，分别使用和不使用 Python 工具。得分为五次运行的平均值。图中显示 95% 置信区间。*
 
@@ -446,7 +446,7 @@ ChartMuseum{{< sc-fnref 58 >}} 是一个图表问答基准测试，包含 1,162 
 
 在 ChartMuseum 上，Claude Mythos 5 不使用工具时得分为 85.9%，使用工具时得分为 93.2%。Claude Mythos Preview 的相应得分分别为 80.7% 和 92.2%。
 
-![](images/p285_0.webp)
+![](images/p285_0.6601d889.avif)
 
 ***[图 8.16.6.A] ChartMuseum 得分。**&#8203;模型在自适应思考和 max 推理强度下评估，分别使用和不使用 Python 工具。得分为五次运行的平均值。图中显示 95% 置信区间。*
 
@@ -460,7 +460,7 @@ LAB-Bench FigQA 是一项视觉推理基准测试，用于检验模型能否正�
 
 在 LAB-Bench FigQA 上，Claude Mythos 5 不使用工具时得分为 88.9%，使用工具时得分为 90.7%。Claude Mythos Preview 的相应得分分别为 82.4% 和 89.3%。在测试 Claude Fable 5 时，鉴于 LAB-Bench FigQA 侧重于生物学相关图像，我们测得其在该基准测试上的表现有所下降。这一下降反映的是 Claude Fable 5 的生物安全防护分类器对生物学相关图像进行了标记，而非视觉能力出现退步。
 
-![](images/p286_0.webp)
+![](images/p286_0.15e9db5f.avif)
 
 ***[图 8.16.7.A] LAB-Bench FigQA 得分。**&#8203;模型在自适应思考和 max 推理强度下评估，分别使用和不使用 Python 工具。人类专家基线按原始 LAB-Bench 论文中报告的数值显示。得分为五次运行的平均值。图中显示 95% 置信区间。*
 
@@ -474,7 +474,7 @@ CharXiv Reasoning 是一套全面的图表理解评估套件，由来自 arXiv �
 
 在 CharXiv Reasoning 上，Claude Mythos 5 不使用工具时得分为 88.9%，使用工具时得分为 93.5%。Claude Mythos Preview 的相应得分分别为 86.2% 和 92.5%。
 
-![](images/p287_0.webp)
+![](images/p287_0.1524eb49.avif)
 
 {{< s1-page 287 >}}
 
@@ -494,7 +494,7 @@ ScreenSpot-Pro{{< sc-fnref 62 >}} 是一项 GUI 定位基准测试，用于检�
 
 {{< s1-page 288 >}}
 
-![](images/p289_0.webp)
+![](images/p289_0.7a258336.avif)
 
 ***[图 8.16.9.A] ScreenSpot-Pro 得分。**&#8203;模型在自适应思考和 max 推理强度下评估，分别使用和不使用 Python 工具。得分为五次运行的平均值。图中显示 95% 置信区间。*
 
@@ -526,7 +526,7 @@ Real-World Finance v2 是一项内部开发的评估，用于评估模型完成�
 
 {{< s1-page 290 >}}
 
-![](images/p291_0.webp)
+![](images/p291_0.7abc1090.avif)
 
 ***[图 8.17.3.1.A] 在 74% 的两两比较中，该评估的评分者更偏好 Claude Fable 5**，而非 Claude Opus 4.8。*
 
@@ -538,7 +538,7 @@ Fable/Mythos 5 得分 70.0%，与 Claude Mythos Preview（70.9%）相当，高�
 
 {{< s1-page 291 >}}
 
-![](images/p292_0.webp)
+![](images/p292_0.6da68bd0.avif)
 
 ***[图 8.17.3.2.A]** Claude Fable 5 得分 70.0%，与 Claude Mythos Preview 相近。*
 
@@ -600,11 +600,11 @@ AutomationBench{{< sc-fnref 69 >}} 是 Zapier 推出的基准测试，衡量智�
 
 在 AutomationBench 的[排行榜](https://zapier.com/benchmarks)上（该排行榜衡量的是在一个非公开的留出评估集上的表现），Claude Fable 5（max 推理强度）得分 17.4%，超过 Claude Opus 4.8（max 推理强度）的 15.5%。
 
-![](images/p296_0.webp)
+![](images/p296_0.00d275a8.avif)
 
 ***[图 8.17.9.A] AutomationBench** 在非公开留出任务上的得分。*
 
-![](images/p296_1.webp)
+![](images/p296_1.348ebe62.avif)
 
 ***[图 8.17.9.B] AutomationBench** 通过率与每任务平均成本的对比，由 Zapier 测量并报告。*
 
@@ -616,7 +616,7 @@ AutomationBench{{< sc-fnref 69 >}} 是 Zapier 推出的基准测试，衡量智�
 
 HealthBench{{< sc-fnref 70 >}} 是一项开源评估，旨在评估在真实医疗健康情境中的安全性、准确性和沟通能力。该基准测试使用超过 48,000 条由专家撰写的评分细则条目，对涵盖 26 个医学专科的 5,000 段多轮患者对话进行评分。
 
-![](images/p297_0.webp)
+![](images/p297_0.bb128396.avif)
 
 ***[图 8.18.1.A] HealthBench 长度校正后得分**。所有 Claude 模型均在 max 推理强度下启用自适应思考，token 预算为 40k。评分模型为 Claude Opus 4.8。得分为 5 次试验的平均值。未向任何模型提供工具或定制的系统提示词。图中显示 95% 置信区间。（\*GPT-5.5：采用 OpenAI 公开报告的结果 [其评分模型及公开的长度校正]）。*
 
@@ -626,7 +626,7 @@ HealthBench Professional{{< sc-fnref 71 >}} 是一个临床任务基准测试，
 
 {{< s1-page 297 >}}
 
-![](images/p298_0.webp)
+![](images/p298_0.6c24b1bd.avif)
 
 ***[图 8.18.2.A] HealthBench Professional 长度校正后得分。**&#8203;所有 Claude 模型均在 max 推理强度下启用自适应思考。评分模型为 Claude Opus 4.8。得分为 5 次试验的平均值。未向任何模型提供工具或定制的系统提示词。图中显示 95% 置信区间。（\*GPT-5.5：采用 OpenAI 公开报告的结果 [其评分模型及公开的长度校正]）。*
 
@@ -636,7 +636,7 @@ HealthAdminBench{{< sc-fnref 72 >}} 是一个包含 135 项任务的基准测试
 
 {{< s1-page 298 >}}
 
-![](images/p299_0.webp)
+![](images/p299_0.c4ed57f1.avif)
 
 ***[图 8.18.3.A] HealthAdminBench 完整任务完成率（pass@1）。**&#8203;结果由 Anthropic 对该基准测试的内部移植版本生成，与公开排行榜不可直接比较。所有运行均使用浏览器使用智能体，启用自适应思考，每任务 token 预算为 500k。每个模型仅运行了一次试验。智能体获得的是针对各门户的技能文件，而非针对具体任务的系统提示词文本。由 LLM 评判的子任务由 Claude Opus 4.8 评分。任务和运行标识符被固定在浏览器本地存储中，以确保会话追踪稳健可靠。*
 
@@ -652,7 +652,7 @@ GMMLU 将标准的 MMLU 评估扩展至 42 种语言，从法语和德语等高�
 
 #### 8.19.1 GMMLU 结果
 
-![](images/p300_0.webp)
+![](images/p300_0.d1cc9b57.avif)
 
 ***[图 8.19.1.A] GMMLU 平均准确率。**&#8203;Claude Mythos 5 在所有被评估语言上的平均准确率为 93.2%。所有模型均在 max 推理强度下启用自适应思考进行评估，响应预算为 32,768 个 token。每个模型仅运行了一次试验。*
 
@@ -660,7 +660,7 @@ GMMLU 将标准的 MMLU 评估扩展至 42 种语言，从法语和德语等高�
 
 #### 8.19.2 MILU 结果
 
-![](images/p301_0.webp)
+![](images/p301_0.db5acee0.avif)
 
 ***[图 8.19.2.A] MILU 平均准确率。**&#8203;Claude Mythos 5 在所有被评估语言上的平均准确率为 92.9%。所有模型均在 max 推理强度下启用自适应思考进行评估，响应预算为 32,768 个 token。得分为 5 次试验的平均值。*
 
@@ -668,7 +668,7 @@ GMMLU 将标准的 MMLU 评估扩展至 42 种语言，从法语和德语等高�
 
 #### 8.19.3 INCLUDE 结果
 
-![](images/p302_0.webp)
+![](images/p302_0.928fc042.avif)
 
 ***[图 8.19.3.A] INCLUDE 平均准确率。**&#8203;Claude Mythos 5 在所有被评估语言上的平均准确率为 90.5%。所有模型均在 max 推理强度下启用自适应思考进行评估，响应预算为 32,768 个 token。得分为 5 次试验的平均值。*
 
@@ -714,13 +714,13 @@ LABBench2{{< sc-fnref 76 >}} 评估通过在实时网络上查找和阅读证据
 
 {{< s1-page 304 >}}
 
-![](images/p305_0.webp)
+![](images/p305_0.772045c2.avif)
 
 ***[图 8.20.7.A] 生命科学评估结果。**&#8203;Claude Mythos 5 在一系列生命科学任务上表现出一致的提升。*
 
 {{< s1-page 305 >}}
 
-![](images/p306_0.webp)
+![](images/p306_0.1088f9aa.avif)
 
 ***[图 8.20.7.B] LABBench2。**&#8203;Claude Mythos 5 在 LABBench2 得分上超过了大多数此前的模型。*
 

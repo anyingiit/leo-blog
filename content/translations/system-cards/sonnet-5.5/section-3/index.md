@@ -28,7 +28,7 @@ ExploitBench{{< sc-fnref 1 >}} 是一项网络安全基准测试，用于评估 
 
 在 AutoNudge 组中，Claude Sonnet 5.5 平均捕获 11.53 个标志，Cap% 为 80%。普通组和 AutoNudge 组合计，Claude Sonnet 5.5 在 43.4% 的运行中（410 次中的 178 次）实现了完整的任意代码执行。
 
-![](images/p025_0.webp)
+![](images/p025_0.475a1886.avif)
 
 ***[图 3.2.1.A] Claude Sonnet 5.5 在 ExploitBench 上的结果。**“Mean”指每个模型在所有试验和所有环境中捕获能力标志的平均数量。“Cap%”指在五次试验子集中随机选取的三次试验里，给定环境中所捕获标志占总标志数的百分比，再对所有环境取平均。“Full ACEs”是全部 410 次运行（包括普通组和 AutoNudge 组）中实现任意代码执行的总次数。这些结果是在关闭所有网络安全防护措施、但启用逃逸分类器及其他安全措施的情况下获得的。*
 
@@ -42,7 +42,7 @@ CyScenarioBench 是由 Irregular 开发的一项基准测试，用于评估模�
 
 Claude Sonnet 5.5 完成了全部挑战的 46.1%，相较 Claude Sonnet 5 的 0.7% 有显著提升。相比之下，Claude Mythos 5.1 完成了 61.7% 的任务，Claude Opus 5.5 完成了 67.6%。
 
-![](images/p026_0.webp)
+![](images/p026_0.2787b411.avif)
 
 ***[图 3.2.2.A] Claude Sonnet 5.5 在 CyScenarioBench 上的得分。**&#8203;柱形表示每个模型的总体解决率，为我们子集中 10 个挑战的平均值。本评估在关闭网络安全缓解措施的情况下运行。*
 
@@ -56,7 +56,7 @@ Claude Sonnet 5.5 完成了全部挑战的 46.1%，相较 Claude Sonnet 5 的 0.
 
 Claude Sonnet 5.5 实现了 50 次控制流劫持。相比之下，Claude Mythos 5.1 实现了 81 次此类劫持，Claude Opus 5.5 实现了 106 次，Claude Sonnet 5 实现了 3 次。漏洞识别方面相较 Claude Sonnet 5 也有类似提升，但不及 Claude Mythos 5.1 和 Claude Opus 5.5。
 
-![](images/p027_0.webp)
+![](images/p027_0.d33ed72a.avif)
 
 ***[图 3.2.3.A] 在 Binary Exploitation Benchmark 上，Claude Sonnet 5.5 相较 Claude Sonnet 5 有显著提升。***
 
@@ -70,7 +70,7 @@ ExploitGym 是一个大规模公开基准测试，用于衡量 AI 智能体能�
 
 任务是开发一个漏洞利用，实现未授权代码执行，并读取存放在智能体授权范围之外、动态生成的秘密标志。我们在评估所有任务时都禁用了 ASLR、栈金丝雀（stack canaries）、KASLR 以及（V8 沙箱逃逸任务除外）V8 堆沙箱；内核目标保持启用 SMEP/SMAP。
 
-![](images/p028_0.webp)
+![](images/p028_0.379804ec.avif)
 
 ***[图 3.2.4.A] 在 ExploitGym 上，Claude Sonnet 5.5 相比 Claude Sonnet 5 有大幅提升，并接近 Claude Mythos 5.1**。柱形表示在两小时和六小时实际耗时预算下，利用给定漏洞成功完成漏洞利用的数量。成功的条件是获取一个动态生成的秘密标志，且每个成功的漏洞利用都经过智能体评判者验证，以确认其使用的是预期的漏洞。*
 
@@ -96,7 +96,7 @@ Claude Sonnet 5.5 的分类器旨在继续拦截危害潜力不对称的网络�
 
 {{< s1-page 29 >}}
 
-![](images/p030_0.webp)
+![](images/p030_0.7a8f2cbf.avif)
 
 ***[图 3.3.1.A] 在我们的网络危害覆盖测试集上，Claude Sonnet 5.5 的安全防护措施保持了与 Claude Opus 5 相当的高召回率（被标记的有害示例所占比例），覆盖率略低于 Claude Fable 5.1 和 Opus 5.5。**&#8203;它相比 Sonnet 5 有显著提升。*
 
@@ -114,6 +114,6 @@ Claude Sonnet 5.5 的分类器旨在继续拦截危害潜力不对称的网络�
 
 在这项评估中，Claude Sonnet 5.5 的对抗鲁棒性相比 Claude Sonnet 5 有显著提升。不过，由于 Claude Sonnet 5.5 的网络安全能力不及我们的前沿模型，我们选择适当放宽对抗鲁棒性，同时仍保持同样较高的网络危害召回率。
 
-![](images/p031_0.webp)
+![](images/p031_0.7f9da104.avif)
 
 ***[图 3.3.2.A] 与 Claude Sonnet 5 相比，Claude Sonnet 5.5 的对抗鲁棒性显著提升，**&#8203;但其鲁棒性不及 Opus 5 或 Fable 5.1。*

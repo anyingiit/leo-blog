@@ -75,13 +75,13 @@ OpenAI MRCR（多轮共指消解，Multi-Round Co-Reference Resolution）是一�
 
 我们使用 8-needle 变体，这是该评估中难度最高的设置。在所报告的变体中，256k 分档对应 token 数位于 (128k, 256k] 区间的提示词，1M 分档对应 token 数位于 (524k, 1024k] 区间的提示词。所报告的得分为 Mean Match Ratio（平均匹配率），其定义见该评估在线数据集中的[“How to run”部分](https://huggingface.co/datasets/openai/mrcr#how-to-run)。对于与竞争模型的对比结果，我们同时报告来自 [Context Arena](https://contextarena.ai/) 的评估结果（即由外部评估方运行）以及各模型提供方自行报告的性能。
 
-![](images/p195_0.webp)
+![](images/p195_0.6cfa137b.avif)
 
 ***[图 8.7.2.A] Claude Opus 4.7 在 256 token 下的长上下文理解与精确顺序推理表现**，通过 OpenAI MRCR v2 8 needles 测量。*
 
 {{< s1-page 195 >}}
 
-![](images/p196_0.webp)
+![](images/p196_0.7cc943a7.avif)
 
 ***[图 8.7.2.B] Claude Opus 4.7 在 100 万 token 下的长上下文理解与精确顺序推理表现**，通过 OpenAI MRCR v2 8 needles 测量。*
 
@@ -99,13 +99,13 @@ Humanity’s Last Exam（HLE）{{< sc-fnref 50 >}}是一个处于人类知识前
 
 {{< s1-page 196 >}}
 
-![](images/p197_0.webp)
+![](images/p197_0.ea435fdc.avif)
 
 ***[图 8.8.1.A] HLE 准确率得分**。Gemini 和 GPT 模型的得分取自已发布的结果。*
 
 我们还测量了 Opus 4.7 使用工具时在不同推理强度档位下的结果。
 
-![](images/p197_1.webp)
+![](images/p197_1.2c3380f8.avif)
 
 ***[图 8.8.1.B] 不同推理强度档位下的 HLE 得分**。每个数据点代表每个模型在不同推理强度档位下的单次运行，所用 token 总数最多为 100 万。*
 
@@ -117,7 +117,7 @@ BrowseComp{{< sc-fnref 51 >}} 测试智能体在开放网络上查找难以定�
 
 我们注意到，在该基准测试上，Opus 4.6 的测试时计算扩展曲线优于 Opus 4.7，并在 BrowseComp 上取得了更高的得分（在 1000 万 token 上限下为 83.7% 对 79.3%）。不过，如其他章节所示，Opus 4.7 在搜索类基准测试上通常比 Opus 4.6 更节省 token，因此我们建议用户针对各自的具体用例对两个模型都进行试验。
 
-![](images/p198_0.webp)
+![](images/p198_0.f58ab03b.avif)
 
 ***[图 8.8.2.A] BrowseComp 准确率**随着我们在上下文压缩的辅助下提高模型可使用的 token 总数而提升。*
 
@@ -129,7 +129,7 @@ DeepSearchQA{{< sc-fnref 52 >}} 是“一个包含 900 个提示词的基准测�
 
 Claude 模型在启用网络搜索、网页抓取、程序化工具调用、上下文压缩、max 推理强度和自适应思考的条件下运行。我们使用了上下文压缩：对 Claude Mythos Preview 和 Claude Opus 4.7 在 200k token 时触发，而 Claude Opus 4.6 的上下文压缩在 50k token 时触发。
 
-![](images/p199_0.webp)
+![](images/p199_0.3e425347.avif)
 
 ***[图 8.8.3.A] DeepSearchQA F1 分数**。图中所示为 F1 分数。Gemini 和 GPT 模型由独立第三方 [Kaggle](https://www.kaggle.com/benchmarks/google/dsqa) 运行。Claude 模型在上下文压缩下运行，token 总数最多为 1000 万。对 Sonnet 4.6、Opus 4.7 和 Mythos Preview，上下文压缩在 200k token 时触发，而对 Opus 4.6 则在 50k 时触发。*
 
@@ -146,7 +146,7 @@ Claude 模型在启用网络搜索、网页抓取、程序化工具调用、上�
 
 **推理强度** 我们针对 Claude Opus 4.6、Opus 4.7、Claude Sonnet 4.6 和 Mythos Preview 可用的所有推理强度档位运行了 DeepSearchQA，上下文压缩下的 token 总数最多为 300 万。请注意，上文图 8.8.3.A 使用的 token 总数最多为 1000 万，而 Opus 4.7 在 max 推理强度下 300 万与 1000 万 token 时的表现差异在噪声范围内。
 
-![](images/p200_0.webp)
+![](images/p200_0.753dc546.avif)
 
 ***[图 8.8.3.B] 不同推理强度档位下的 F1 分数**。每个数据点代表每个模型在不同推理强度档位下的单次运行，采用上下文压缩，跨上下文使用的 token 总数最多为 300 万。*
 
@@ -164,11 +164,11 @@ Deep Research Accuracy, Completeness, and Objectivity（DRACO{{< sc-fnref 53 >}}
 
 {{< s1-page 201 >}}
 
-![](images/p202_0.webp)
+![](images/p202_0.42f9b3b9.avif)
 
 ***[图 8.8.4.A] DRACO 归一化得分**。这些得分代表每个模型的单次运行，每个得分为以 Opus 4.6 作为评判模型进行五次评分运行的平均值。*
 
-![](images/p202_1.webp)
+![](images/p202_1.0c0085a4.avif)
 
 ***[图 8.8.4.B] 按评分细则维度划分的 DRACO 通过率。**&#8203;Opus 4.7 相对于 Opus 4.6 的提升集中在分析的广度与深度以及引用质量上，而事实准确性和呈现质量大致保持不变。*
 
@@ -184,7 +184,7 @@ LAB-Bench FigQA 是一个视觉推理基准测试，用于测试模型能否正�
 
 在开启自适应思考、max 推理强度且不使用工具的条件下，Claude Opus 4.7 在 FigQA 上得分 78.6%。在开启自适应思考、max 推理强度并使用 Python 工具的条件下，Claude Opus 4.7 得分 86.4%。在两种设置下，Claude Opus 4.7 均优于 Claude Opus 4.6，后者的得分分别为 58.5% 和 75.1%。
 
-![](images/p203_0.webp)
+![](images/p203_0.31a958d3.avif)
 
 ***[图 8.9.1.A] LAB-Bench FigQA 得分。**&#8203;模型在开启自适应思考和 max 推理强度的条件下进行评估，分别使用和不使用 Python 工具。人类专家基线按 LAB-Bench 原论文中报告的数据显示。得分为五次运行的平均值。图中显示 95% 置信区间。*
 
@@ -192,7 +192,7 @@ LAB-Bench FigQA 是一个视觉推理基准测试，用于测试模型能否正�
 
 {{< s1-page 203 >}}
 
-![](images/p204_0.webp)
+![](images/p204_0.3f625b0c.avif)
 
 ***[图 8.9.1.B] 按分辨率划分的 LAB-Bench FigQA 得分。**&#8203;Claude Opus 4.7 在开启自适应思考和 max 推理强度的条件下进行评估，分别使用和不使用 Python 工具。旧分辨率得分对应的图像缩放至单边最大 1568px、总计最多 1.15MP。新分辨率得分对应的图像缩放至单边最大 2576px、总计最多 3.75MP。得分为五次运行的平均值。图中显示 95% 置信区间。*
 
@@ -204,7 +204,7 @@ CharXiv Reasoning{{< sc-fnref 55 >}} 是一个全面的图表理解评估套件�
 
 {{< s1-page 204 >}}
 
-![](images/p205_0.webp)
+![](images/p205_0.b0ef7925.avif)
 
 ***[图 8.9.2.A] CharXiv Reasoning 得分。**&#8203;模型在开启自适应思考和 max 推理强度的条件下进行评估，分别使用和不使用 Python 工具。得分为五次运行的平均值。图中显示 95% 置信区间。*
 
@@ -216,7 +216,7 @@ ScreenSpot-Pro{{< sc-fnref 56 >}} 是一个 GUI 定位基准测试，考察模�
 
 {{< s1-page 205 >}}
 
-![](images/p206_0.webp)
+![](images/p206_0.a8c0ee18.avif)
 
 ***[图 8.9.3.A] ScreenSpot-Pro 得分。**&#8203;模型在开启自适应思考和 max 推理强度的条件下进行评估，分别使用和不使用 Python 工具。得分为五次运行的平均值。图中显示 95% 置信区间。*
 
@@ -224,7 +224,7 @@ ScreenSpot-Pro{{< sc-fnref 56 >}} 是一个 GUI 定位基准测试，考察模�
 
 {{< s1-page 206 >}}
 
-![](images/p207_0.webp)
+![](images/p207_0.519e93cc.avif)
 
 ***[图 8.9.3.B] 按分辨率划分的 ScreenSpot-Pro 得分。**&#8203;Claude Opus 4.7 在开启自适应思考和 max 推理强度的条件下进行评估，分别使用和不使用 Python 工具。旧分辨率得分对应的图像缩放至单边最大 1568px、总计最多 1.15MP。新分辨率得分对应的图像缩放至单边最大 2576px、总计最多 3.75MP。得分为五次运行的平均值。图中显示 95% 置信区间。*
 
@@ -236,7 +236,7 @@ Claude Opus 4.7 的 OSWorld 得分为 78.0%（首次尝试成功率，五次运�
 
 {{< s1-page 207 >}}
 
-![](images/p208_0.webp)
+![](images/p208_0.69e422c4.avif)
 
 ***[图 8.9.4.A] OSWorld-Verified 得分。**&#8203;在 1080p 分辨率、最多 100 个操作步数下的首次尝试任务成功率。得分为五次运行的平均值。*
 
@@ -244,7 +244,7 @@ Claude Opus 4.7 的 OSWorld 得分为 78.0%（首次尝试成功率，五次运�
 
 {{< s1-page 208 >}}
 
-![](images/p209_0.webp)
+![](images/p209_0.7e4b29b8.avif)
 
 ***[图 8.9.4.B] 各模型在四个推理强度档位下的 OSWorld-Verified pass@1 与每任务平均输出 token 数的关系。**&#8203;推理强度控制模型投入的努力程度。本图所示的所有得分均使用上文所述的更新后智能体脚手架。其余评估设置与图 8.9.4.A 相同。*
 
@@ -284,7 +284,7 @@ Claude Opus 4.7 以 Max 和 High 两个推理强度档位运行。Vending-Bench 
 
 GDPval-AA{{< sc-fnref 62 >}} 由 [Artificial Analysis](https://artificialanalysis.ai/) 开发，是一个独立的评估框架，用于在具有经济价值的真实世界专业任务上测试 AI 模型。该基准测试使用 OpenAI 的 [GDPval 黄金数据库](https://huggingface.co/datasets/openai/gdpval){{< sc-fnref 60 >}}中的 220 个任务，涵盖 9 个主要行业的 44 种职业。任务反映了真实的专业工作成果，包括文档、幻灯片、图表和电子表格。模型在智能体循环中获得 shell 访问权限和网页浏览能力来完成任务，并以 Elo 评分衡量表现，该评分由对模型输出的盲评两两比较得出。
 
-![](images/p211_0.webp)
+![](images/p211_0.bc94e0c8.avif)
 
 ***[图 8.10.5.A] GDPval-AA Elo 评分。**&#8203;Claude Opus 4.7 领先 GPT-5.4（‘xhigh’）约 79 个 Elo 分，意味着约 61.2% 的两两比较胜率。评估由 Artificial Analysis 独立运行。*
 
@@ -300,7 +300,7 @@ ARC-AGI{{< sc-fnref 63 >}} 是由 ARC Prize Foundation 开发的流体智力基�
 
 {{< s1-page 212 >}}
 
-![](images/p213_0.webp)
+![](images/p213_0.4e04c64c.avif)
 
 ***[图 8.11.A] 不同推理强度档位下的 ARC-AGI-2 表现。**&#8203;在 ARC-AGI-2 上，Claude Opus 4.7 以 Max 思考档位下 75.83% 的成绩创下 Opus 级模型的新高分。*
 
@@ -318,7 +318,7 @@ GMMLU 将标准 MMLU 评估扩展到 42 种语言，涵盖不同语系和资源�
 
 #### 8.12.1 GMMLU 结果
 
-![](images/p214_0.webp)
+![](images/p214_0.be19836a.avif)
 
 ***[图 8.12.1.A] GMMLU 平均准确率。**&#8203;Claude Opus 4.7 在所有评估语言上的平均准确率为 89.9%。*
 
@@ -356,7 +356,7 @@ GMMLU 将标准 MMLU 评估扩展到 42 种语言，涵盖不同语系和资源�
 
 #### 8.12.2 MILU 结果
 
-![](images/p216_0.webp)
+![](images/p216_0.b395439f.avif)
 
 ***[图 8.12.2.A] MILU 平均准确率。**&#8203;Claude Opus 4.7 在所有评估语言上的平均准确率为 89.9%。*
 
@@ -385,7 +385,7 @@ GMMLU 将标准 MMLU 评估扩展到 42 种语言，涵盖不同语系和资源�
 
 {{< s1-page 217 >}}
 
-![](images/p218_0.webp)
+![](images/p218_0.985224c5.avif)
 
 | **评估** | **Claude 系列模型** |  |  | **其他模型** |  |
 |---|---|---|---|---|---|
@@ -498,11 +498,11 @@ Claude Opus 4.7 是迄今为止在多语言基准测试上表现最强的公开�
 
 {{< s1-page 222 >}}
 
-![](images/p223_0.webp)
+![](images/p223_0.24131823.avif)
 
-![](images/p223_1.webp)
+![](images/p223_1.74820e35.avif)
 
-![](images/p223_2.webp)
+![](images/p223_2.735b61e4.avif)
 
 ***[图 8.13.A] 生命科学评估结果。**&#8203;Claude Opus 4.7 在一系列生命科学任务上表现出一致的提升，其中结构生物学和有机化学能力的提升尤为显著。*
 

@@ -40,7 +40,7 @@ FrontierCode 是由 Cognition 创建的智能体编程基准测试，包含 150 
 
 {{< s1-page 169 >}}
 
-![](images/p170_0.webp)
+![](images/p170_0.0b605afd.avif)
 
 ***[图 8.4.A] FrontierCode v1.1 Extended** 在各推理强度档位下的得分与每任务平均成本的关系。*
 
@@ -80,7 +80,7 @@ Fable 5.1 以 `max` 推理强度在 CursorBench 上取得了 73.4% 的最先进�
 
 {{< s1-page 172 >}}
 
-![](images/p173_0.webp)
+![](images/p173_0.fab8f21f.avif)
 
 ***[图 8.8.A] CursorBench v3.2.0** 在各推理强度档位下的得分与每任务平均成本的关系。*
 
@@ -92,7 +92,7 @@ CritPt（Complex Research using Integrated Thinking–Physics Test）是一个�
 
 {{< s1-page 173 >}}
 
-![](images/p174_0.webp)
+![](images/p174_0.a6d19816.avif)
 
 ***[图 8.9.A] CritPT-Corrected 在** `max` 推理强度&#8203;__使用工具__&#8203;条件下的 Pass@1 得分，为每道问题 16 次尝试的平均值。*
 
@@ -106,7 +106,7 @@ ArXivMath 是由 MathArena 维护的研究级数学最终答案型基准。问�
 
 {{< s1-page 174 >}}
 
-![](images/p175_0.webp)
+![](images/p175_0.cb0ee5ba.avif)
 
 ***[图 8.10.A] ArXivMath（2026 年 6 月）准确率得分。**&#8203;Claude Mythos 5.1、Claude Opus 5、Claude Mythos 5 和 Claude Opus 4.8 在内部以 `max` 推理强度进行评估；其他得分来自 MathArena 排行榜。除 Opus 5、Mythos 5 和 Mythos 5.1 的“使用工具”柱外，所有得分均为不使用工具的结果。*
 
@@ -136,13 +136,13 @@ Humanity’s Last Exam（HLE）{{< sc-fnref 17 >}} 是一个多模态基准测�
 
 {{< s1-page 176 >}}
 
-![](images/p177_0.webp)
+![](images/p177_0.f845742c.avif)
 
 ***[图 8.12.1.A] Humanity’s Last Exam（HLE）[使用工具] 推理强度扩展**。推理强度从 `low` 到 `max` 时 HLE 上的准确率，与每任务平均计费成本（对数刻度）的关系。成本按缓存命中估算计费。*
 
 {{< s1-page 177 >}}
 
-![](images/p178_0.webp)
+![](images/p178_0.c83ce4ed.avif)
 
 ***[图 8.12.1.B] Humanity’s Last Exam（HLE）[不使用工具] 测试时计算扩展**。推理强度从 `low` 到 `max` 时 HLE 上的准确率，与每任务平均计费成本（对数刻度）的关系。成本按缓存命中估算计费。*
 
@@ -159,7 +159,7 @@ DRACO 原论文使用 Gemini 3 Pro 作为主要评判模型，而该模型现已
 
 除更换评判模型外，与原论文唯一的其他区别在于：我们指示模型将其完整的最终报告写入其执行环境中的一个文件，并且只对该文件的内容进行评分，而不是对完整的智能体对话记录评分；这样可以将交付物与中间工具输出隔离开来。
 
-![](images/p179_0.webp)
+![](images/p179_0.2bc1f11b.avif)
 
 ***[图 8.12.2.A] DRACO** 在不同推理强度档位下的得分与每任务平均成本。在 98 万 token 预算下，推理强度从 low 提高到 max 时 DRACO 上的归一化得分，与每任务平均计费成本（对数刻度）的关系。成本按缓存命中估算计费。*
 
@@ -177,7 +177,7 @@ ProgramBench{{< sc-fnref 19 >}} 是一个包含 200 个程序重建任务的智�
 
 {{< s1-page 180 >}}
 
-![](images/p181_0.webp)
+![](images/p181_0.f198819d.avif)
 
 ***[图 8.13.1.A] 全部 166 个“黄金”ProgramBench 任务上的得分与延迟。**&#8203;曲线上的一点表示：若每个问题都在该秒数处停止，模型平均能通过的隐藏测试比例。阴影区域表示 95% 置信区间，根据各任务间的得分差异计算得出。随着问题完成运行，阴影带逐渐变淡：阴影带越淡，在曲线该点处仍在贡献数据的问题就越少。*
 
@@ -185,7 +185,7 @@ ProgramBench{{< sc-fnref 19 >}} 是一个包含 200 个程序重建任务的智�
 
 {{< s1-page 181 >}}
 
-![](images/p182_0.webp)
+![](images/p182_0.18780342.avif)
 
 ***[图 8.13.1.B] 全部 166 个“黄金”ProgramBench 任务上的得分与 token。**&#8203;曲线上的一点表示：若每个问题都在该 token 用量处停止，模型平均能通过的隐藏测试比例。阴影区域表示 95% 置信区间，根据各任务间的得分差异计算得出。随着问题完成运行，阴影带逐渐变淡：阴影带越淡，在曲线该点处仍在贡献数据的问题就越少。*
 
@@ -221,7 +221,7 @@ Claude Fable 5.1 在不使用工具时得分为 42.6%，使用工具时为 86.2%
 
 {{< s1-page 184 >}}
 
-![](images/p185_0.webp)
+![](images/p185_0.8c56f236.avif)
 
 ***[图 8.14.1.A] Chartography 得分。**&#8203;Claude 模型在启用自适应思考和 `max` 推理强度的条件下评估，分为使用工具和不使用工具两种情况。得分为五次运行的平均值。图中显示 95% 置信区间。Gemini 3.7 Flash（Medium）和 GPT-5.6 Sol（Max）的得分取自 Surge AI 公开报告的结果，在不使用工具的条件下评估。*
 
@@ -229,7 +229,7 @@ Claude Fable 5.1 在不使用工具时得分为 42.6%，使用工具时为 86.2%
 
 {{< s1-page 185 >}}
 
-![](images/p186_0.webp)
+![](images/p186_0.1a17a8a3.avif)
 
 ***[图 8.14.1.B] Chartography 得分。**&#8203;模型在启用自适应思考、不同推理强度档位下评估，分为使用工具和不使用工具两种情况。我们使用 effort 参数来调整所花费的测试时计算量。得分为每个推理强度档位下五次运行的平均值。图中显示 95% 置信区间。*
 
@@ -245,7 +245,7 @@ BenchCAD{{< sc-fnref 22 >}} 是一个程序化 CAD 推理基准测试，由 17,9
 
 在 BenchCAD Vision2Code 的 1,000 个文件子集上，Claude Fable 5.1 在不使用工具时取得了 0.437 的体素 IoU 得分，使用工具时得分为 0.843。Claude Fable 5 的得分分别为 0.376 和 0.675，Claude Opus 5 的得分分别为 0.366 和 0.821。
 
-![](images/p187_0.webp)
+![](images/p187_0.5da4a334.avif)
 
 ***[图 8.14.2.A] BenchCAD Vision2Code 子集得分。**&#8203;Claude 模型在启用自适应思考和 `max` 推理强度的条件下评估，分为使用工具和不使用工具两种情况。得分为五次运行的平均值，并显示 95% 置信区间。GPT-5.6 Sol 的得分取自 OpenAI 公开报告的结果，在完整的 17,900 个文件上评估。*
 
@@ -253,7 +253,7 @@ BenchCAD{{< sc-fnref 22 >}} 是一个程序化 CAD 推理基准测试，由 17,9
 
 Claude 模型在该评估上的表现随测试时计算量的增加而显著提升，尤其是当模型除自适应思考外，还配备了能够对中间输出进行视觉验证的工具时。事实上，在提供工具时，Fable 5.1 取得的体素 IoU 得分接近其不使用工具时得分的两倍。
 
-![](images/p188_0.webp)
+![](images/p188_0.415ddb36.avif)
 
 ***[图 8.14.2.B] BenchCAD Vision2Code 子集得分。**&#8203;模型在启用自适应思考、不同推理强度档位下评估，分为使用工具和不使用工具两种情况。我们使用 effort 参数来调整所花费的测试时计算量。得分为每个推理强度档位下五次运行的平均值。图中显示 95% 置信区间。*
 
@@ -267,13 +267,13 @@ OSWorld 2.0{{< sc-fnref 24 >}} 是一个包含 108 个长程计算机使用（co
 
 我们评估的是作者于 2026 年 8 月发布的任务版本，包含其后续的任务修复，以及我们向作者报告的针对任务设置和评分脚本的修复。Claude Fable 5.1 的部分得分为 77.9%，严格通过率为 41.7%。在相同条件下重新评估后，Claude Opus 5 的部分得分为 75.4%、严格通过率为 39.6%，Claude Fable 5 的部分得分为 72.9%、严格通过率为 36.1%。由于任务文件不同，这些结果取代了 [Claude Opus 5 系统卡](https://www-cdn.anthropic.com/b514064af1408018e64b1ad24e7d5e75850b4ffd/Claude%20Opus%205%20System%20Card.pdf)中的 OSWorld 2.0 数据，且不能与该基准测试早期版本上报告的结果直接比较。
 
-![](images/p189_0.webp)
+![](images/p189_0.a7566335.avif)
 
 ***[图 8.14.3.A] OSWorld 2.0 得分**，按模型列出。Claude Fable 5.1 在启用生产环境安全防护措施的情况下进行评估。在这些安全防护措施介入的任务上，Fable 5.1 和 Fable 5 在 OSWorld 上记为零分，Fable 5 在 AutomationBench 上记为零分。在安全防护措施的所有其他介入情形中，网络安全任务由 Claude Opus 4.8 完成，生物学任务由 Claude Opus 5 完成。这很可能降低了 Fable 5.1 和 Fable 5 在这些基准测试上的表现。得分基于基准测试作者 2026 年 8 月发布的任务版本；Fable 5 和 Opus 5 在相同条件下重新运行。*
 
 {{< s1-page 189 >}}
 
-![](images/p190_0.webp)
+![](images/p190_0.511b670a.avif)
 
 ***[图 8.14.3.B] OSWorld 2.0 价格与性能对比**，按模型列出。*
 
@@ -289,7 +289,7 @@ GDP.pdf{{< sc-fnref 25 >}} 是 Surge AI 推出的专家级多模态推理基准�
 
 在 GDP.pdf 上，Claude Fable 5.1 在不使用工具时的平均评分项通过率为 85.4%，使用工具时得分为 85.1%。Claude Fable 5 的得分分别为 82.7% 和 87.1%，Claude Opus 5 分别为 83.4% 和 85.5%。
 
-![](images/p191_0.webp)
+![](images/p191_0.bd6bfccf.avif)
 
 ***[图 8.14.4.A] GDP.pdf 得分。**&#8203;各模型在启用自适应思考和 `max` 推理强度的条件下评估，分为使用工具和不使用工具两种情况。平均评分项通过率为五次运行的平均值。图中显示 95% 置信区间。*
 
@@ -357,7 +357,7 @@ AutomationBench{{< sc-fnref 27 >}} 是 Zapier 推出的基准测试，衡量智�
 
 {{< s1-page 195 >}}
 
-![](images/p196_0.webp)
+![](images/p196_0.581eeec9.avif)
 
 ***[图 8.15.6.A] AutomationBench 得分。**&#8203;Claude Fable 5.1 在 `max` 推理强度下的表现超过此前所有 Claude 模型。*
 
@@ -369,11 +369,11 @@ ARC Prize Foundation 报告称，在其半私有数据集上，Fable 5.1 以 `ma
 
 {{< s1-page 196 >}}
 
-![](images/p197_0.webp)
+![](images/p197_0.2926915b.avif)
 
 ***[图 8.16.A] ARC-AGI-1 表现，数据由 ARC Prize Foundation 报告。**&#8203;Claude Fable 5.1 以 `max` 推理强度在 ARC-AGI-1 上取得 97.5%。*
 
-![](images/p197_1.webp)
+![](images/p197_1.f099d29d.avif)
 
 ***[图 8.16.B] ARC-AGI-2 表现，数据由 ARC Prize Foundation 报告。**&#8203;Claude Fable 5.1 以 `max` 推理强度在 ARC-AGI-2 上取得 90%。*
 
@@ -387,7 +387,7 @@ ARC Prize Foundation 报告称，在其半私有数据集上，Fable 5.1 以 `ma
 
 在 HealthBench 上，Claude Fable 5.1 取得 66.7% 的原始得分，领先于 Claude Fable 5（61.2%）和 Claude Sonnet 5（59.2%），落后于 Claude Opus 5（67.1%）。经过长度校正（会对冗长的模型回复进行扣分）后，Fable 5.1 的得分为 60%。
 
-![](images/p198_0.webp)
+![](images/p198_0.5083161a.avif)
 
 ***[图 8.17.1.A] HealthBench 原始得分与长度校正后得分**。所有 Claude 模型均使用自适应思考和 `max` 推理强度。Claude Opus 4.8 被用作评分模型。Claude Fable 5.1 在运行时启用了安全分类器*
 
@@ -399,7 +399,7 @@ ARC Prize Foundation 报告称，在其半私有数据集上，Fable 5.1 以 `ma
 
 在 HealthBench Professional 上，Claude Fable 5.1 取得 74.2% 的原始得分，领先于 Claude Opus 5（73.4%）、Fable 5（68.9%）和 Claude Sonnet 5（62.4%）。经过长度校正（会对冗长的模型回复进行扣分）后，Fable 5.1 的得分为 62.1%。
 
-![](images/p199_0.webp)
+![](images/p199_0.4b016fbe.avif)
 
 ***[图 8.17.2.A] HealthBench Professional 原始得分与长度校正后得分**。所有 Claude 模型均使用 `max` 推理强度下的自适应思考。Claude Opus 4.8 为评分模型。Claude Fable 5.1 在运行时启用了安全分类器，并在发生分类器拦截时回退到 Claude Opus 5。得分为五次试验的平均值。未向任何模型提供工具或定制的系统提示词。长度校正后得分采用 HealthBench Professional 论文中公布的方法计算。图中显示 95% 置信区间。*
 
@@ -415,7 +415,7 @@ GMMLU 将标准 MMLU 评估扩展到 42 种语言，既包括法语、德语等�
 
 在 GMMLU 上，Claude Fable 5.1 在 42 种语言上取得 94.0% 的平均准确率，领先于 Claude Fable 5（93.6%）、Claude Opus 5（92.5%）和 Claude Sonnet 5（89.0%）。
 
-![](images/p200_0.webp)
+![](images/p200_0.0d6e675a.avif)
 
 ***[图 8.18.1.A] GMMLU 平均准确率。**&#8203;所有 Claude 模型均使用自适应思考和 `max` 推理强度。得分报告的是单次试验的结果。未向任何模型提供工具或定制的系统提示词。*
 
@@ -425,7 +425,7 @@ GMMLU 将标准 MMLU 评估扩展到 42 种语言，既包括法语、德语等�
 
 {{< s1-page 200 >}}
 
-![](images/p201_0.webp)
+![](images/p201_0.b3b4ede1.avif)
 
 ***[图 8.18.2.A] MILU 平均准确率。**&#8203;所有 Claude 模型均使用自适应思考和 `max` 推理强度。得分为五次试验的平均值。未向任何模型提供工具或定制的系统提示词。*
 
@@ -479,7 +479,7 @@ BioMysteryBench 评估模型解决高难度分析问题的能力，这些问题�
 
 {{< s1-page 204 >}}
 
-![](images/p205_0.webp)
+![](images/p205_0.fe7541da.avif)
 
 ***[图 8.19.6.A] 生命科学基准测试。**&#8203;Claude Mythos 5.1 与对比模型在所示各项基准测试上的表现；各基准测试的结果已在上文各节中讨论。*
 

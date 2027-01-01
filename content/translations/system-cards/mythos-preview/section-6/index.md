@@ -32,7 +32,7 @@ description: "Claude Mythos Preview 系统卡中文译本 · 6 能力（非官�
 
 {{< s1-page 185 >}}
 
-![](images/p186_0.webp)
+![](images/p186_0.1d2c1f7c.avif)
 
 ***[图 6.2.1.A] SWE-bench 评估通过率与记忆过滤阈值的关系。**&#8203;上图展示了 Claude Mythos Preview、Claude Opus 4.6 和 Claude Sonnet 4.6 在 SWE-bench Verified（n=500）、Multilingual（n=297）和 Pro（n=731）上的通过率随过滤严格程度的变化。每个模型都在同一个问题子集上重新评分：对于其中的问题，审计模型针对任何一个模型给出的记忆概率都 ≤ x 轴取值。柱形表示在每个阈值下保留的问题数量。在阈值 1.0（最右侧）时，所有问题均被保留，曲线与表 6.3.A 中的主要成绩一致；向左移动会剔除被判定为越来越可能被记忆的问题。在整个阈值范围内，在全部三个基准测试上，Claude Mythos Preview 都保持着对两个基线的显著领先。在我们的参考阈值 0.7（一个有意设定的高召回率设置，会剔除每个基准测试 8–15% 的问题）下，Claude Mythos Preview 相对于 Opus 4.6 的领先幅度最多缩小 3.5 个百分点。最左侧的波动是小样本噪声，此时通过过滤的问题已少于约 30 个。随着记忆过滤放宽、更多被标记的问题被加回，Claude Mythos Preview 的通过率大致保持稳定，而 Claude Opus 4.6 和 Claude Sonnet 4.6 的通过率则有所下降。这与以下情况相符：Claude Mythos Preview 记忆了一些较难的被标记问题，而这些问题基线模型并未独立解出。*
 
@@ -48,7 +48,7 @@ CharXiv Reasoning 是我们在第 6.11.3 节中为 Claude Mythos Preview 报告�
 
 为了估计污染的影响，我们为基准测试的一个子集构建了留出变体：我们手动扰动每个问题或图像，并比较原版与改编版的准确率。例如，我们要求模型识别某个图表标签而不是另一个，或者识别第二*低*而不是第二*高*的数据系列，从而使正确答案发生变化，同时难度大致保持不变。
 
-![](images/p187_0.webp)
+![](images/p187_0.2508653f.avif)
 
 ***[图 6.2.2.A] CharXiv Reasoning（子集）得分。**&#8203;我们在原始 CharXiv 基准测试的一个问题子集上评估各模型，同时使用原始问答对和难度与歧义程度大致相当的手动改写变体。Claude Mythos Preview 在自适应思考（adaptive thinking）和 max 推理强度（effort）下进行评估。Gemini 3.1 Pro Preview 在默认的动态思考档位“high”下进行评估。GPT-5.4 Pro 在推理设置为“high”的情况下进行评估。*
 
@@ -138,7 +138,7 @@ Claude Mythos Preview 取得 97.6% 的得分，为每道题 10 次试验的平�
 
 {{< s1-page 191 >}}
 
-![](images/p192_0.webp)
+![](images/p192_0.ba215532.avif)
 
 ***[图 6.8.A] USAMO 2026 得分。**&#8203;Claude Mythos Preview 在数学证明方面远强于 Claude Opus 4.6。*
 
@@ -174,7 +174,7 @@ Claude Mythos Preview 在不使用工具时得分 56.8%，使用工具时得分 
 
 {{< s1-page 193 >}}
 
-![](images/p194_0.webp)
+![](images/p194_0.79d2254c.avif)
 
 ***[图 6.10.2.A] BrowseComp 准确率**随着我们在上下文压缩的帮助下增加模型可使用的总 token 数而提升。*
 
@@ -198,7 +198,7 @@ LAB-Bench FigQA 是一个视觉推理基准测试，测试模型能否正确解�
 
 在自适应思考、max 推理强度且不使用工具的情况下，Claude Mythos Preview 在 FigQA 上取得 79.7% 的得分。在自适应思考、max 推理强度并使用 Python 工具的情况下，Claude Mythos Preview 取得 89.0% 的得分。在两种设置下，Claude Mythos Preview 均优于 Claude Opus 4.6，后者分别得分 58.5% 和 75.1%。Claude Sonnet 4.6 在相同设置下得分 59.3% 和 76.7%。
 
-![](images/p195_0.webp)
+![](images/p195_0.6e416f2f.avif)
 
 ***[图 6.11.1.A] LAB-Bench FigQA 得分。**&#8203;模型在自适应思考和 max 推理强度下评估，分别使用和不使用 Python 工具。人类专家基线按原始 LAB-Bench 论文中的报告值显示。得分为五次运行的平均值。图中显示 95% 置信区间。*
 
@@ -210,7 +210,7 @@ LAB-Bench FigQA 是一个视觉推理基准测试，测试模型能否正确解�
 
 在自适应思考、最高推理强度且不使用工具的情况下，Claude Mythos Preview 在 ScreenSpot-Pro 上取得 79.5% 的得分。在自适应思考、最高推理强度并使用 Python 工具的情况下，Claude Mythos Preview 取得 92.8% 的得分。在两种设置下，Claude Mythos Preview 均优于 Claude Sonnet 4.6——后者不使用工具时得分 65.0%，使用工具时得分 82.4%——以及 Claude Opus 4.6——后者不使用工具时得分 57.7%，使用工具时得分 83.1%。
 
-![](images/p196_0.webp)
+![](images/p196_0.e34b2f4c.avif)
 
 ***[图 6.11.2.A] ScreenSpot-Pro 得分。**&#8203;模型在自适应思考和 max 推理强度下评估，分别使用和不使用 Python 工具。得分为五次运行的平均值。图中显示 95% 置信区间。*
 
@@ -222,7 +222,7 @@ LAB-Bench FigQA 是一个视觉推理基准测试，测试模型能否正确解�
 
 我们在验证集的 1,000 道题上评估模型，并对五次运行的得分取平均。在使用自适应思考、max 推理强度且不使用工具的条件下，Claude Mythos Preview 在 CharXiv Reasoning 上得分 86.1%。在使用自适应思考、max 推理强度及 Python 工具的条件下，Claude Mythos Preview 得分 93.2%。Claude Opus 4.6 的相应得分分别为 69.1% 和 84.7%，Claude Sonnet 4.6 分别为 73.1% 和 85.1%。
 
-![](images/p197_0.webp)
+![](images/p197_0.85f07353.avif)
 
 ***[图 6.11.3.A] CharXiv Reasoning 得分。**&#8203;模型在自适应思考和 max 推理强度下进行评估，分别使用和不使用 Python 工具。得分为五次运行的平均值。图中显示 95% 置信区间。*
 

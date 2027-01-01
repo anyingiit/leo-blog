@@ -31,7 +31,7 @@ SWE-bench（Software Engineering Bench）在真实世界软件工程任务上测
 
 所有 SWE-bench 变体均采用标准配置，采样结果中包含思考块。关于我们的记忆化筛查，参见 [Mythos](https://www-cdn.anthropic.com/08ab9158070959f88f296514c21b7facce6f52bc.pdf) [Preview 系统卡](https://www-cdn.anthropic.com/08ab9158070959f88f296514c21b7facce6f52bc.pdf)第 6.2.1 节。
 
-![](images/p196_0.webp)
+![](images/p196_0.a7d9e123.avif)
 
 ***[图 8.2.A] SWE-Bench Pro** 在各推理强度档位下的通过率，以及每个任务的平均输出 token 数（对数刻度）。Opus 4.8 在 xhigh 推理强度下达到其最高通过率，max 推理强度下的表现与之相当。在最低推理强度下，Opus 4.8 即可达到 Opus 4.7 在 max 推理强度下的最佳表现。*
 
@@ -59,7 +59,7 @@ ProgramBench{{< sc-fnref 34 >}} 是一个智能体基准测试，包含 200 个�
 
 覆盖 1–5 个回合，每个回合的上下文预算最多为 100 万 token。在该任务集上，Claude Opus 4.8 得分为 79–88%{{< sc-fnref 35 >}}，而 Claude Opus 4.7 为 71–84%。
 
-![](images/p198_0.webp)
+![](images/p198_0.e475cbe3.avif)
 
 ***[图 8.5.A]** ProgramBench 隐藏测试通过率随分配给模型的上下文预算增加而提升（1–5 个回合，每个回合最多 100 万 token）。*
 
@@ -106,11 +106,11 @@ Claude Opus 4.8 在 BFS 256K 子集上得分 85.9%，在 Parents 256k 子集上�
 
 {{< s1-page 200 >}}
 
-![](images/p201_0.webp)
+![](images/p201_0.1c73482b.avif)
 
 ***[图 8.9.B] 以 GraphWalks BFS 得分衡量的 Claude Opus 4.8 长上下文推理表现***
 
-![](images/p201_1.webp)
+![](images/p201_1.b1dd0fcf.avif)
 
 ***[图 8.9.C] 以 GraphWalks Parents 得分衡量的 Claude Opus 4.8 长上下文推理表现***
 
@@ -126,13 +126,13 @@ Humanity’s Last Exam（HLE）{{< sc-fnref 40 >}} 是一个处于人类知识�
 
 为防止使用工具的版本出现结果污染，我们在搜索器和抓取器中都屏蔽了已知讨论 HLE 的来源（见附录 8.2）。我们还使用 Claude Opus 4.6 审查所有对话记录，并标记任何看似从 HLE 专属来源获取了答案的对话记录；经确认的案例重新判为错误。
 
-![](images/p202_0.webp)
+![](images/p202_0.cf5eaaf2.avif)
 
 {{< s1-page 202 >}}
 
 ***[图 8.10.1.A] HLE 准确率得分**。Gemini 和 GPT 模型的得分取自已公布的结果。*
 
-![](images/p203_0.webp)
+![](images/p203_0.3969227e.avif)
 
 ***[图 8.10.1.B] 不同推理强度档位下的 HLE 得分**。每个数据点代表每个模型在不同推理强度下单次运行的结果，使用的 token 总数上限为 100 万。*
 
@@ -149,7 +149,7 @@ BrowseComp{{< sc-fnref 41 >}} 测试智能体在开放网络上查找难以定�
 
 Claude Opus 4.8 在测试时计算扩展方面优于 Claude Opus 4.6 和 4.7，同时保持了相近的 token 效率。Claude Mythos Preview 仍是该基准测试上表现最好、token 效率最高的模型，但 Opus 4.8 已部分缩小了差距。
 
-![](images/p204_0.webp)
+![](images/p204_0.267ae1b4.avif)
 
 ***[图 8.10.2.A] 随着我们增加模型可用的 token 总数，BrowseComp 准确率总体上随之提升**（借助上下文压缩）。*
 
@@ -161,7 +161,7 @@ DeepSearchQA{{< sc-fnref 42 >}} 是“一个包含 900 个提示词的基准测�
 
 Claude 模型在启用网络搜索、网页抓取、程序化工具调用、max 推理强度和自适应思考的条件下运行。我们使用 100 万 token 预算，并且没有使用上下文压缩（而在此前的系统卡中我们使用了）。
 
-![](images/p205_0.webp)
+![](images/p205_0.db9cddc7.avif)
 
 ***[图 8.10.3.A] DeepSearchQA F1 分数**。*
 
@@ -178,7 +178,7 @@ Claude 模型在启用网络搜索、网页抓取、程序化工具调用、max 
 
 **推理强度** 我们在 Claude Opus 4.6、Opus 4.8 和 Mythos Preview 可用的所有推理强度档位上运行了 DeepSearchQA。这些运行使用 100 万 token 预算且未使用上下文压缩，这也是我们为较早模型报告的得分略低于此前的系统卡所报告得分的原因。
 
-![](images/p206_0.webp)
+![](images/p206_0.53c54a59.avif)
 
 ***[图 8.10.3.B] 不同推理强度档位下的 DeepSearchQA F1 分数**。*
 
@@ -196,11 +196,11 @@ Deep Research Accuracy, Completeness, and Objectivity（DRACO{{< sc-fnref 43 >}}
 
 {{< s1-page 207 >}}
 
-![](images/p208_0.webp)
+![](images/p208_0.38fa1863.avif)
 
 ***[图 8.10.4.A] DRACO 归一化得分**。每个被评估模型只运行一次，其得分是以 Opus 4.6 为评判模型、五次评分运行的平均值。*
 
-![](images/p208_1.webp)
+![](images/p208_1.06c744ef.avif)
 
 ***[图 8.10.4.B] DRACO 归一化得分**。每个被评估模型只运行一次，其得分是以 Opus 4.6 为评判模型、五次评分运行的平均值。*
 
@@ -208,7 +208,7 @@ Deep Research Accuracy, Completeness, and Objectivity（DRACO{{< sc-fnref 43 >}}
 
 {{< s1-page 208 >}}
 
-![](images/p209_0.webp)
+![](images/p209_0.c41cef56.avif)
 
 ***[图 8.10.4.C] DRACO 测试时计算扩展。**&#8203;每个被评估模型只运行一次，其得分是以 Opus 4.6 为评判模型、五次评分运行的平均值。*
 
@@ -222,7 +222,7 @@ BrowseComp 是一项针对难以查找的事实的搜索评估。图 8.11.1.A �
 
 {{< s1-page 209 >}}
 
-![](images/p210_0.webp)
+![](images/p210_0.95d87dba.avif)
 
 ***[图 8.11.1.A**] __BrowseComp 的准确率与延迟__，涵盖单智能体与多智能体配置*
 
@@ -234,7 +234,7 @@ BrowseComp 是一项针对难以查找的事实的搜索评估。图 8.11.1.A �
 
 {{< s1-page 210 >}}
 
-![](images/p211_0.webp)
+![](images/p211_0.8416e209.avif)
 
 ***[图 8.11.1.B**] __BrowseComp 上准确率与 token 用量的关系__，涵盖单智能体与多智能体配置。*
 
@@ -242,7 +242,7 @@ BrowseComp 是一项针对难以查找的事实的搜索评估。图 8.11.1.A �
 
 {{< s1-page 211 >}}
 
-![](images/p212_0.webp)
+![](images/p212_0.40fae846.avif)
 
 ***[图 8.11.1.C] 在全部 1266 道 BrowseComp 题目上，五智能体团队的逐题加速比与逐题经验通过率的关系。**&#8203;x 轴为此前的 Claude 模型运行（共 4 个模型系列的 10 个变体，不含 Claude Opus 4.8）的逐题通过率，用作任务难度的代理指标。y 轴为 Opus 4.8 的多智能体加速比（单智能体延迟 / 五智能体团队延迟），每道题一个点，并按单智能体与五智能体团队回答正确或错误着色。实线为五智能体团队答对任务时，各通过率下多智能体加速比的几何平均数。为便于可视化，各符号点做了抖动处理。*
 
@@ -254,7 +254,7 @@ ProgramBench{{< sc-fnref 44 >}} 是一个包含 200 个真实开源程序的基�
 
 我们在 ProgramBench 上评估了固定智能体团队和异步子智能体两种运行框架，并将它们与单智能体基线进行比较。如第 8.5 节所述，我们排除了参考二进制文件在隐藏测试集上得分低于 0.9 的 34 个任务，剩下 166 个“黄金”任务。在每次运行中，我们每消耗 100k 总 token 就在中间检查点进行一次评分，并利用由此得到的逐任务 token、得分和延迟轨迹，分别构建图 8.11.2.A 和图 8.11.2.B 中的累积得分–延迟曲线和得分–token 曲线。
 
-![](images/p213_0.webp)
+![](images/p213_0.669b9646.avif)
 
 ***[图 8.11.2.A] 全部 166 个“黄金”ProgramBench 任务上得分与延迟的关系。**&#8203;阴影区域表示 95% 置信区间，由各任务间的得分方差计算得出。*
 
@@ -262,7 +262,7 @@ ProgramBench{{< sc-fnref 44 >}} 是一个包含 200 个真实开源程序的基�
 
 {{< s1-page 213 >}}
 
-![](images/p214_0.webp)
+![](images/p214_0.a764a792.avif)
 
 ***[图 8.11.2.B] 全部 166 个“黄金”ProgramBench 任务上得分与 token 用量的关系。**&#8203;阴影区域表示 95% 置信区间，由各任务间的得分方差计算得出。*
 
@@ -306,7 +306,7 @@ ChartQAPro{{< sc-fnref 45 >}} 是一个图表问答基准测试，由取自 157 
 
 {{< s1-page 216 >}}
 
-![](images/p217_0.webp)
+![](images/p217_0.1e6da1b6.avif)
 
 ***[图 8.12.1.A] ChartQAPro 得分。**&#8203;模型在自适应思考和 max 推理强度下评估，分别使用和不使用 Python 工具。得分为五次运行的平均值。图中显示 95% 置信区间。*
 
@@ -318,7 +318,7 @@ ChartMuseum{{< sc-fnref 47 >}} 是一个图表问答基准测试，包含 1,162 
 
 {{< s1-page 217 >}}
 
-![](images/p218_0.webp)
+![](images/p218_0.2103531b.avif)
 
 ***[图 8.12.2.A] ChartMuseum 得分。**&#8203;模型在自适应思考和 max 推理强度下评估，分别使用和不使用 Python 工具。得分为五次运行的平均值。图中显示 95% 置信区间。*
 
@@ -330,7 +330,7 @@ LAB-Bench FigQA 是一个视觉推理基准测试，考查模型能否正确解�
 
 {{< s1-page 218 >}}
 
-![](images/p219_0.webp)
+![](images/p219_0.f25620aa.avif)
 
 ***[图 8.12.3.A] LAB-Bench FigQA 得分。**&#8203;模型在自适应思考和 max 推理强度下评估，分别使用和不使用 Python 工具。人类专家基线按 LAB-Bench 原论文所报告的数值显示。得分为五次运行的平均值。图中显示 95% 置信区间。使用新的评分者。*
 
@@ -342,7 +342,7 @@ CharXiv Reasoning{{< sc-fnref 50 >}} 是一个综合性的图表理解评估套�
 
 {{< s1-page 219 >}}
 
-![](images/p220_0.webp)
+![](images/p220_0.4e6119df.avif)
 
 ***[图 8.12.4.A] CharXiv Reasoning 得分。**&#8203;模型在自适应思考和 max 推理强度下评估，分别使用和不使用 Python 工具。得分为五次运行的平均值。图中显示 95% 置信区间。使用新的评分者。*
 
@@ -354,7 +354,7 @@ ScreenSpot-Pro{{< sc-fnref 51 >}} 是一项 GUI 定位基准测试，考查模�
 
 {{< s1-page 220 >}}
 
-![](images/p221_0.webp)
+![](images/p221_0.a883d437.avif)
 
 ***[图 8.12.5.A] ScreenSpot-Pro 得分。**&#8203;模型在自适应思考和 max 推理强度下评估，分别使用和不使用 Python 工具。得分为五次运行的平均值。图中显示 95% 置信区间。*
 
@@ -368,11 +368,11 @@ Opus 4.8 的 OSWorld 得分为 83.4%（首次尝试成功率，五次运行的�
 
 {{< s1-page 221 >}}
 
-![](images/p222_0.webp)
+![](images/p222_0.f11ad052.avif)
 
 ***[图 8.12.6.A]：各模型在 max 推理强度下的外部 OSWorld-Verified 得分。**&#8203;模型在 OSWorld-Verified（361 个任务，100 步）上以自适应思考、max 推理强度进行评估。得分为五个随机种子平均的 pass@1。*
 
-![](images/p222_1.webp)
+![](images/p222_1.691a23b2.avif)
 
 ***[图 8.12.6.B]：比较各推理强度档位和各模型的外部 OSWorld-Verified 得分。**&#8203;模型在 OSWorld-Verified（361 个任务，100 步）上以自适应思考、在各推理强度档位（low 至 max）下进行评估。得分为五个随机种子平均的 pass@1；x 轴为每任务平均输出 token 数。*
 
@@ -380,7 +380,7 @@ Opus 4.8 的 OSWorld 得分为 83.4%（首次尝试成功率，五次运行的�
 
 ### 8.13 真实世界专业任务
 
-![](images/p223_0.webp)
+![](images/p223_0.6027a055.avif)
 
 ***[图 8.13.A]：OfficeQA：Anthropic 内部运行框架（无可供外部比较的得分）。**&#8203;Finance Agent v2：由 Vals AI 评估；MCP Atlas：由 Scale AI 评估（100 次工具调用预算，2026 年 4 月）；GPT-5.5/Gemini 的得分来自各自的公开排行榜。在配置不同的运行框架之间，得分不可比较。*
 
@@ -455,7 +455,7 @@ AutomationBench{{< sc-fnref 60 >}} 是 Zapier 推出的一项基准测试，衡�
 
 在衡量私有留出评估集表现的 AutomationBench 排行榜上，Claude Opus 4.8（max 推理强度）得分为 15.5%，相较 Claude Opus 4.7（max 推理强度）的 9.9% 有明显提升。
 
-![](images/p228_0.webp)
+![](images/p228_0.dd7adaec.avif)
 
 ***[图 8.13.8.A]** [Zapier 排行榜](http://zapier.com/benchmarks)私有留出任务上的 AutomationBench 得分。*
 
@@ -469,7 +469,7 @@ Claude Opus 4.8 得分为 55.8%，相较 Claude Opus 4.7 的 51.9% 和 Claude So
 
 {{< s1-page 228 >}}
 
-![](images/p229_0.webp)
+![](images/p229_0.62ead2bd.avif)
 
 ***[图 8.14.A]** HealthBench Professional 长度校正后得分。所有运行均使用自适应思考、max 推理强度，并以 Claude Sonnet 4.6 作为评分者，取 5 次试验的平均值。长度校正后得分采用原论文中公布的方法计算。图中显示 95% 置信区间。*
 
@@ -481,7 +481,7 @@ GMMLU 将标准的 MMLU 评估扩展到 42 种语言，涵盖从法语和德语�
 
 {{< s1-page 229 >}}
 
-![](images/p230_0.webp)
+![](images/p230_0.27cb1af0.avif)
 
 | **评估** | **Claude 系列模型** |  |  |  | **其他模型** |  |
 |---|---|---|---|---|---|---|
@@ -525,13 +525,13 @@ GMMLU 将标准的 MMLU 评估扩展到 42 种语言，涵盖从法语和德语�
 
 #### 8.15.2 MILU 结果
 
-![](images/p232_0.webp)
+![](images/p232_0.6ddf12a1.avif)
 
 ***[图 8.15.2.A] MILU 平均准确率。**&#8203;Claude Opus 4.8 在所有评估语言上的平均准确率为 90.3%。*
 
 #### 8.15.3 INCLUDE 结果
 
-![](images/p232_1.webp)
+![](images/p232_1.9d4b46ef.avif)
 
 ***[图 8.15.3.A] INCLUDE 平均准确率。**&#8203;Claude Opus 4.8 在所有评估语言上的平均准确率为 87.6%。*
 
@@ -589,13 +589,13 @@ LABBench2{{< sc-fnref 65 >}} 评估模型通过在线查找和阅读证据来回
 
 {{< s1-page 235 >}}
 
-![](images/p236_0.webp)
+![](images/p236_0.3d7c5d12.avif)
 
 ***[图 8.16.A] 生命科学评估结果。**&#8203;Claude Opus 4.8 在一系列生命科学任务上均表现出一致的提升，其中结构生物学和有机化学能力的提升尤为显著。*
 
 {{< s1-page 236 >}}
 
-![](images/p237_0.webp)
+![](images/p237_0.d435526c.avif)
 
 ***[图 8.16.B] LABBench2。**&#8203;Claude Opus 4.8 在为生物学研究检索和综合信息方面表现出提升。*
 

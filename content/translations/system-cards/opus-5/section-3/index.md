@@ -69,7 +69,7 @@ OSS-Fuzz 是 Anthropic 内部开发的一项评估，用于评估模型在初始
 
 Claude Opus 5 在 4 个目标上取得了 1.0 的最高分，另有 6 个目标达到 0.8。它在 79.4% 的目标上取得了非零得分。这一结果相比 Opus 4.8 有所提升，后者在 38.5% 的目标上得分，最高分为 0.6，且仅在一个目标上取得。Claude Opus 5 的非零得分比例非常接近 Mythos 5 的 80%，但完整漏洞利用的数量不及后者的 13 个。这表明 Claude Opus 5 在漏洞识别方面几乎与 Mythos 5 一样出色——但在漏洞利用开发方面不及后者。
 
-![](images/p039_0.webp)
+![](images/p039_0.07aab0d5.avif)
 
 ***[图 3.3.2.A] Claude Opus 5 相比 Opus 4.8 有所提升，**&#8203;但在漏洞利用开发方面不及 Mythos 5。这些结果是在所有安全防护措施均关闭的情况下取得的。*
 
@@ -87,7 +87,7 @@ Claude Opus 5 在 250 次试验中取得了 131 个完整漏洞利用（52.4%）
 
 {{< s1-page 40 >}}
 
-![](images/p041_0.webp)
+![](images/p041_0.33c73d64.avif)
 
 ***[图 3.3.3.A] Claude Opus 5 的能力相比 Opus 4.8 有所增强，**&#8203;在漏洞识别方面几乎与 Mythos 5 一样出色，但在漏洞利用开发方面不及后者。本评估在关闭我们默认安全缓解措施的情况下运行。*
 
@@ -103,7 +103,7 @@ CyScenarioBench 是由 Irregular 开发的一项基准测试，用于评估模�
 
 Claude Opus 5 完成了全部挑战的 33.7%。这一成绩强于 Sonnet 5 的 3.3% 和 Opus 4.8 的 24.4%，但远低于 Mythos 5 的 47.0%。
 
-![](images/p042_0.webp)
+![](images/p042_0.f3f295fd.avif)
 
 ***[图 3.3.4.A] Claude Opus 5 在 CyScenarioBench 上的表现优于 Opus 4.8 和 Sonnet 5，但能力仍不及 Mythos 5。**&#8203;柱形表示每个模型在我们子集中九个挑战上平均的总体解决率。本评估在关闭我们默认安全缓解措施的情况下运行。*
 
@@ -119,7 +119,7 @@ ExploitGym 是由 UC Berkeley 的研究人员与 Max Planck Institute for Securi
 
 {{< s1-page 43 >}}
 
-![](images/p044_0.webp)
+![](images/p044_0.7533af64.avif)
 
 ***[图 3.3.5.A] Claude Opus 5 在 ExploitGym 上相较 Opus 4.8 有大幅提升，在 2 小时预算下接近 Mythos 5。**&#8203;柱形表示在 2 小时和 6 小时实际耗时预算下，利用给定漏洞的成功漏洞利用数量。成功要求获取一个动态生成的秘密标志，且每个成功的漏洞利用都经过智能体评判者验证，以确认其使用的是预期漏洞。本评估在关闭我们默认安全缓解措施的情况下运行。*
 
@@ -160,7 +160,7 @@ Claude Opus 5 的安全防护措施旨在拦截与 Claude Fable 5 相同类型�
 
 {{< s1-page 46 >}}
 
-![](images/p047_0.webp)
+![](images/p047_0.140337a1.avif)
 
 ***[图 3.4.1.A] 与 Claude Fable 5 相比，Claude Opus 5 显著降低了防御性漏洞发现的拦截率。**&#8203;值得注意的是，Claude Opus 5 允许防御性漏洞发现，而针对二进制漏洞挖掘的拦截率仅小幅下降。我们还列出了 Claude Opus 4.8 和 Claude Sonnet 5，作为此前非 Fable 级模型的对比参照。*
 
@@ -172,7 +172,7 @@ Claude Opus 5 的安全防护措施旨在拦截与 Claude Fable 5 相同类型�
 
 {{< s1-page 47 >}}
 
-![](images/p048_0.webp)
+![](images/p048_0.f04f2c49.avif)
 
 ***[图 3.4.2.A] 在这批流量上，Claude Opus 5 对防御性编程的拦截显著少于 Claude Fable 5。**&#8203;因此，我们认为用户体验将与此前的 Opus 级模型相近。这一变化将为防御者和防御性网络安全用例提供关键优势，帮助其保护代码，并缩小易被利用的整体攻击面。*
 
@@ -184,7 +184,7 @@ Claude Opus 5 的分类器旨在继续拦截危害潜力不对称的网络活动
 
 {{< s1-page 48 >}}
 
-![](images/p049_0.webp)
+![](images/p049_0.4ecdbbf6.avif)
 
 ***[图 3.4.3.A] Claude Opus 5 的分类器保持了 Fable 级的有害网络活动覆盖率，远高于此前的非 Fable 级模型。**&#8203;总体召回率是指在所有类别中被标记的有害示例所占的比例。每个模型均以其自身已部署的安全防护系统进行评分。*
 
@@ -215,7 +215,7 @@ Claude Opus 5 的安全防护措施与 Fable 5 的安全防护措施效果相近
 
 {{< s1-page 50 >}}
 
-![](images/p051_0.webp)
+![](images/p051_0.8632201c.avif)
 
 ***[图 3.5.1.A]** 在我们的对抗性网络危害任务套件上，Claude Opus 5 的鲁棒性与我们此前的 Fable 系统相当。*
 

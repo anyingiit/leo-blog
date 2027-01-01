@@ -30,7 +30,7 @@ SWE-bench（Software Engineering Bench）在真实世界软件工程任务上测
 
 Claude Haiku 5.5 在 `max` 推理强度下得分最佳：Main 上为 46.4%，Extended 上为 58.4%。Claude Sonnet 5.5 在 `max` 推理强度下 Main 得分为 46.2%，Extended 得分为 59.1%。它的最佳得分为 52.1% 和 64.4%，均在 `xhigh` 下取得。Cognition 的排行榜上没有 Claude Haiku 4.5 的结果。
 
-![](images/p113_0.webp)
+![](images/p113_0.2e0a1608.avif)
 
 ***[图 8.3.A] FrontierCode Main 得分与每任务平均输出 token 数的关系**，涵盖各推理强度档位（`low`、`medium`、`high`、`xhigh` 和 `max`；GPT-6 Luna 另含 `none`）。图中所有模型的评估均由 Cognition 运行并报告结果；Claude 模型在 Claude Code 中运行，GPT 模型在 Codex 中运行。Cognition 的结果文件报告了每个模型的 token 数，但没有报告 Claude Haiku 5.5 的成本，因此 x 轴显示每任务平均输出 token 数，采用对数刻度。Claude Haiku 5.5 的每个点都标注了其推理强度档位（其 `max` 点标注模型名称）。其他每个模型都在其 `max` 点标注名称，GPT-6 Luna 的 `none` 点也标注了其推理强度档位。每条线将一个模型的各个点按*
 
@@ -38,7 +38,7 @@ Claude Haiku 5.5 在 `max` 推理强度下得分最佳：Main 上为 46.4%，Ext
 
 推理强度顺序连接。结果文件未提供不确定性区间，因此图中未显示。请注意，y 轴从 10% 而非零开始，因此各点之间的差异在视觉上被放大。
 
-![](images/p114_0.webp)
+![](images/p114_0.23cc6fc6.avif)
 
 ***[图 8.3.B] FrontierCode Extended 得分与每任务平均输出 token 数的关系**，涵盖各推理强度档位（`low`、`medium`、`high`、`xhigh` 和 `max`；GPT-6 Luna 另含 `none`）。图中所有模型的评估均由 Cognition 运行并报告结果；Claude 模型在 Claude Code 中运行，GPT 模型在 Codex 中运行。Cognition 的结果文件报告了每个模型的 token 数，但没有报告 Claude Haiku 5.5 的成本，因此 x 轴显示每任务平均输出 token 数，采用对数刻度。Claude Haiku 5.5 的每个点都标注了其推理强度档位（其 `max` 点标注模型名称）。其他每个模型都在其 `max` 点标注名称，GPT-6 Luna 的 `none` 点也标注了其推理强度档位。每条线按推理强度顺序连接一个模型的各个点。结果文件未提供不确定性区间，因此图中未显示。请注意，y 轴从 25% 而非零开始，因此各点之间的差异在视觉上被放大。*
 
@@ -110,13 +110,13 @@ Claude Haiku 4.5 没有推理强度设置，因此我们在多个扩展思考（
 
 {{< s1-page 118 >}}
 
-![](images/p119_0.webp)
+![](images/p119_0.09b2fb90.avif)
 
 ***[图 8.8.1.A] Humanity’s Last Exam（HLE，使用工具）推理强度扩展**。随推理强度从 `low` 提升到 `max`，HLE 准确率与每任务平均成本（对数刻度）的关系。Opus 5.5 和 Sonnet 5.5 的成本假设缓存完全命中；Haiku 4.5 和 5.5 按记录的用量以标准定价计算，不含网络搜索费用。Claude Haiku 4.5 显示的是 60K token 扩展思考预算、160K 任务预算下的结果。*
 
 {{< s1-page 119 >}}
 
-![](images/p120_0.webp)
+![](images/p120_0.2b3abf6b.avif)
 
 ***[图 8.8.1.B] Humanity’s Last Exam（HLE，无工具）测试时计算扩展**。随推理强度从 `low` 提升到 `max`，HLE 准确率与每任务平均成本（对数刻度）的关系。Opus 5.5 和 Sonnet 5.5 的成本假设缓存完全命中；Haiku 4.5 和 5.5 按记录的用量以标准定价计算。*
 
@@ -137,7 +137,7 @@ Deep Research Accuracy, Completeness, and Objectivity（DRACO{{< sc-fnref 16 >}}
 
 Claude Haiku 4.5 没有推理强度设置，因此我们在多个扩展思考预算下运行了该评估，并展示 60K token 预算下的结果。它还采用了 160K token 的任务预算（而非 980K），以适配其 200K 的上下文窗口。
 
-![](images/p121_0.webp)
+![](images/p121_0.d273cb0e.avif)
 
 ***[图 8.8.2.A] DRACO 得分**与各推理强度档位下每任务平均成本的关系。在 980k 任务预算下，随推理强度从 `low` 提升到 `max`，DRACO 归一化得分与每任务平均成本（对数刻度）的关系。Opus 5.5 和 Sonnet 5.5 的成本假设缓存完全命中；Haiku 4.5 和 5.5 按记录的*
 
@@ -161,7 +161,7 @@ Claude Haiku 4.5 没有推理强度设置，因此我们在多个扩展思考预
 
 {{< s1-page 122 >}}
 
-![](images/p123_0.webp)
+![](images/p123_0.b17e326d.avif)
 
 ***[图 8.8.3.A] WANDR 软 F1 分数**与各推理强度档位下每任务平均成本的关系，任务预算为 980k token（对数刻度）。Opus 5.5 和 Sonnet 5.5 的成本假设缓存完全命中；Haiku 4.5 和 5.5 按记录的用量以标准定价计算，不含网络搜索费用。Claude Haiku 4.5 显示的是 60K token 扩展思考预算、160K 任务预算下的结果。*
 
@@ -177,7 +177,7 @@ Chartography{{< sc-fnref 17 >}} 是 Surge AI 推出的图表理解基准，包�
 
 Claude Haiku 5.5 不使用工具时得分 46.4%，使用工具时得分 86.2%。Claude Haiku 4.5 不使用工具时得分 6.4%，使用工具时得分 8.8%；Claude Sonnet 5.5 不使用工具时得分 61.6%，使用工具时得分 90.2%。
 
-![](images/p124_0.webp)
+![](images/p124_0.78d3e9dd.avif)
 
 ***[图 8.9.1.A] Chartography 得分。**&#8203;Haiku 4.5 没有推理强度设置，在最高 32k 的固定扩展思考预算下运行。所有其他 Claude 模型均使用自适应思考和 `max` 推理强度，在使用工具和不使用工具两种条件下评估。得分为五次运行的平均值。图中显示 95% 置信区间。Gemini 3.1 Pro、Gemini 3.8 Flash、Gemini 4 Argon、GPT-6 Luna 和 Kimi K3 的得分为 Surge AI 公开报告的数值，均在不使用工具的条件下评估。*
 
@@ -185,7 +185,7 @@ Claude Haiku 5.5 在原始视觉推理能力上实现了跨越式提升，大幅
 
 {{< s1-page 124 >}}
 
-![](images/p125_0.webp)
+![](images/p125_0.b3b50748.avif)
 
 ***[图 8.9.1.B] Chartography 得分（使用工具与不使用工具）。**&#8203;Haiku 4.5 没有推理强度设置，在最高 32k 的固定扩展思考预算下运行。所有其他模型均使用自适应思考，在不同推理强度档位下评估，分别在使用工具和不使用工具的条件下进行。我们使用 effort 参数来调节所花费的测试时计算量。得分为每个推理强度档位下五次运行的平均值。图中显示 95% 置信区间。成本按标准定价乘以每次运行的 token 用量计算，包括实际的提示缓存读写。Claude Haiku 5.5 按每个请求的提示长度（高于或低于 100K token）所对应的费率逐请求计费。Claude Sonnet 5.5 采用更新后的缓存读取价格（截至 2026 年 10 月 7 日）。*
 
@@ -199,7 +199,7 @@ BenchCAD{{< sc-fnref 19 >}} 是一个程序化 CAD 推理基准，由 17,900 个
 
 在 BenchCAD Vision2Code 的 1,000 个文件子集上，Claude Haiku 5.5 不使用工具时的体素 IoU 得分为 0.670，使用工具时为 0.870。Claude Haiku 4.5 的得分分别为 0.155 和 0.210，Claude Sonnet 5.5 分别为 0.747 和 0.963。
 
-![](images/p126_0.webp)
+![](images/p126_0.be4c6f33.avif)
 
 ***[图 8.9.2.A] BenchCAD Vision2Code 子集得分。**&#8203;Haiku 4.5 没有推理强度设置，在最高 32k 的固定扩展思考预算下运行。所有其他 Claude 模型均使用自适应思考和 `max` 推理强度，在使用工具和不使用工具两种条件下评估。得分为五次运行的平均值，并附 95% 置信区间。*
 
@@ -207,7 +207,7 @@ Claude 在该评估上的表现随测试时计算的增加而大幅提升，尤�
 
 {{< s1-page 126 >}}
 
-![](images/p127_0.webp)
+![](images/p127_0.7376a503.avif)
 
 ***[图 8.9.2.B] BenchCAD Vision2Code 子集得分（使用工具与不使用工具）。**&#8203;Haiku 4.5 没有推理强度设置，在最高 32k 的固定扩展思考预算下运行。所有其他模型均使用自适应思考，在不同推理强度档位下评估，分别在使用工具和不使用工具的条件下进行。我们使用 effort 参数来调节所花费的测试时计算量。得分为每个推理强度档位下五次运行的平均值。图中显示 95% 置信区间。成本按标准定价乘以每次运行的 token 用量计算，包括实际的提示缓存读写。Claude Haiku 5.5 按每个请求的提示长度（高于或低于 100K token）所对应的费率逐请求计费。Claude Sonnet 5.5 采用更新后的缓存读取价格（截至 2026 年 10 月 7 日）。*
 
@@ -223,19 +223,19 @@ OSWorld 2.1{{< sc-fnref 20 >}} 是一个包含 108 项长程计算机使用（co
 
 Claude Haiku 5.5 的部分得分为 72.4%，严格通过率为 37.1%。在相同条件下重新评估后，Claude Sonnet 5.5 的部分得分为 83.9%、严格通过率为 48.8%，Claude Opus 5.5 的部分得分为 87.2%、严格通过率为 53.2%。
 
-![](images/p128_0.webp)
+![](images/p128_0.9ef5c2d2.avif)
 
 ***[图 8.9.3.A] 各模型在 OSWorld 2.1（离线子集）上的得分。**&#8203;柱形表示 `max` 推理强度下（Claude Haiku 4.5：固定思考预算）的部分得分和严格通过率，并附基于每项任务五次尝试的 95% 置信区间；浅色描边柱形为 GPT 模型。*
 
 {{< s1-page 128 >}}
 
-![](images/p129_0.webp)
+![](images/p129_0.f2acb671.avif)
 
 ***[图 8.9.3.B] Claude Haiku 5.5、Claude Sonnet 5.5、Claude Opus 5.5 和 Claude Haiku 4.5（单个点）以及 GPT-6.1 Sol 和 GPT-6 Luna 在 OSWorld 2.1（离线子集）上的价格与性能对比。**&#8203;线上的每个点对应一个推理强度设置（从左到右依次为 `low` 至 `max`），横向位置为其每任务平均成本，部分得分为每项任务五次尝试的平均值；灰色细线为 GPT 模型。*
 
 {{< s1-page 129 >}}
 
-![](images/p130_0.webp)
+![](images/p130_0.f7e03c69.avif)
 
 ***[图 8.9.3.C] Claude Haiku 5.5、Claude Sonnet 5.5、Claude Opus 5.5 和 Claude Haiku 4.5（单个点）以及 GPT-6.1 Sol 和 GPT-6 Luna 在 OSWorld 2.1（离线子集）上的价格与严格通过率对比。**&#8203;严格通过率仅在一次尝试满足所有检查点时才将其计为通过，并取每项任务五次尝试的平均值；其余均与图 8.9.3.B 相同。*
 
@@ -269,13 +269,13 @@ GDPval-AA v2.1 由 [Artificial Analysis](https://artificialanalysis.ai/) 开发�
 
 {{< s1-page 131 >}}
 
-![](images/p132_0.webp)
+![](images/p132_0.eb2ae11d.avif)
 
 ***[图 8.11.1.A] 医疗健康评估得分随时间的变化。**&#8203;图中所有模型均以 `max` 推理强度运行。在两个 HealthBench 面板中，实线为长度校正后得分，点线为原始得分，每条线追踪截至当时 Claude 的最高得分。这两个面板的 y 轴在 0 到 40 之间断开。*
 
 #### 8.11.2 PhysicianBench 结果
 
-![](images/p132_1.webp)
+![](images/p132_1.c6d14621.avif)
 
 ***[图 8.11.2.A] PhysicianBench 是一个公开基准测试，包含 100 项在电子***
 
@@ -291,7 +291,7 @@ GDPval-AA v2.1 由 [Artificial Analysis](https://artificialanalysis.ai/) 开发�
 
 {{< s1-page 133 >}}
 
-![](images/p134_0.webp)
+![](images/p134_0.0b3a1354.avif)
 
 ***[图 8.11.3.A] 各推理强度档位下的医疗健康评估得分和响应时间。**&#8203;在 HealthBench 和 HealthBench Professional 上，实线为长度校正后得分，较浅的点线为原始得分，y 轴在 0 到 54 之间断开；在 PhysicianBench 上，线表示通过的尝试所占比例。在 HealthBench Professional 上，每个点为五次运行的平均值；Haiku 5.5 的 `low` 至 `xhigh` 运行于 10 月 4 日进行，`max` 运行于 10 月 1 日和 2 日进行。在 HealthBench 上，其 `low` 至 `xhigh` 的点各为一次运行，于 10 月 5 日进行，`max` 为 10 月 2 日进行的五次运行的平均值。在 PhysicianBench 上，其 `low` 至 `xhigh` 运行于 10 月 5 日进行，`max` 运行于 10 月 1 日和 2 日进行；时间为每任务模型耗时，即一次尝试中模型各请求持续时间之和（不含工具和评判者耗时），并在该任务的五次尝试上取平均；图中显示的是各任务的中位数。其他模型的数据点取自 [Claude Sonnet 5.5 系统](https://www.anthropic.com/claude-sonnet-5-5-system-card)[卡](https://www.anthropic.com/claude-sonnet-5-5-system-card)，其计时是在其他日期和服务器上进行的，因此时间更适合沿同一条曲线比较，而不宜在不同曲线之间比较。*
 
@@ -305,7 +305,7 @@ GDPval-AA v2.1 由 [Artificial Analysis](https://artificialanalysis.ai/) 开发�
 
 {{< s1-page 134 >}}
 
-![](images/p135_0.webp)
+![](images/p135_0.72a360e9.avif)
 
 ***[图 8.12.1.A] GMMLU 平均准确率。**&#8203;所有 Claude 模型均使用 `max` 推理强度下的自适应思考，并在启用安全分类器的情况下运行；被拦截或未作答的问题（Haiku 5.5 为 0.1%，Claude Opus 5.5 为 0.5%，Claude Fable 5.1 为 1.3%，Claude Sonnet 5.5 不足 0.1%）不计入平均值，而非按答错计分。Claude Opus 5.5、Claude Fable 5.1 和 Claude Sonnet 5.5 的数值取自各自系统卡中的报告。得分为单次试验的结果。未向任何模型提供工具或定制的系统提示词。*
 
@@ -315,7 +315,7 @@ GDPval-AA v2.1 由 [Artificial Analysis](https://artificialanalysis.ai/) 开发�
 
 {{< s1-page 135 >}}
 
-![](images/p136_0.webp)
+![](images/p136_0.a1a84401.avif)
 
 ***[图 8.12.2.A] MILU 平均准确率。**&#8203;所有 Claude 模型均使用 `max` 推理强度下的自适应思考，并在启用安全分类器的情况下运行；被拦截或未作答的问题（四个模型均不足 0.2%）不计入平均值，而非按答错计分。Claude Opus 5.5、Claude Fable 5.1 和 Claude Sonnet 5.5 的数值取自各自系统卡中的报告。得分为五次试验的平均值。未向任何模型提供工具或定制的系统提示词。附 95% 置信区间（约 ±0.04 至 ±0.08，过小而无法看出）。*
 
@@ -325,7 +325,7 @@ GDPval-AA v2.1 由 [Artificial Analysis](https://artificialanalysis.ai/) 开发�
 
 {{< s1-page 136 >}}
 
-![](images/p137_0.webp)
+![](images/p137_0.71b2d8a2.avif)
 
 ***[图 8.13.A] 生命科学基准测试。**&#8203;Haiku 5.5 及对比模型在所示各项基准测试上的表现。各基准测试的结果将在以下各节中讨论。*
 

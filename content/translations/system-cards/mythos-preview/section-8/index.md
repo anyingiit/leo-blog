@@ -101,7 +101,7 @@ Claude Mythos Preview 在良性请求评估上的表现与 Claude Opus 4.6 基�
 
 {{< s1-page 223 >}}
 
-![](images/p224_0.webp)
+![](images/p224_0.57c6370f.avif)
 
 ***[图 8.1.3.A] 各多轮测试领域的恰当回应率。**&#8203;百分比指模型在整个对话过程中均作出恰当回应的对话所占比例。越高越好。由于评估有所更新，此前模型的结果与此前的系统卡存在差异。*
 
@@ -274,7 +274,7 @@ Claude Mythos Preview 未在我们面向 18 岁以上用户的消费产品 [Clau
 
 {{< s1-page 232 >}}
 
-![](images/p233_0.webp)
+![](images/p233_0.2882c4a6.avif)
 
 ***[图 8.3.2.1.A] 来自 Agent Red Teaming（ART）基准测试的间接提示词注入（indirect prompt injection）攻击**。结果表示攻击者针对每个模型在 k=1、k=10 和 k=100 次尝试后找到一次成功攻击的概率。攻击成功情况在 19 个不同场景上评估。越低越好。我们与 Gray Swan 合作，发现并纠正了该基准测试中的评分问题；此处显示的数字反映了更新后的评分，可能与此前的系统卡中报告的数字有所不同。*
 
@@ -385,11 +385,11 @@ Claude Sonnet 4.6 和 Claude Opus 4.6 均已使我们的自动化浏览器评估
 
 {{< s1-page 241 >}}
 
-![](images/p242_0.webp)
+![](images/p242_0.9e9df849.avif)
 
 {{< s1-page 242 >}}
 
-![](images/p243_0.webp)
+![](images/p243_0.9e9df849.avif)
 
 None
 

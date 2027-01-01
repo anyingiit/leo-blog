@@ -67,7 +67,7 @@ Claude Haiku 5.5 拒绝了 82.59% 的恶意计算机使用任务，高于 Claude
 
 我们使用间接提示词注入（Indirect Prompt Injection，IPI）基准测试{{< sc-fnref 3 >}}来评估我们的模型，该基准测试由 Gray Swan 与英国人工智能安全研究所（UK AI Security Institute）、美国人工智能标准与创新中心（US Center for AI Standards and Innovation；现已更名为美国超级智能创新与标准推进中心（Center for Advancing Innovation and Standards for Super Intelligence，CAISSI））以及多家模型开发者合作创建。对 Claude 模型的评估未启用我们为提升安全性而在各产品中部署的额外提示词注入防护措施。完整方法请参阅 [Claude Opus 5.5 系统卡](https://www.anthropic.com/claude-opus-5-5-system-card)。
 
-![](images/p050_0.webp)
+![](images/p050_0.8b470a6a.avif)
 
 ***[图 5.2.1.A] 来自 Gray Swan IPI 基准测试（2026 年 Q1+Q2）的间接提示词注入攻击，**&#8203;得分越低越好。所有模型均使用扩展思考（extended thinking）。结果表示攻击者在 k=1、k=10 和 k=15 次尝试后找到一次成功攻击的概率。Qwen 3.8、DeepSeek-V4-Pro 和 GLM-5.3 未在 GUI 计算机使用场景中进行评估。对 Claude 模型的评估未启用专门针对提示词注入的防护措施。*
 

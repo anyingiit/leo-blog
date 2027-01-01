@@ -17,9 +17,9 @@ spec.loader.exec_module(imp)
 import chapters, reference  # noqa: E402
 
 
-# 留在底图上、没进文字层的流水线文字（import.py 写的 background-text.json）：(卡, 页) → 原因
+# 画成路径、没进文字层的流水线文字（import.py 写的 background-text.json）：(卡, 页) → 原因
 KNOWN_BACKGROUND = {
-    # 译文仓库的 Lora 子集没有 † 和 ‡（PDF 用的是原版嵌入的字体）：这几格留在底图上，看得见，只是不能选中
+    # 译文仓库的 Lora 子集没有 † 和 ‡（PDF 用的是原版嵌入的字体）：这几格画成路径，看得见，只是不能选中
     ("opus-5.6-sonnet-5.6", 218): "73.9† 等四个数字",
     ("opus-5.6-sonnet-5.6", 219): "CVE Rediscovery‡",
 }
@@ -94,7 +94,7 @@ class Reuse(unittest.TestCase):
             def end_card(self, _): pass
 
         original = chapters.original_pages
-        chapters.original_pages = lambda pdf, pages, fonts, bg: [f"第 {n} 页 " + open(pdf, "rb").read().decode() for n in pages]
+        chapters.original_pages = lambda pdf, pages, fonts, pictures: [f"第 {n} 页 " + open(pdf, "rb").read().decode() for n in pages]
         try:
             v = dict(VERSION, source=dict(VERSION["source"], pages=2),
                      files={k: dict(path=p, sha256=imp.sha256(os.path.join(test.src, p))) for k, p in (("pdf", "x.pdf"), ("md", "x.md"))})
@@ -102,9 +102,12 @@ class Reuse(unittest.TestCase):
         finally:
             chapters.original_pages = original
 
-    def read(self, name, mode="r"):
-        with open(os.path.join(self.root, name), mode) as f:
+    def read(self, name):
+        with open(os.path.join(self.root, name), encoding="utf-8") as f:
             return f.read()
+
+    def images(self):
+        return os.listdir(os.path.join(self.root, "section-1/images"))
 
     def test_reuse(self):
         self.assertTrue(self.run_import(), "第一次导入要生成")
@@ -114,14 +117,20 @@ class Reuse(unittest.TestCase):
         self.write("x.md", "<!-- p.1 -->\n\n# 卡\n\n<!-- p.2 -->\n\n## 1 引言\n\n![图](images/a.png)\n\n改过的译文\n".encode())
         self.assertFalse(self.run_import())
         self.assertIn("改过的译文", self.read("section-1/index.md"))
-        # 换图、换 PDF：各自更新
-        before = self.read("section-1/images/a.webp", "rb")
+        # 换图：文件名带内容摘要，跟着变，引用它的两种版式都要更新
+        before = self.images()
+        self.assertIn(f"](images/{before[0]})", self.read("section-1/index.md"))
         self.picture("blue")
-        self.assertFalse(self.run_import())
-        self.assertNotEqual(self.read("section-1/images/a.webp", "rb"), before)
+        self.assertTrue(self.run_import())
+        self.assertEqual(len(self.images()), 1, "旧图去掉")
+        self.assertNotEqual(self.images(), before)
+        self.assertIn(f"](images/{self.images()[0]})", self.read("section-1/index.md"))
+        # 换 PDF：图沿用
+        before = self.images()
         self.write("x.pdf", b"PDF 2")
         self.assertTrue(self.run_import())
         self.assertIn("PDF 2", self.read("section-1/original.html"))
+        self.assertEqual(self.images(), before)
         self.assertTrue(self.run_import(rebuild=True), "--rebuild")
         # 分章变了：旧的章节目录去掉
         self.write("x.md", "<!-- p.1 -->\n\n# 卡\n\n<!-- p.2 -->\n\n## 2 评估\n\n译文\n".encode())
@@ -200,7 +209,7 @@ class ImportedCards(unittest.TestCase):
             self.assertEqual(sorted(os.listdir(os.path.join(DIR, c["slug"]))), sorted([ch["slug"] for ch in c["chapters"]] + ["_index.md", "_index.en.md"]))
 
     def test_chapters(self):
-        """章节连续覆盖全部页；每章有重排版和原版版式（每页一张底图、一个文字层），重排版里没有漏掉的 Markdown"""
+        """章节连续覆盖全部页；每章有重排版和原版版式（每页一个带页码的 SVG），重排版里没有漏掉的 Markdown"""
         for c in self.cards:
             chs = c["chapters"]
             self.assertEqual(chs[0]["pages"][0], 1)
@@ -215,14 +224,16 @@ class ImportedCards(unittest.TestCase):
                 orig = open(os.path.join(d, "original.html"), encoding="utf-8").read()
                 pages = range(ch["pages"][0], ch["pages"][1] + 1)
                 self.assertEqual(re.findall(r'aria-label="原文第 (\d+) 页"', orig), [str(p) for p in pages], f"{c['slug']} {ch['slug']}")
-                # 底图：整页空白的页没有；文件名里的内容摘要和内容相同（浏览器一直缓存，内容变了文件名必须变）
-                names = re.findall(r'src="scimg:([^"]+)"', orig)
-                have = sorted(os.listdir(os.path.join(d, "bg"))) if os.path.isdir(os.path.join(d, "bg")) else []
-                self.assertEqual(sorted(names), have, f"{c['slug']} {ch['slug']} bg/")
-                for n in names:
-                    p, digest = re.fullmatch(r"p(\d{3})\.([0-9a-f]{8})\.webp", n).groups()
-                    self.assertIn(int(p), pages)
-                    self.assertEqual(imp.sha256(os.path.join(d, "bg", n))[:8], digest, n)
+                self.assertEqual(sorted(os.listdir(d)), sorted(["index.md", "original.html"] + [x for x in ("fonts", "images") if os.path.isdir(os.path.join(d, x))]))
+                # 图表：两种版式用同一批文件（原版版式的图可能属于同在一页的相邻一章），没有多余的；
+                # 文件名里的内容摘要和内容相同（浏览器一直缓存，内容变了文件名必须变）
+                have = sorted(os.listdir(os.path.join(d, "images"))) if os.path.isdir(os.path.join(d, "images")) else []
+                self.assertEqual(sorted(set(re.findall(r"\]\(images/([^)]+)\)", md))), have, f"{c['slug']} {ch['slug']} images/")
+                for n in have:
+                    digest = re.fullmatch(r"[\w-]+\.([0-9a-f]{8})\.avif", n).group(1)
+                    self.assertEqual(imp.sha256(os.path.join(d, "images", n))[:8], digest, n)
+                for owner, n in re.findall(r'src="scimg:([^/"]+)/([^"]+)"', orig):
+                    self.assertTrue(os.path.isfile(os.path.join(DIR, c["slug"], owner, "images", n)), f"{c['slug']} {ch['slug']} {owner}/{n}")
                 # 中文字体按章取子集：用到的中文字体在本章 fonts/ 下或（几 KB 的）直接写在 original.html 开头的 <style> 里
                 cjk = sorted(set(re.findall(r'class="(sc-noto[a-z]*cjk[a-z]*)[ "]', orig)))
                 faces = re.findall(r'font-family: "(sc-[a-z]+)"; src: url\(scfont:([\w-]+\.woff2)\)', orig)
@@ -254,14 +265,14 @@ class ImportedCards(unittest.TestCase):
                 self.assertGreaterEqual(len(refs & defs), 0.9 * len(refs), f"{c['slug']} 脚注引用找不到定义")
 
     def test_background_text_known(self):
-        """留在底图上、没进文字层的流水线文字（import.py 写的 background-text.json）只有已知的这几段：
+        """画成路径、没进文字层的流水线文字（import.py 写的 background-text.json）只有已知的这几段：
         换了字体、PDF 或导入工具后多出来的（比如字体缺字）会在这里被发现"""
         every = json.load(open(os.path.join(HERE, "background-text.json"), encoding="utf-8"))
         for known, xs, why in ((KNOWN_BACKGROUND, [x for x in every if not x.get("hidden")], "排不出同样字形（chapters._resolve）"),
                                (KNOWN_HIDDEN, [x for x in every if x.get("hidden")], "被盖住（chapters._hidden）")):
             unknown = [x for x in xs if (x["card"], x["page"]) not in known]
-            self.assertEqual(unknown, [], "新的留在底图上的文字：" + why)
-            self.assertEqual(sorted({(x["card"], x["page"]) for x in xs}), sorted(known), "已知的几段已经不在底图上了：从已知列表去掉")
+            self.assertEqual(unknown, [], "新的没进文字层的文字：" + why)
+            self.assertEqual(sorted({(x["card"], x["page"]) for x in xs}), sorted(known), "已知的几段已经进了文字层：从已知列表去掉")
 
     def test_shared_fonts_cover_every_card(self):
         """西文字体全部卡共用一份：每份卡的文字层用到的字都在里面"""

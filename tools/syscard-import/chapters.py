@@ -1,15 +1,16 @@
-"""系统卡的网页版：按章拆分的重排版（译文仓库的 Markdown）和原版版式（PDF 每页一张去掉文字的底图 + 一层按 PDF 坐标排的文字）。
+"""系统卡的网页版：按章拆分的重排版（译文仓库的 Markdown）和原版版式（照 PDF 每页的位置排成网页内容）。
 
 重排版：译文仓库 md/ 里的 Markdown 用 <!-- p.N --> 标出原版第 N 页从哪里开始；按二级标题（## 执行摘要、## 1 引言……）拆成章，
   第 1 页（标题前的封面）单独一章。页码标记换成和 S-1 译本相同的分页线（{{< s1-page N >}}：第 N 页到此结束）。
-原版版式：PDF 每页拆成两层，叠起来和 PDF 逐像素几乎相同（tests/syscards.test.mjs 在浏览器里对比）：
-  - 底图：去掉流水线排入的文字（中文和沿用英文的字体，见 FONTS）后渲染成 WebP，留下原版的图、线、色块和流水线没动过的原文文字；
-  - 文字层：一个 SVG，每段文字一个 <text>，每个字的横坐标取自 PDF（x 列表），字体是流水线排版用的同一套字体（西文按全部卡、中文按章用到的字取子集）。
-    文字可以选中、复制、在页内搜索；字体只在打开原版版式时才下载。
+原版版式：PDF 每页是一个 SVG，加上这一页的图表图片，和 PDF 逐像素几乎相同（tests/syscards.test.mjs 在浏览器里对比）：
+  - 文字：流水线排入的文字（中文和沿用英文的字体，见 FONTS），每段一个 <text>，每个字的横坐标取自 PDF（x 列表），
+    字体是流水线排版用的同一套字体（西文按全部卡、中文按章用到的字取子集）。可以选中、复制、在页内搜索；
+  - 线条、色块和流水线没动过的少量原文字形（圆点等）：SVG 路径，直接写在网页里（art.py）；
+  - 图表：<img>，和重排版是同一个文件（art.py 的 Pictures），两种版式共用一份下载。
   字体是译文仓库 shared-pipeline/fonts/ 里全部卡共用的那套（取全部卡用到的字，和 PDF 里的字形逐个核对过，见那里的 check_fonts.py）。
   PDF 的 ToUnicode 里没写文字的字形（连字「——」、fi、fl，按上下文换的 colon.case 等，PyMuPDF 读成 U+FFFD）：按 PDF 嵌入的
   字体自己的 cmap 和 GSUB 反查出文字，用网页字体按浏览器的排法（这一段打开连字和上下文替换）排出来的字形和 PDF 画的相同时才进文字层；
-  零宽空格和 .notdef（什么也没画）去掉。仍排不出同样字形的段留在底图上（记在 background-text.json）。
+  零宽空格和 .notdef（什么也没画）去掉。仍排不出同样字形的段和流水线没动过的原文一样画成路径（记在 background-text.json）。
 """
 import base64
 import hashlib
@@ -24,6 +25,8 @@ import unicodedata
 import pymupdf
 from fontTools import subset as ftsub
 from fontTools.ttLib import TTFont
+
+import art
 
 try:
     import uharfbuzz as hb
@@ -40,7 +43,6 @@ FONTS = {
     "poppinsmedium": "Poppins-Medium.ttf", "poppinssemibold": "Poppins-SemiBold.ttf", "robotomonoregular": "RobotoMono-Regular.ttf",
 }
 FONT_DIR = "shared-pipeline/fonts"
-SCALE = 3  # 底图 3 倍（612pt 宽的页 → 1836px）：文字在 SVG 里本来就清晰，表格线和图表在 2x 屏上也不发软（2 倍时会）
 
 
 def font_class(f):
@@ -148,7 +150,7 @@ class Fonts:
         self.outlines = {}  # 字体 → (字形轮廓, 字形顺序)
         self.used = {}  # 共用的字体 → 全部卡用到的字
         self.chapter = {}  # 这一章的字体 → 用到的字（begin_chapter 清空）
-        self.left = []  # 留在底图上的流水线文字段：(页, PDF 字体, 文字)
+        self.left = []  # 画成路径、没进文字层的流水线文字段：(页, PDF 字体, 文字)
         self.hidden = []  # PDF 里被盖住、看不见的流水线文字段（不进文字层）
         self.background = []  # 每份卡的 left 和 hidden 汇总（end_card），记进 background-text.json
 
@@ -232,6 +234,8 @@ class Fonts:
         o = ftsub.Options()
         o.flavor = "woff2"
         o.layout_features = ["*"]
+        o.hinting = False  # 去掉屏幕微调指令、展开 CFF 的公用子程序（woff2 压得更好）：字形轮廓不变，中文字体小约四分之一
+        o.desubroutinize = True
         s = ftsub.Subsetter(o)
         # 每个子集都带上空格：WebKit 遇到没有空格的子集，会去找同名的前一个 @font-face（如共用的 Lora）补空格，多下载一个整字体
         s.populate(text="".join(sorted(chars | {" "})))
@@ -242,7 +246,7 @@ class Fonts:
     @staticmethod
     def _face(f, url):
         fam = font_class(f)
-        return f'@font-face {{ font-family: "{fam}"; src: url({url}) format("woff2"); font-display: block; }}\n.{fam} {{ font-family: "{fam}"; }}'
+        return f'@font-face {{ font-family: "{fam}"; src: url({url}) format("woff2"); font-display: swap; }}\n.{fam} {{ font-family: "{fam}"; }}'
 
     def write(self, out_dir):
         """共用字体：生成 out_dir/<字体>.woff2，返回 CSS（@font-face 和对应的 class）"""
@@ -258,7 +262,7 @@ class Fonts:
         """这一章的字体，返回放在原版版式开头的 <style>（没有要写的返回空串）：
         - 只取这一章用到的字后不超过 INLINE 字节的字体（几 KB 的 Poppins、Lora 粗斜体、等宽中文等）直接写进 <style>（data: 网址），
           不再单独请求；同名的共用 @font-face 在样式表里，这里的写在后面，浏览器用这里的
-        - 其余的中文字体生成 out_dir/<字体>.woff2，网址写成占位 scfont:<文件名>，模板换成发布后的地址（同底图的 scimg:）
+        - 其余的中文字体生成 out_dir/<字体>.woff2，网址写成占位 scfont:<文件名>，模板换成发布后的地址（同图表的 scimg:）
         - 其余的西文字体用共用的一份（write）"""
         css = []
         for f in sorted(self.chapter):
@@ -279,12 +283,10 @@ class Fonts:
         return "<style>" + "\n".join(css) + "</style>" if css else ""
 
 
-def original_pages(pdf_path, pages, fonts, out_dir, start_only=True):
-    """把 PDF 的这些页（从 1 数）转成原版版式：底图写到 out_dir/pNNN.<内容摘要>.webp，返回每页的 HTML（s1-sheet）列表。
+def original_pages(pdf_path, pages, fonts, pictures, start_only=True):
+    """把 PDF 的这些页（从 1 数）转成原版版式，返回每页的 HTML（s1-sheet）列表。pictures 见 art.layers，None 表示只要文字。
     start_only=False 时每行都写逐字坐标（reference.py 生成逐字位置的基准用）"""
-    from PIL import Image
     doc = pymupdf.open(pdf_path)
-    os.makedirs(out_dir, exist_ok=True)
     sheets = []
     pdfg = PdfGlyphs(doc)
     for pno in pages:
@@ -304,14 +306,14 @@ def original_pages(pdf_path, pages, fonts, out_dir, start_only=True):
                 for s in line["spans"]:
                     f = fonts.file_for(s["font"])
                     if not f or not s["chars"]:
-                        continue  # 英文原版自己的字体：留在底图上
+                        continue  # 英文原版自己的字体：画成路径（art.py）
                     if _hidden(doc, pno, s["bbox"], bboxlog):
                         fonts.hidden.append((pno, s["font"], "".join(c["c"] for c in s["chars"])))
-                        continue  # PDF 里被后画的图片等盖住、看不见的字：文字层画在最上面会露出来，不放进去（留在底图上，照样看不见）
+                        continue  # PDF 里被后画的图片等盖住、看不见的字：文字层画在最上面会露出来，不放进去（art.py 照样画在图片下面）
                     items = _resolve(page, s, f, fonts, pdfg, trace)
                     if items is None:
                         fonts.left.append((pno, s["font"], "".join(c["c"] for c in s["chars"])))
-                        continue  # 留在底图上
+                        continue  # 画成路径
                     # 空格不画东西，但网站压缩 HTML 时会去掉首尾的空格、把连续空格并成一个，字和横坐标就对不上了：
                     # 去掉首尾空格，连续空格只留第一个（复制出来的英文单词之间仍有空格）
                     items = [c for i, c in enumerate(items) if not (c["c"].isspace() and (i == 0 or items[i - 1]["c"].isspace()))]
@@ -334,7 +336,7 @@ def original_pages(pdf_path, pages, fonts, out_dir, start_only=True):
                             chunks = _chunks(items, f, s["size"], fonts)
                             if chunks is None:
                                 fonts.left.append((pno, s["font"], txt))
-                                continue  # 排不出和 PDF 同样的字形和位置：留在底图上
+                                continue  # 排不出和 PDF 同样的字形和位置：画成路径
                             xs, tr = f"{x0:.2f}", ""
                             body = "".join(_tspans(chunks, f, fonts))
                         else:
@@ -355,32 +357,13 @@ def original_pages(pdf_path, pages, fonts, out_dir, start_only=True):
                 links.append(f'<a class="sc-link" href="{html.escape(ln["uri"])}" rel="noopener" style="left:{x / w:.3%};top:{y / h:.3%};width:{rw / w:.3%};height:{rh / h:.3%}"></a>')
         page.apply_redactions(images=pymupdf.PDF_REDACT_IMAGE_NONE, graphics=pymupdf.PDF_REDACT_LINE_ART_NONE,
                               text=pymupdf.PDF_REDACT_TEXT_REMOVE)
-        pix = page.get_pixmap(matrix=pymupdf.Matrix(SCALE, SCALE))
+        under, images, over = art.layers(page, pno, pictures) if pictures else ("", "", "")
+        box = f'viewBox="0 0 {w:g} {h:g}" xmlns="http://www.w3.org/2000/svg"'
         sheets.append(
             f'<div class="s1-sheet sc-sheet" style="width:{w:g}pt;height:{h:g}pt">'
-            f'{_background(Image.frombytes("RGB", (pix.width, pix.height), pix.samples), pno, out_dir)}'
-            f'<svg viewBox="0 0 {w:g} {h:g}" xmlns="http://www.w3.org/2000/svg" aria-label="原文第 {pno} 页">{"".join(texts)}</svg>{"".join(links)}</div>')
+            + (f'<svg {box} aria-hidden="true">{under}</svg>' if under else "") + images
+            + f'<svg {box} aria-label="原文第 {pno} 页">{over}{"".join(texts)}</svg>{"".join(links)}</div>')
     return sheets
-
-
-def _background(im, pno, out_dir):
-    """底图：裁掉四周的空白，只存有内容的部分，按百分比放回原位；整页空白的不要底图（页面本身是白的）。
-    一章的底图要全部下载好才显示（s1.js），整页整页地存会让浏览器解码约 3 倍的像素。
-    裁切边对齐到 16px（WebP 的编码块），画面和整页编码时相同。文件名带内容摘要：浏览器可以一直缓存（static/_headers）"""
-    from PIL import Image, ImageChops
-    box = ImageChops.difference(im, Image.new("RGB", im.size, "white")).getbbox()
-    if not box:
-        return ""
-    x0, y0 = (v // 16 * 16 for v in box[:2])
-    x1, y1 = (min(-(-v // 16) * 16, full) for v, full in zip(box[2:], im.size))
-    buf = io.BytesIO()
-    im.crop((x0, y0, x1, y1)).save(buf, "WEBP", quality=80, method=6)
-    name = f"p{pno:03d}.{hashlib.sha256(buf.getvalue()).hexdigest()[:8]}.webp"
-    with open(os.path.join(out_dir, name), "wb") as f:
-        f.write(buf.getvalue())
-    W, H = im.size
-    return (f'<img class="sc-bg" src="scimg:{name}" alt="" width="{x1 - x0}" height="{y1 - y0}" '
-            f'style="left:{x0 / W:.4%};top:{y0 / H:.4%};width:{(x1 - x0) / W:.4%};height:{(y1 - y0) / H:.4%}">')
 
 
 def _hidden(doc, pno, bbox, bboxlog):
@@ -402,7 +385,7 @@ def _hidden(doc, pno, bbox, bboxlog):
 
 def _resolve(page, s, f, fonts, pdfg, trace):
     """一段文字（PDF 的一个 span）在文字层里写成哪些字：[{c: 文字, origin: PDF 里的起点, want?: PDF 画的字形}]，
-    每项对应 PDF 画的一个字形（连字的 c 有几个字）；排不出和 PDF 同样的字形时返回 None（这段留在底图上）"""
+    每项对应 PDF 画的一个字形（连字的 c 有几个字）；排不出和 PDF 同样的字形时返回 None（这段画成路径）"""
     items = []
     rk = [(round(c["origin"][0], 2), round(c["origin"][1], 2)) for c in s["chars"]]
     lig = [k + 1 < len(rk) and rk[k] == rk[k + 1] and not c["c"].isspace() for k, c in enumerate(s["chars"])]
@@ -458,7 +441,7 @@ def _resolve(page, s, f, fonts, pdfg, trace):
 def _chunks(items, f, size, fonts):
     """逐字坐标的行切成几段，每段一个 <tspan>：连续的普通字一段（每个字一个坐标）；连字、靠上下文才换的字形和它的上下文
     一段，只给起点（每个坐标起一段、各排各的，连字会拆开、上下文会丢）。这一段由浏览器排出来的字形和位置要和 PDF 相同，
-    找不到这样的一段时返回 None（整段留在底图上）"""
+    找不到这样的一段时返回 None（整段画成路径）"""
     out, k = [], 0
     while k < len(items):
         c = items[k]

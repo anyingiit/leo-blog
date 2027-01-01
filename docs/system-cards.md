@@ -22,7 +22,7 @@ python3 tools/syscard-import/import.py ../anthropic-system-cards-zh
 
 1. **第一次生成原版版式前装依赖**：`pip install -r tools/syscard-import/requirements.txt`。只改译文或版本信息时用不到其中的 `uharfbuzz`。
 2. **先发 Release，再合并博客的 PR**：下载链接指向译文仓库 `<卡>/v<版本>` 的 Release 附件，附件还没有时链接打不开。
-3. **Haiku 5.5、Opus 4.7、Opus 5.5 换了 PDF 时**，再运行 `python3 tools/syscard-import/reference.py ../anthropic-system-cards-zh`，更新测试用的基准图。忘了的话测试会提醒。
+3. **Haiku 5.5、Opus 4.7、Opus 5.5、Fable 5 换了 PDF 时**，再运行 `python3 tools/syscard-import/reference.py ../anthropic-system-cards-zh`，更新测试用的基准图。忘了的话测试会提醒。
 
 ## 页面
 
@@ -42,18 +42,18 @@ python3 tools/syscard-import/import.py ../anthropic-system-cards-zh
 
 代码都在 `tools/syscard-import/chapters.py`，细节见那里的注释。
 
-**重排版**来自译文仓库的 Markdown。按二级标题拆成章，页码标记换成分页线，脚注改成跨章链接，配图转成 WebP。中文标点旁的 `**` 常常不被识别为加粗，导入时会改写成一定能识别的写法。
+**重排版**来自译文仓库的 Markdown。按二级标题拆成章，页码标记换成分页线，脚注改成跨章链接，配图转成 AVIF。中文标点旁的 `**` 常常不被识别为加粗，导入时会改写成一定能识别的写法。
 
-**原版版式**来自 PDF。每页拆成两层：去掉文字的底图（WebP），加上按 PDF 坐标排的 SVG 文字。文字可以选中、搜索、点链接，每页只有几十 KB。
+**原版版式**来自 PDF，每页都是网页内容，不是整页的图片：文字、线条、圆点、色块写成一个 SVG，位置和 PDF 相同；只有图表是图片。文字可以选中、搜索、点链接。线条和图的处理在 `art.py`。
 
-- 底图裁掉四周的空白再存，整页空白的不存；文件名带内容摘要，浏览器可以一直缓存。
-- 打开时等整章的底图和字体都下载好再一起显示，没好时显示进度（`s1.js` 的 `gate`）。一章最多 119 页、4 MB 左右，边滑边加载会一块一块地拼出来。
+- 图表和重排版用同一个文件。格式是 AVIF，体积约为 WebP 的一半，Chrome 85、Firefox 93、Safari 16、Edge 121（2020–2024 年）以后的版本都支持；文件名带内容摘要，浏览器可以一直缓存。
+- 加载：打开时文字和版面立刻完整，图不懒加载，整章一起下载。电脑上即使正在看重排版，也会在网页加载完、空闲时把原版版式备好（`s1.js` 的 `prepareOriginal`），点开就是完整的。手机上为了省流量，点了才下载。
 - 中文字体大，按章只取用到的字（章节目录的 `fonts/`）；西文字体小，全部卡共用一份（`static/translations/system-cards/fonts/`）。
 - 为了减小体积，大多数行只记起点，字的位置由浏览器按字体排。导入时逐行核对排出来的位置和 PDF 相同，不同的行才逐字记坐标。
-- 极少数文字浏览器排不出和 PDF 相同的字形，或者在 PDF 里本来就被图片盖住，这些留在底图上，记在 `tools/syscard-import/background-text.json`。测试只允许已知的几处。
+- 极少数文字浏览器排不出和 PDF 相同的字形，或者在 PDF 里本来就被图片盖住，这些画成路径（看得见，不能选中），记在 `tools/syscard-import/background-text.json`。测试只允许已知的几处。
 - PDF 本身的排版问题原样保留，要在译文仓库修。
 
 ## 测试
 
-- `tests/syscards.test.mjs`：三种页面的内容和链接；Chromium 和 WebKit 里没有横向滚动；原版版式和 PDF 逐像素比对、逐字核对位置；整章下载好之前不显示。
+- `tests/syscards.test.mjs`：三种页面的内容和链接；Chromium 和 WebKit 里没有横向滚动；原版版式和 PDF 逐像素比对、逐字核对位置；电脑上点开原版版式时图和字体都已备好，手机上点了才下载。
 - `tools/syscard-import/test_import.py`：导入脚本本身，以及仓库里每份卡的章节、字体、脚注是否完整。

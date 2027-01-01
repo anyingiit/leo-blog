@@ -43,7 +43,7 @@ FrontierCode{{< sc-fnref 20 >}} 是由 Cognition 创建的智能体编程基准�
 
 {{< s1-page 117 >}}
 
-![](images/p118_0.webp)
+![](images/p118_0.0349e938.avif)
 
 ***[图 8.4.A] FrontierCode v1 得分与每任务平均成本（美元，对数刻度）的关系**，涵盖五个模型的各推理强度设置。成本根据 Cognition 公布的每任务 token 分布，按 API 标价重新计算（Sonnet \$3/\$15、Opus 4.8 \$5/\$25、Fable 5 \$10/\$50、GPT-5.5 \$5/\$0.50/\$30 每百万 token；Claude 缓存 0.1× 读取 / 1.25× 写入，5 分钟 TTL）。GPT-5.5 未在 max 推理强度下评估，Claude Sonnet 4.6 未在 low 或 x-high 下评估。*
 
@@ -55,7 +55,7 @@ CursorBench{{< sc-fnref 21 >}} 是 Cursor 推出的智能体编程基准测试�
 
 {{< s1-page 118 >}}
 
-![](images/p119_0.webp)
+![](images/p119_0.62d469c7.avif)
 
 ***[图 8.5.A] CursorBench 得分与每任务平均成本（美元，对数刻度）的关系**，涵盖六个模型的各推理强度设置。Claude Fable 5、Claude Opus 4.8、Claude Opus 4.7 和 GPT-5.5 的得分与成本由 Cursor 在其生产环境运行框架中测量和报告；Claude Sonnet 5 和 Claude Sonnet 4.6 的成本按每百万 token \$3/\$15（输入/输出）、5 分钟缓存 TTL 重新计算。GPT-5.5 未在 max 推理强度下评估，Claude Sonnet 4.6 未在 xhigh 下评估。*
 
@@ -81,7 +81,7 @@ ArXivMath 是由 MathArena 维护的研究级数学最终答案型基准。题�
 
 {{< s1-page 120 >}}
 
-![](images/p121_0.webp)
+![](images/p121_0.8426cac0.avif)
 
 ***[图 8.7.A] ArxivMath（4 月和 5 月）准确率得分。**&#8203;Claude Opus 4.8 和 Claude Sonnet 5 在开启扩展思考的情况下进行内部评估；Claude Fable 5、GPT-5.5 和 Gemini 3.5 Flash 的得分来自 MathArena 排行榜。*
 
@@ -107,7 +107,7 @@ Humanity’s Last Exam（HLE）是一个处于人类知识前沿的多模态基�
 
 为防止工具版本中的结果污染，我们为搜索器与抓取器屏蔽了已知讨论 HLE 的来源（见附录 9.1）。我们还使用 Claude Opus 4.6 审查所有对话记录，标记任何看似从 HLE 专门来源中获取了答案的对话记录；经确认的情况将被重新判为错误。
 
-![](images/p122_0.webp)
+![](images/p122_0.d17ace83.avif)
 
 ***[图 8.9.1.A] Humanity’s Last Exam 准确率得分。**&#8203;Gemini 和 GPT 模型的得分取自已发布的结果。*
 
@@ -115,7 +115,7 @@ Humanity’s Last Exam（HLE）是一个处于人类知识前沿的多模态基�
 
 {{< s1-page 122 >}}
 
-![](images/p123_0.webp)
+![](images/p123_0.a13a3608.avif)
 
 ***[图 8.9.1.B] 不同推理强度档位下的 HLE 得分。**&#8203;每个数据点代表每个模型在不同推理强度档位下的单次运行，token 使用总量至多 100 万。*
 
@@ -129,7 +129,7 @@ BrowseComp{{< sc-fnref 25 >}} 测试智能体在开放网络上查找难以定�
 
 {{< s1-page 123 >}}
 
-![](images/p124_0.webp)
+![](images/p124_0.5be87c14.avif)
 
 ***[图 8.9.2.A] BrowseComp 测试时计算扩展**：max 推理强度下改变 token 上限时的表现。*
 
@@ -147,7 +147,7 @@ Claude Sonnet 5 在多模态推理上缩小了与 Claude Opus 4.8 的差距，�
 
 在 GDP.pdf 上，Claude Sonnet 5 不使用工具时的平均评分项通过率为 67.5%，使用工具时得分 81.6%。Sonnet 5 优于 Claude Sonnet 4.6，后者不使用工具时得分 66.9%，使用工具时得分 78.6%。需要指出的是，我们未能复现 Surge 报告的数值，且平均评分项通过率和严格通过率均落后于 Surge 运行得到的结果。我们认为，这些得分能大致反映 Claude 模型之间性能差异的方向。此外，我们把最大输出 token 数提高到 128k，性能因此略有提升，所以这里的数值相比此前 Claude Fable 5 和 Mythos 5 系统卡中的数值有所更新。
 
-![](images/p125_0.webp)
+![](images/p125_0.0e630d22.avif)
 
 ***[图 8.10.1.A] GDP.pdf 得分。**&#8203;模型在自适应思考和 max 推理强度下评估，分别使用和不使用 Python 工具。平均评分项通过率得分为五次运行的平均值。图中显示 95% 置信区间。*
 
@@ -163,7 +163,7 @@ OSWorld{{< sc-fnref 27 >}} 是一个多模态基准测试，评估智能体通�
 
 Claude Sonnet 5 的 OSWorld 得分为 81.2%（首次尝试成功率，五次运行的平均值）。
 
-![](images/p126_0.webp)
+![](images/p126_0.dfc16832.avif)
 
 ***[图 8.10.2.A] 各模型在 max 推理强度下的外部 OSWorld-Verified 得分。**&#8203;Claude 模型在 OSWorld-Verified（361 个任务，100 步）上以自适应思考和 max 推理强度进行评估。得分为五次运行平均的 pass@1。Gemini 和 GPT 模型的得分取自已发布的结果。*
 
@@ -187,7 +187,7 @@ BenchCAD 是一个程序化 CAD 推理基准测试，由 17,900 个经执行验�
 
 {{< s1-page 127 >}}
 
-![](images/p128_0.webp)
+![](images/p128_0.9c447f97.avif)
 
 ***[图 8.10.3.A] BenchCAD Vision2Code 子集得分。**&#8203;模型在自适应思考和 max 推理强度下评估，分别使用和不使用 Python 工具。得分为五次运行的平均值。图中显示 95% 置信区间。*
 
@@ -203,7 +203,7 @@ ChartMuseum 是一个图表问答基准测试，包含 1,162 道由专家标注�
 
 {{< s1-page 128 >}}
 
-![](images/p129_0.webp)
+![](images/p129_0.6393fd7a.avif)
 
 ***[图 8.10.4.A] ChartMuseum 得分。**&#8203;模型在自适应思考和 max 推理强度下评估，分别使用和不使用 Python 工具。得分为五次运行的平均值。图中显示 95% 置信区间。*
 
@@ -219,7 +219,7 @@ CharXiv Reasoning 是一个全面的图表理解评估套件，由 2,323 张取�
 
 {{< s1-page 129 >}}
 
-![](images/p130_0.webp)
+![](images/p130_0.a0052a0c.avif)
 
 ***[图 8.10.5.A] CharXiv Reasoning 得分。**&#8203;Claude 模型在自适应思考和 max 推理强度下评估，分别使用和不使用 Python 工具。Claude 模型的得分为五次运行的平均值。图中显示 95% 置信区间。*
 
@@ -231,7 +231,7 @@ CharXiv Reasoning 是一个全面的图表理解评估套件，由 2,323 张取�
 
 #### 8.11.1 OfficeQA
 
-![](images/p131_0.webp)
+![](images/p131_0.05906f64.avif)
 
 ***[图 8.11.1.A] OfficeQA 与 OfficeQA Pro 在 Anthropic 内部智能体运行框架上的精确匹配准确率。**&#8203;除 Claude Opus 4.7 以其默认推理强度设置运行外，所有模型均在 max 推理强度下使用自适应思考运行。Claude Sonnet 5 与 Claude Opus 4.7 的得分为 5 次试验的平均值，Claude Sonnet 4.6 与 Claude Opus 4.8 的得分为单次试验结果。*
 
@@ -255,7 +255,7 @@ Sonnet 5（1219）与 Opus 4.7（1207）和 Opus 4.8（1222）在统计上持平
 
 {{< s1-page 132 >}}
 
-![](images/p133_0.webp)
+![](images/p133_0.11159f70.avif)
 
 ***[图 8.11.2.A] Real-World Finance v2 ELO。**&#8203;每个模型尝试 294 项量化金融任务；由 Claude Opus 4.8 评分者对交付物进行两两比较，ELO 分值采用 Bradley-Terry 模型拟合，其中 Sonnet 4.6、Opus 4.8、Mythos 和 Fable 5 锚定于此前公布的数值。误差线为 95% 自助法置信区间（bootstrap confidence interval）。*
 
@@ -311,7 +311,7 @@ AutomationBench{{< sc-fnref 31 >}} 是 Zapier 推出的一项基准测试，衡�
 
 在衡量私有留出评估集表现的 AutomationBench 排行榜上，Claude Sonnet 5（max 推理强度）得分为 13.5%，较 Claude Sonnet 4.6（max 推理强度）的 5.3% 有显著提升。
 
-![](images/p136_0.webp)
+![](images/p136_0.12ab09b3.avif)
 
 ***[图 8.11.6.A] AutomationBench 得分**，基于 [Zapier 排行榜](http://zapier.com/benchmarks)的私有留出任务。*
 
@@ -333,7 +333,7 @@ HealthBench{{< sc-fnref 32 >}} 是一项开源评估，旨在评估真实医疗�
 
 {{< s1-page 137 >}}
 
-![](images/p138_0.webp)
+![](images/p138_0.e898d11b.avif)
 
 ***[图 8.12.1.A] HealthBench 长度校正后得分**。所有 Claude 模型均在 max 推理强度下使用自适应思考。Claude Opus 4.8 为评分模型。得分为 5 次试验的平均值。未向任何模型提供工具或定制的系统提示词。长度校正后得分采用 HealthBench 论文中公布的方法计算。GPT-5.5 的得分取自 OpenAI 最新的系统卡。图中显示 95% 置信区间。*
 
@@ -345,7 +345,7 @@ HealthBench Professional{{< sc-fnref 33 >}} 是一项临床任务基准测试，
 
 {{< s1-page 138 >}}
 
-![](images/p139_0.webp)
+![](images/p139_0.81279dd8.avif)
 
 ***[图 8.12.2.A] HealthBench Professional 长度校正后得分**。所有 Claude 模型均在 max 推理强度下使用自适应思考。Claude Opus 4.8 为评分模型。得分为 5 次试验的平均值。未向任何模型提供工具或定制的系统提示词。长度校正后得分采用 HealthBench Professional 论文中公布的方法计算。GPT-5.5 的得分取自 OpenAI 最新的系统卡。图中显示 95% 置信区间。*
 
@@ -361,7 +361,7 @@ GMMLU 将标准 MMLU 评估扩展到 42 种语言，涵盖从法语和德语等�
 
 #### 8.13.1 GMMLU 结果
 
-![](images/p140_0.webp)
+![](images/p140_0.9ac33bfe.avif)
 
 ***[图 8.13.1.A] GMMLU 平均准确率。**&#8203;所有 Claude 模型均在 max 推理强度下使用自适应思考。每个模型仅运行了单次试验。*
 
@@ -371,7 +371,7 @@ GMMLU 将标准 MMLU 评估扩展到 42 种语言，涵盖从法语和德语等�
 
 #### 8.13.2 MILU 结果
 
-![](images/p141_0.webp)
+![](images/p141_0.8d8c2f38.avif)
 
 ***[图 8.13.2.A] MILU 平均准确率。**&#8203;所有 Claude 模型均在 max 推理强度下使用自适应思考。得分为 5 次试验的平均值。*
 
@@ -381,7 +381,7 @@ GMMLU 将标准 MMLU 评估扩展到 42 种语言，涵盖从法语和德语等�
 
 #### 8.13.3 INCLUDE 结果
 
-![](images/p142_0.webp)
+![](images/p142_0.9990a6cc.avif)
 
 ***[图 8.13.3.A] INCLUDE 平均准确率。**&#8203;所有 Claude 模型均在 max 推理强度下使用自适应思考。得分为 5 次试验的平均值。*
 
@@ -423,11 +423,11 @@ GMMLU 将标准 MMLU 评估扩展到 42 种语言，涵盖从法语和德语等�
 
 {{< s1-page 143 >}}
 
-![](images/p144_0.webp)
+![](images/p144_0.37bbec2e.avif)
 
-![](images/p144_1.webp)
+![](images/p144_1.6b3fc4a6.avif)
 
-![](images/p144_2.webp)
+![](images/p144_2.adbc05e8.avif)
 
 ***[图 8.14.6.A] 生命科学能力的评估结果。**&#8203;在六项生命科学基准测试上，Claude Sonnet 5 较 Claude Sonnet 4.6 有所提升，平均表现接近 Claude Opus 4.8，但低于 Claude Mythos 5。得分为各任务特定的 0–1 指标（越高越好）。成对面板显示每个模型在两个子基准测试上的结果（较浅色 = 第一种条件）。*
 

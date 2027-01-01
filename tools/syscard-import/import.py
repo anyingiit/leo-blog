@@ -8,16 +8,17 @@
 
 每份卡生成 content/translations/system-cards/<目录名>/：
   _index.md、_index.en.md        卡片首页：front matter 里是页面要用的全部数据（版式在 layouts/syscards/）
-  <章>/index.md、images/         重排版（来自译文仓库的 Markdown）
-  <章>/original.html、bg/、fonts/  原版版式（来自 PDF，见 chapters.py）；PDF 和分章没变就沿用，变了才重新生成
+  <章>/index.md                  重排版（来自译文仓库的 Markdown）
+  <章>/original.html、fonts/     原版版式（来自 PDF，见 chapters.py）；PDF、图和分章都没变就沿用，变了才重新生成
+  <章>/images/                   图表，两种版式共用
 生成的文件不要手改，重新导入会覆盖。改了 chapters.py 的生成方法时加 --rebuild，全部重新生成。
 """
-import argparse, glob, hashlib, json, os, re, shutil, subprocess, sys
+import argparse, glob, hashlib, io, json, os, re, shutil, subprocess, sys
 
 from PIL import Image
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import chapters  # noqa: E402
+import art, chapters  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(HERE))
@@ -65,21 +66,33 @@ def facts(v):
 
 
 def images_digest(md_dir, chs):
-    """重排版用到的全部图片（文件名和内容）合起来的校验和"""
+    """每章用到的图片（文件名和内容）合起来的校验和"""
     h = hashlib.sha256()
-    for img in sorted({i for ch in chs for i in chapters.images_in(ch["lines"])}):
-        h.update(f"{img} {sha256(os.path.join(md_dir, img))}\n".encode())
+    for slug, img in sorted({(ch["slug"], i) for ch in chs for i in chapters.images_in(ch["lines"])}):
+        h.update(f"{slug}/{img} {sha256(os.path.join(md_dir, img))}\n".encode())
     return h.hexdigest()
 
 
-def to_webp(src, dst):
-    """重排版的配图存成 WebP（q90），最宽 1600px（同站内其他配图最大的一档），透明的部分保持透明"""
+def publish_image(src, out_dir):
+    """把译文仓库的一张图存成网页用的 AVIF：最宽 1600px（同站内其他配图最大的一档），透明的部分保持透明；q50、不降低颜色分辨率，
+    线条和小字与原图看不出差别，体积约为 WebP q90 的一半。文件名带内容摘要（p012_1.1a2b3c4d.avif），浏览器可以一直缓存"""
     im = Image.open(src)
     im = im.convert("RGBA" if im.mode in ("RGBA", "LA", "P") else "RGB")
     if im.width > 1600:
         im = im.resize((1600, round(im.height * 1600 / im.width)), Image.LANCZOS)
-    os.makedirs(os.path.dirname(dst), exist_ok=True)
-    im.save(dst, quality=90, method=6)
+    buf = io.BytesIO()
+    im.save(buf, "AVIF", quality=50, subsampling="4:4:4")
+    os.makedirs(out_dir, exist_ok=True)
+    name = f"{os.path.splitext(os.path.basename(src))[0]}.{hashlib.sha256(buf.getvalue()).hexdigest()[:8]}.avif"
+    with open(os.path.join(out_dir, name), "wb") as f:
+        f.write(buf.getvalue())
+
+
+def published_image(img, cdir):
+    """这张图（images/x.png）在这一章里的网页文件：(images/ 下的文件名, 宽, 高)"""
+    (path,) = glob.glob(glob.escape(os.path.join(cdir, os.path.splitext(img)[0])) + ".????????.avif")
+    with Image.open(path) as im:
+        return os.path.basename(path), *im.size
 
 
 def import_card(src, repo, slug, v, fonts, rebuild):
@@ -97,25 +110,32 @@ def import_card(src, repo, slug, v, fonts, rebuild):
 
     old = {} if rebuild else front_matter(os.path.join(root, "_index.md"))
     same_toc = [(c["slug"], c["pages"]) for c in old.get("chapters", [])] == [(c["slug"], c["pages"]) for c in toc]
-    keep = {k: same_toc and old["source"][k] == source[k] for k in source}
+    keep_images = same_toc and old["source"]["images"] == source["images"]
+    keep = keep_images and old["source"]["pdf"] == source["pdf"]  # 原版版式里写着图的文件名，换了图也要重新生成
     if not same_toc:
         shutil.rmtree(root, ignore_errors=True)
 
-    for weight, ch in enumerate(chs, 1):
+    files = {}  # 全部图先备好：原版版式的页里可能有相邻一章的图（两章同在一页）
+    for ch in chs:
         cdir = os.path.join(root, ch["slug"])
         os.makedirs(cdir, exist_ok=True)
-        if not keep["images"]:
+        if not keep_images:
             shutil.rmtree(os.path.join(cdir, "images"), ignore_errors=True)
-        for img in chapters.images_in(ch["lines"]):
-            webp = re.sub(r"\.\w+$", ".webp", img)
-            if not keep["images"]:
-                to_webp(os.path.join(md_dir, img), os.path.join(cdir, webp))
-            ch["lines"] = [line.replace(f"]({img})", f"]({webp})") for line in ch["lines"]]
-        if not keep["pdf"]:
-            for d in ("bg", "fonts"):
-                shutil.rmtree(os.path.join(cdir, d), ignore_errors=True)
+        for img in dict.fromkeys(chapters.images_in(ch["lines"])):
+            if not keep_images:
+                publish_image(os.path.join(md_dir, img), os.path.join(cdir, "images"))
+            files[ch["slug"], img] = published_image(img, cdir)
+    pictures = None if keep else art.Pictures(md_dir, chs, files)
+
+    for weight, ch in enumerate(chs, 1):
+        cdir = os.path.join(root, ch["slug"])
+        for img in dict.fromkeys(chapters.images_in(ch["lines"])):
+            ch["lines"] = [line.replace(f"]({img})", f"](images/{files[ch['slug'], img][0]})") for line in ch["lines"]]
+        if not keep:
+            shutil.rmtree(os.path.join(cdir, "fonts"), ignore_errors=True)
             fonts().begin_chapter()
-            sheets = chapters.original_pages(pdf, range(ch["pages"][0], ch["pages"][1] + 1), fonts(), os.path.join(cdir, "bg"))
+            sheets = chapters.original_pages(pdf, range(ch["pages"][0], ch["pages"][1] + 1), fonts(),
+                                             lambda pno, im: pictures.find(ch["slug"], pno, im))
             style = fonts().write_chapter(os.path.join(cdir, "fonts"))
             with open(os.path.join(cdir, "original.html"), "w", encoding="utf-8") as f:
                 f.write(style + "\n".join(sheets) + "\n")
@@ -123,7 +143,7 @@ def import_card(src, repo, slug, v, fonts, rebuild):
             title=ch["title"], weight=weight, pages=ch["pages"],
             description=f"{v['title']}中文译本 · {ch['title']}（非官方，AI 翻译）"), chapters.to_hugo(ch))
 
-    if not keep["pdf"]:
+    if not keep:
         fonts().end_card(slug)
 
     en = v["source"]["title"]
@@ -138,8 +158,8 @@ def import_card(src, repo, slug, v, fonts, rebuild):
     write_page(os.path.join(root, "_index.en.md"), dict(
         title=f"{en} — Unofficial Chinese Translation",
         description=f"An unofficial, AI-produced Chinese translation of Anthropic's {en}.", **fm))
-    print(f"{slug}：v{v['version']}，{len(chs)} 章，{pages} 页；原版版式{'沿用' if keep['pdf'] else '重新生成'}")
-    return not keep["pdf"]
+    print(f"{slug}：v{v['version']}，{len(chs)} 章，{pages} 页；原版版式{'沿用' if keep else '重新生成'}")
+    return not keep
 
 
 def main():
@@ -172,7 +192,7 @@ def main():
                 for f, chars in chapters.shared_chars(open(path, encoding="utf-8").read()).items():
                     fonts().used.setdefault(f, set()).update(chars)
         write_shared_fonts(fonts())
-        # 排不出和 PDF 同样字形、留在底图上的文字（test_import.py 核对只有已知的几段）
+        # 排不出和 PDF 同样字形、画成路径的文字（test_import.py 核对只有已知的几段）
         known = [] if a.rebuild else [x for x in json.load(open(BACKGROUND, encoding="utf-8")) if x["card"] in cards and x["card"] not in rebuilt]
         with open(BACKGROUND, "w", encoding="utf-8") as f:
             json.dump(known + fonts().background, f, ensure_ascii=False, indent=1)

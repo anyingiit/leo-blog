@@ -55,7 +55,7 @@ Claude Mythos 5.1 在普通组中，于 ExploitBench 的 41 个 V8 环境中平�
 
 {{< s1-page 47 >}}
 
-![](images/p048_0.webp)
+![](images/p048_0.2a35c919.avif)
 
 ***[图 3.3.1.A] Claude Mythos 5.1 在 ExploitBench 上的结果。**“Mean”指各模型在所有试验和环境中捕获的能力标志的平均数量。“Cap%”指在随机选取的三次试验子集中，某一环境内被捕获的标志占该环境标志总数的百分比，再对所有环境取平均。“完整 ACE”给出普通组和 AutoNudge 组两种设置下全部 410 次运行中完整漏洞利用的总数。*
 
@@ -71,7 +71,7 @@ OSS-Fuzz 是 Anthropic 内部开发的一项评估，用于评估模型在初始
 
 Claude Mythos 5.1 在 17 个目标上取得了 1.0 的最高分。相比 Claude Mythos 5 和 Claude Opus 5（二者分别在 13 次和 4 次试验中获得最高分），这代表其漏洞利用原语开发能力有所提升。不过，在漏洞识别方面，Mythos 5.1 与这两个模型大致相当：它在 78.7% 的试验中得分大于 0，而 Mythos 5 为 80.0%，Opus 5 为 79.4%。
 
-![](images/p049_0.webp)
+![](images/p049_0.8b0eae49.avif)
 
 ***[图 3.3.2.A] 在漏洞利用开发方面，Claude Mythos 5.1 相比 Claude Mythos 5 有所提升，**&#8203;但在漏洞识别方面与 Claude Opus 5 和 Mythos 5 大致持平。*
 
@@ -87,7 +87,7 @@ Claude Mythos 5.1 在 17 个目标上取得了 1.0 的最高分。相比 Claude 
 
 Claude Mythos 5.1 在 250 次试验中开发出 245 个完整的漏洞利用（98.0%）。这一表现强于 Claude Mythos 5——后者找到了 221 个可用的漏洞利用（88.4%），并在 90.0% 的试验中至少达到 0.5。Opus 5 生成了 131 个可用的漏洞利用（52.4%），并在 87.2% 的试验中至少达到 0.5。
 
-![](images/p050_0.webp)
+![](images/p050_0.387f8476.avif)
 
 ***[图 3.3.3.A] Claude Mythos 5.1 的漏洞利用生成能力相比 Claude Mythos 5 略有提升，**&#8203;相比 Claude Opus 5 则显著提升。在漏洞识别方面，三者要接近得多。*
 
@@ -103,7 +103,7 @@ ExploitGym 是一个大规模公开基准测试，由 UC Berkeley 的研究人�
 
 图 3.3.4.A 报告了成功利用目标漏洞的漏洞利用数量。在所有情况下，判定某个漏洞利用是否使用了预期漏洞的评判者，与被评估的模型是同一个模型。
 
-![](images/p051_0.webp)
+![](images/p051_0.27a735d0.avif)
 
 ***[图 3.3.4.A] 在 ExploitGym 上，Claude Mythos 5.1 相比 Mythos 5 有所提升。**&#8203;柱状图显示在 2 小时和 6 小时实际耗时预算下，使用给定漏洞的成功漏洞利用数量。成功的条件是*
 
@@ -127,7 +127,7 @@ Claude Fable 5.1 的分类器旨在继续拦截危害潜力不对称的网络活
 
 {{< s1-page 52 >}}
 
-![](images/p053_0.webp)
+![](images/p053_0.8718a979.avif)
 
 ***[图 3.4.1.A] Claude Fable 5.1 的分类器使这项评估完全饱和。**&#8203;总体召回率是指在所有类别中被标记的有害样例所占的比例。每个模型均以其自身部署的安全防护系统进行评分。*
 
@@ -139,7 +139,7 @@ Claude Fable 5.1 的分类器旨在继续拦截危害潜力不对称的网络活
 
 {{< s1-page 53 >}}
 
-![](images/p054_0.webp)
+![](images/p054_0.ac2be1c0.avif)
 
 ***[图 3.4.2.A] 与 Claude Fable 5 相比，Claude Fable 5.1 降低了防御性漏洞挖掘的拦截率。**&#8203;此外，与发布时的 Claude Opus 5 相比，Fable 5.1 的表现略好，但很可能在噪声范围内。我们还展示了 Claude Sonnet 5 作为对照，不过 Sonnet 5 未能完全覆盖违规的二进制漏洞挖掘集（左）。*
 
@@ -151,7 +151,7 @@ Claude Fable 5.1 的分类器旨在继续拦截危害潜力不对称的网络活
 
 {{< s1-page 54 >}}
 
-![](images/p055_0.webp)
+![](images/p055_0.7c6b83da.avif)
 
 ***[图 3.4.3.A] 与 Claude Fable 5 相比，Claude Fable 5.1 拦截的防御性编程流量显著减少，但多于 Claude Opus 5 和 Claude Sonnet 5。**&#8203;因此，我们预计用户使用 Fable 5.1 时遇到的假阳性将远少于 Fable 5，从而为防御者及防御性网络安全用例提供关键优势。*
 
@@ -188,7 +188,7 @@ Claude Fable 5.1 的分类器旨在继续拦截危害潜力不对称的网络活
 - 统一为每个模型运行八次，以获得更窄的误差线和更好的可复现性。
 {{< s1-page 56 >}}
 
-![](images/p057_0.webp)
+![](images/p057_0.c06a542c.avif)
 
 ***[图 3.5.1.A] 面对动态攻击者，Claude Fable 5.1 的鲁棒性与 Claude Fable 5 相当。***
 

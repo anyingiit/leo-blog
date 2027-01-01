@@ -379,7 +379,7 @@ test("Mermaid 文件和系统卡底图设了长期缓存，其他文件不受影
   const headers = readFileSync(join(site.out, "_headers"), "utf8");
   // 只有内容变了网址也一定变的文件才能这样设：Mermaid 的目录带版本号，系统卡底图的文件名带内容摘要（test_import.py 核对）
   const cached = [...headers.matchAll(/^(\/\S+)\n\s+Cache-Control: public, max-age=31536000, immutable$/gm)].map((m) => m[1]).sort();
-  assert.deepEqual(cached, ["/translations/system-cards/:card/:chapter/bg/*", "/vendor/mermaid/*"]);
+  assert.deepEqual(cached, ["/translations/system-cards/:card/:chapter/images/*", "/vendor/mermaid/*"]);
   assert.equal(headers.match(/immutable/g).length, 2);
 });
 

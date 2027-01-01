@@ -31,7 +31,7 @@ DeepSWE 是一套包含 113 个长程软件工程任务的测试集，旨在衡�
 
 {{< s1-page 153 >}}
 
-![](images/p154_0.webp)
+![](images/p154_0.4ba1fd29.avif)
 
 ***[图 8.3.A] DeepSWE v1.1** 在不同推理强度（reasoning effort）档位下的得分与每任务平均成本的关系。*
 
@@ -45,13 +45,13 @@ FrontierCode 是由 Cognition 创建的智能体编程基准测试，包含 150 
 
 Opus 5 在 FrontierCode（Main）上排名第 2，得分 53.4%（每个模型均采用其最佳推理强度），优于 Claude Opus 4.8（46.5%），并领先 GPT-5.6 Sol（47.5%）。Opus 5 在 FrontierCode（Extended）上同样排名第 2，得分 63.6%，优于 Claude Opus 4.8（59.6%），并领先 GPT-5.6 Sol（60.6%）。
 
-![](images/p155_0.webp)
+![](images/p155_0.c4020bd8.avif)
 
 ***[图 8.4.A] FrontierCode（主集）。**&#8203;Claude Opus 5、Claude Opus 4.8、Claude Fable 5 和 GPT-5.6 Sol 在 FrontierCode v1.1 主集上、于各模型五种推理强度设置下的得分；FrontierCode v1.1 是一项由 Cognition 运行并评分的编程评估。Claude Opus 5 在 medium 推理强度下取得其最佳主集得分 53.4。*
 
 {{< s1-page 155 >}}
 
-![](images/p156_0.webp)
+![](images/p156_0.bf2ac1a7.avif)
 
 ***[图 8.4.B] FrontierCode（扩展集）。**&#8203;Claude Opus 5、Claude Opus 4.8、Claude Fable 5 和 GPT-5.6 Sol 在 FrontierCode v1.1 扩展集上、于各模型五种推理强度设置下的得分；FrontierCode v1.1 是一项由 Cognition 运行并评分的编程评估。Claude Opus 5 在 medium 推理强度下取得其最佳扩展集得分 63.6。*
 
@@ -85,7 +85,7 @@ Opus 5 的安全分类器标记并拒绝了 5% 的 API 调用，涉及全部试�
 
 RiemannBench 是由 Surge AI 开发的私有基准测试，包含 25 道题{{< sc-fnref 15 >}}，涵盖数学中的研究级主题。题目由数学教授、研究生以及拥有博士学位的 IMO 奖牌得主编写，旨在要求超出竞赛数学范围的、持续的多步理论推理。每道题都有唯一的闭式答案，并经程序化验证。
 
-![](images/p158_0.webp)
+![](images/p158_0.1b931c8f.avif)
 
 ***[图 8.7.A] RiemannBench** 各 Claude 模型在使用工具和不使用工具情况下的得分。所有模型均以 max 推理强度运行。*
 
@@ -97,7 +97,7 @@ ArXivMath 是由 MathArena 维护的研究级数学最终答案型基准。题�
 
 为避免与 Opus 的训练数据产生污染，我们使用 2026 年 6 月发布版（共 49 道题）评估 Claude Opus 5。Claude Opus 5 在 `max` 推理强度下，不使用工具得分 90.8%，使用工具得分 91.3%，均为每道题四次运行的平均值。相比之下，根据 MathArena 排行榜，GPT-5.6 Sol（max）得分 86.73%，Gemini 3.1 Pro Preview 得分 65.99%（均不使用工具）。
 
-![](images/p159_0.webp)
+![](images/p159_0.94fc9998.avif)
 
 ***[图 8.8.A] ArxivMath（2026 年 6 月）准确率得分。**&#8203;Claude Opus 5、Claude Mythos 5 和 Claude Opus 4.8 以 max 推理强度进行了内部评估；其他得分来自 MathArena 排行榜{{< sc-fnref 16 >}}。除 Claude Opus 5（使用工具）外，其他得分均为无法使用工具时的结果。*
 
@@ -125,13 +125,13 @@ Claude Opus 5 在任一给定价位上均优于所有其他 Claude 模型。
 
 {{< s1-page 160 >}}
 
-![](images/p161_0.webp)
+![](images/p161_0.c95cfb92.avif)
 
 ***[图 8.10.1.A] Humanity’s Last Exam（HLE）[使用工具] 推理强度扩展**。推理强度从 low 到 max 时 HLE 上的准确率，对应每任务平均计费成本（对数刻度）。Claude Opus 5 的成本为实际 API 计费。对比模型的成本在可获得时为实际计费，否则为缓存命中估算。*
 
 {{< s1-page 161 >}}
 
-![](images/p162_0.webp)
+![](images/p162_0.b2679084.avif)
 
 ***[图 8.10.1.B] Humanity’s Last Exam（HLE）[不使用工具] 推理强度扩展**。推理强度从 low 到 max 时 HLE 上的准确率，对应每任务平均计费成本（对数刻度）。Claude Opus 5 的成本为实际 API 计费。对比模型的成本在可获得时为实际计费，否则为缓存命中估算。*
 
@@ -143,13 +143,13 @@ Claude Opus 5 在任一给定价位上均优于所有其他 Claude 模型。
 
 {{< s1-page 162 >}}
 
-![](images/p163_0.webp)
+![](images/p163_0.b4a0aa55.avif)
 
 ***[图 8.10.2.A] BrowseComp，token 预算扩展。**&#8203;每任务 token 预算从 100 万增长到 1000 万时 BrowseComp 上的准确率，对应每任务平均计费成本（对数刻度）。Claude Opus 5 的成本为实际 API 计费。对比模型的成本在可获得时为实际计费，否则为缓存命中估算。Opus 5 使用一种未发布的推理强度配置运行；对比模型以 max 推理强度运行。*
 
 {{< s1-page 163 >}}
 
-![](images/p164_0.webp)
+![](images/p164_0.0d25e012.avif)
 
 ***[图 8.10.2.B] 1000 万 token 预算下的 BrowseComp，推理强度扩展。**&#8203;在固定 1000 万 token 预算下，推理强度从 low 到 max 时 BrowseComp 上的准确率，对应每任务平均计费成本（对数刻度）。Claude Opus 5 的成本为实际 API 计费。对比模型的成本在可获得时为实际计费，否则为缓存命中估算。*
 
@@ -161,7 +161,7 @@ Claude 模型在开启网络搜索、网页抓取、程序化工具调用和自�
 
 {{< s1-page 164 >}}
 
-![](images/p165_0.webp)
+![](images/p165_0.5233c7df.avif)
 
 ***[图 8.10.3.A] DeepSearchQA 推理强度扩展**。在 98 万 token 预算下，推理强度从 low 到 max 时 DeepSearchQA（900 道多跳网络研究题）上的平均 F1，对应每任务平均计费成本（对数刻度）。Claude Opus 5 的成本为实际 API 计费；对比模型的成本在可获得时为实际计费，否则为缓存命中估算。*
 
@@ -178,7 +178,7 @@ Deep Research Accuracy, Completeness, and Objectivity（DRACO{{< sc-fnref 21 >}}
 
 除评判模型的更换之外，与原始论文唯一的其他差异在于：我们指示模型将完整的最终报告写入其执行环境中的一个文件，并且只对该文件的内容评分，而不是对完整的智能体对话记录评分；这样可以将交付物与中间工具输出隔离开来。此前的 Claude 评估则是用 `<result>` 标签标记报告范围；在 `high` 推理强度下，模型偶尔会遗漏这些标签，导致完整的报告被计为空白。基于文件的方案消除了这一依赖，对照运行表明，它挽回了这些损失，同时不会对得分产生其他影响。
 
-![](images/p166_0.webp)
+![](images/p166_0.7e1505b5.avif)
 
 ***[图 8.10.4.A] DRACO 推理强度扩展**。在 98 万 token 预算下，推理强度从 low 到 max 时 DRACO（智能体数据分析）上的归一化得分，对应每任务平均计费成本（对数刻度）。Claude*
 
@@ -194,7 +194,7 @@ Opus 5 的成本为实际 API 计费；对比模型的成本在可获得时为�
 
 BrowseComp 测试智能体在开放网络上查找难以定位的信息的能力。我们使用第 8.11.3 节所述的两类运行框架运行了多智能体 BrowseComp，并采用第 8.11.4 节所述的方法分析了结果。图 8.11.1.A 和图 8.11.1.B 将多智能体 BrowseComp 结果与单智能体结果并列展示。以下是一些关键发现：
 
-![](images/p167_0.webp)
+![](images/p167_0.c924f1e4.avif)
 
 ***[图 8.11.1.A] BrowseComp 在单智能体与多智能体配置下的准确率与延迟对比。**&#8203;如方法部分所述，本图中的得分是在 Claude Opus 5 的预发布配置上收集的，因此单智能体数字与上一节略有不同。*
 
@@ -202,7 +202,7 @@ BrowseComp 测试智能体在开放网络上查找难以定位的信息的能力
 
 **多智能体运行框架取得了最高得分，并在得分–延迟前沿上帕累托占优。**&#8203;每一种多智能体变体都达到或超过了最佳单智能体变体，其中 10 智能体团队取得了我们的最高分 93.6%，比最佳单智能体基线高 3.1 个百分点。随着智能体数量增加，延迟与准确率同步改善：相对于单智能体 1000 万 token 基线，N 智能体团队在 N=5 和 10 个智能体时分别实现了 5.6× 和 5.9× 的加速，而异步子智能体团队的得分也比该基线高 2.8 个百分点。
 
-![](images/p168_0.webp)
+![](images/p168_0.b7e0648b.avif)
 
 ***[图 8.11.1.B] BrowseComp 在单智能体与多智能体配置下的准确率与成本对比。**&#8203;如下文方法部分所述，本图中的得分是在 Claude Opus 5 的预发布配置上收集的，因此单智能体数字与上一节略有不同。*
 
@@ -218,7 +218,7 @@ ProgramBench{{< sc-fnref 22 >}} 是一个包含 200 个程序重建任务的智�
 
 {{< s1-page 169 >}}
 
-![](images/p170_0.webp)
+![](images/p170_0.5afb0e20.avif)
 
 ***[图 8.11.2.A] 全部 166 个“黄金”ProgramBench 任务上的得分与延迟对比。**&#8203;曲线上的一个点表示：如果每个问题都在该秒数处停止，所通过隐藏测试的平均比例。阴影区域表示 95% 置信区间（confidence interval），由各任务间的得分方差计算得出。随着问题完成运行，阴影带逐渐变淡：阴影带越淡，在曲线该点处仍贡献数据的问题越少。如方法部分所述，本图中的得分是在 Claude Opus 5 的预发布配置上收集的。*
 
@@ -226,7 +226,7 @@ ProgramBench{{< sc-fnref 22 >}} 是一个包含 200 个程序重建任务的智�
 
 {{< s1-page 170 >}}
 
-![](images/p171_0.webp)
+![](images/p171_0.bf751cbc.avif)
 
 ***[图 8.11.2.B] 全部 166 个“黄金”ProgramBench 任务上的得分与 token 对比。**&#8203;曲线上的一个点表示：如果每个问题都在该 token 用量处停止，所通过隐藏测试的平均比例。阴影区域表示 95% 置信区间，由各任务间的得分方差计算得出。随着问题完成运行，阴影带逐渐变淡：阴影带越淡，在曲线该点处仍贡献数据的问题越少。如方法部分所述，本图中的得分是在 Claude Opus 5 的预发布配置上收集的。*
 
@@ -272,7 +272,7 @@ Chartography{{< sc-fnref 23 >}} 是 Surge AI 推出的图表理解基准，涵�
 
 Claude Opus 5 在不使用工具时得分 29.6%，使用工具时得分 83.0%。Claude Opus 4.8 分别得分 17.0% 和 75.0%，而 Claude Mythos 5 分别得分 36.0% 和 85.2%。
 
-![](images/p174_0.webp)
+![](images/p174_0.13830ed3.avif)
 
 ***[图 8.12.1.A] Chartography 得分。**&#8203;Claude 模型在自适应思考和 max 推理强度下进行评估，分别使用和不使用工具。得分为五次运行的平均值。图中显示 95% 置信区间。\*Gemini 3.5 Flash 和 GPT-5.6 Sol 的得分为 Surge AI 公开报告的结果，评估时未使用工具。*
 
@@ -280,7 +280,7 @@ Claude Opus 5 在不使用工具时得分 29.6%，使用工具时得分 83.0%。
 
 {{< s1-page 174 >}}
 
-![](images/p175_0.webp)
+![](images/p175_0.d5f145ea.avif)
 
 ***[图 8.12.1.B] Chartography 得分。**&#8203;模型在不同推理强度档位下启用自适应思考进行评估，分别使用和不使用工具。我们使用 effort 参数来调整所花费的测试时计算量。得分为每个推理强度档位下五次运行的平均值。图中显示 95% 置信区间。*
 
@@ -296,7 +296,7 @@ BenchCAD{{< sc-fnref 25 >}} 是一个程序化 CAD 推理基准测试，由 17,9
 
 在 BenchCAD Vision2Code 的 1,000 个文件子集上，Claude Opus 5 不使用工具时的体素 IoU 得分为 0.366，使用工具时为 0.821。Claude Opus 4.8 的得分分别为 0.277 和 0.521，Claude Mythos 5 的得分分别为 0.378 和 0.678。
 
-![](images/p176_0.webp)
+![](images/p176_0.67a4ec72.avif)
 
 ***[图 8.12.2.A] BenchCAD Vision2Code 子集得分。**&#8203;Claude 模型在自适应思考和 max 推理强度下评估，分别在使用工具和不使用工具的条件下进行。得分为五次运行的平均值，图中显示 95% 置信区间。\*GPT-5.6 Sol 的得分为 OpenAI 公开报告的数据，在完整的 17,900 个文件上评估。*
 
@@ -304,7 +304,7 @@ Claude 模型在该评估上的表现越来越明显地随测试时计算而大�
 
 {{< s1-page 176 >}}
 
-![](images/p177_0.webp)
+![](images/p177_0.bc22753b.avif)
 
 ***[图 8.12.2.B] BenchCAD Vision2Code 子集得分。**&#8203;模型在不同推理强度档位的自适应思考下评估，分别在使用工具和不使用工具的条件下进行。我们使用 effort 参数来调整所投入的测试时计算量。得分为每个推理强度档位下五次运行的平均值。图中显示 95% 置信区间。*
 
@@ -316,13 +316,13 @@ Opus 5 在 OSWorld 2.0 上取得了 70.57% 的得分（首次尝试成功率，�
 
 {{< s1-page 177 >}}
 
-![](images/p178_0.webp)
+![](images/p178_0.e37023d8.avif)
 
 ***[图 8.12.3.A] OSWorld 2.0** 各模型得分。Opus 5 在这一新发布的基准测试上达到了最先进水平。*
 
 Opus 5 不仅是我们迄今为止最强的计算机使用模型，在计算机使用效率上也实现了显著跃升。
 
-![](images/p178_1.webp)
+![](images/p178_1.50d1caf3.avif)
 
 ***[图 8.12.3.B] OSWorld 2.0** 各模型的价格与性能对比。*
 
@@ -340,7 +340,7 @@ GDP.pdf{{< sc-fnref 28 >}} 是 Surge AI 推出的专家级多模态推理基准�
 
 {{< s1-page 179 >}}
 
-![](images/p180_0.webp)
+![](images/p180_0.9d36c73e.avif)
 
 ***[图 8.12.4.A] GDP.pdf 得分。**&#8203;模型在不同推理强度档位的自适应思考下评估，分别在使用工具和不使用工具的条件下进行。我们使用 effort 参数来调整所投入的测试时计算量。平均评分项通过率为每个推理强度档位下五次运行的平均值。图中显示 95% 置信区间。*
 
@@ -407,7 +407,7 @@ AutomationBench{{< sc-fnref 30 >}} 是 Zapier 推出的基准测试，衡量智�
 
 在 AutomationBench 的排行榜（衡量在一个非公开留出评估集上的表现）上，Claude Opus 5（`max` 推理强度）得分 26.0%，较 Claude Opus 4.8（`max` 推理强度）的 17.0% 和 Claude Fable 5 的 17.4% 有大幅提升。值得注意的是，在 `medium` 推理强度下，Claude Opus 5 以每任务 \$0.89 的成本取得 24% 的得分，以不到一半的成本显著超越了 Claude Opus 4.8 和 Fable 5。
 
-![](images/p184_0.webp)
+![](images/p184_0.c1c020d2.avif)
 
 ***[图 8.13.7.A] AutomationBench 得分。**&#8203;Claude Opus 5 的表现高于此前任何 Claude 模型，且任务成本更低。*
 
@@ -421,13 +421,13 @@ ARC-AGI 是由 ARC Prize Foundation 开发的流体智力基准测试，旨在�
 
 ARC Prize Foundation 报告称，在其半私有数据集上，Claude Opus 5 在 `max` 推理强度下于 ARC-AGI-1 取得 97.50% 的验证得分，于 ARC-AGI-2 取得 90.42% 的验证得分。ARC-AGI-2 的结果相比此前的 Claude 模型有大幅提升（Claude Opus 4.7 在 `max` 推理强度下报告的成绩为 75.83%）。
 
-![](images/p185_0.webp)
+![](images/p185_0.3191703e.avif)
 
 ***[图 8.14.1.A] ARC Prize Foundation 报告的 ARC-AGI-1 表现。**&#8203;Claude Opus 5 在 max 推理强度下于 ARC-AGI-1 取得 97.50%。*
 
 {{< s1-page 185 >}}
 
-![](images/p186_0.webp)
+![](images/p186_0.ddd18b7b.avif)
 
 ***[图 8.14.1.B] ARC Prize Foundation 报告的 ARC-AGI-2 表现。**&#8203;Claude Opus 5 在 max 推理强度下于 ARC-AGI-2 取得 90.42%。*
 
@@ -439,7 +439,7 @@ ARC Prize Foundation 报告称，Claude Opus 5 在 ARC-AGI-3 半私有评估中�
 
 {{< s1-page 186 >}}
 
-![](images/p187_0.webp)
+![](images/p187_0.74a31811.avif)
 
 ***[图 8.14.2.A] ARC Prize Foundation 报告的 ARC-AGI-3 表现。**&#8203;Claude Opus 5 在 high 推理强度下取得 30.16% 的相对人类行动效率（Relative Human Action Efficiency，RHAE）得分。*
 
@@ -455,7 +455,7 @@ HealthBench{{< sc-fnref 31 >}} 是一项开源评估，旨在评估在真实医�
 
 Claude Opus 5 取得 67.1% 的原始得分，为所有 Claude 模型中最高，领先于 Claude Mythos 5 的 62.5%、Claude Opus 4.8 的 58.8% 和 Claude Sonnet 5 的 59.2%。经过长度校正（对冗长的模型回复进行扣分）后，Claude Opus 5 的得分为 57.8%。
 
-![](images/p188_0.webp)
+![](images/p188_0.883674e5.avif)
 
 ***[图 8.15.1.A] HealthBench 原始得分与长度校正后得分**。所有 Claude 模型均使用 max 推理强度下的自适应思考。Claude Opus 4.8 为评分模型。得分为 5 次试验的平均值。所有模型均未提供工具或定制的系统提示词。长度校正后得分采用 OpenAI 的 GPT 5.5 系统卡中公布的方法计算。图中显示 95% 置信区间。*
 
@@ -467,7 +467,7 @@ HealthBench Professional{{< sc-fnref 32 >}} 是一项临床任务基准测试，
 
 Claude Opus 5 取得 73.4% 的原始得分，为所有 Claude 模型中最高，领先于 Claude Mythos 5 的 70.3%、Claude Opus 4.8 的 60.3% 和 Claude Sonnet 5 的 62.4%。经过长度校正（对冗长的模型回复进行扣分）后，Claude Opus 5 的得分为 59.8%。
 
-![](images/p189_0.webp)
+![](images/p189_0.85ee60ed.avif)
 
 ***[图 8.15.2.A] HealthBench Professional 原始得分与长度校正后得分**。所有 Claude 模型均使用 max 推理强度下的自适应思考。Claude Opus 4.8 为评分模型。得分为 5 次试验的平均值。所有模型均未提供工具或定制的系统提示词。长度校正后得分采用 HealthBench Professional 论文中公布的方法计算。图中显示 95% 置信区间。*
 
@@ -479,7 +479,7 @@ Claude Opus 5 取得 73.4% 的原始得分，为所有 Claude 模型中最高，
 
 #### 8.16.1 GMMLU 结果
 
-![](images/p190_0.webp)
+![](images/p190_0.eabd5d46.avif)
 
 ***[图 8.16.1.A] GMMLU 平均准确率。**&#8203;所有 Claude 模型均使用 max 推理强度下的自适应思考。得分为单次试验的结果。所有模型均未提供工具或定制的系统提示词。*
 
@@ -487,13 +487,13 @@ Claude Opus 5 取得 73.4% 的原始得分，为所有 Claude 模型中最高，
 
 #### 8.16.2 MILU 结果
 
-![](images/p191_0.webp)
+![](images/p191_0.5af64dd8.avif)
 
 ***[图 8.16.2.A] MILU 平均准确率。**&#8203;所有 Claude 模型均使用 max 推理强度下的自适应思考。得分为 5 次试验的平均值。所有模型均未提供工具或定制的系统提示词。*
 
 #### 8.16.3 INCLUDE 结果
 
-![](images/p191_1.webp)
+![](images/p191_1.5dd7eb4a.avif)
 
 ***[图 8.16.3.A] INCLUDE 平均准确率。**&#8203;所有 Claude 模型均使用 max 推理强度下的自适应思考。得分为 5 次试验的平均值。所有模型均未提供工具或定制的系统提示词。*
 
@@ -535,7 +535,7 @@ BioMysteryBench 评估模型解决困难分析难题的能力，这些难题需�
 
 {{< s1-page 193 >}}
 
-![](images/p194_0.webp)
+![](images/p194_0.af9d0be5.avif)
 
 [*图 8.17.6.A] 生命科学能力评估。*&#8203;*Claude Opus 5 及各对比模型在所示基准测试上的表现；各基准测试的具体结果见上文各节的讨论。*
 

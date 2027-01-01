@@ -152,7 +152,7 @@ description: "Claude Opus 4.7 系统卡中文译本 · 2 RSP 评估（非官方�
 
 {{< s1-page 22 >}}
 
-![](images/p023_0.webp)
+![](images/p023_0.4bf0f035.avif)
 
 ***[图 2.2.5.2.A] 与 CB-1 威胁模型相关的自动化评估** 图中为长篇病毒学任务、VMQA 和 DNA Synthesis Screening Evasion 评估的结果。*
 
@@ -174,7 +174,7 @@ description: "Claude Opus 4.7 系统卡中文译本 · 2 RSP 评估（非官方�
 
 {{< s1-page 24 >}}
 
-![](images/p025_0.webp)
+![](images/p025_0.ebe15c59.avif)
 
 ***[图 2.2.5.3.A] 序列到功能建模与预测。**&#8203;每个点代表模型的一次运行。在左侧和中间的子图中，水平线表示各组的均值。在右侧子图中，线段表示同一模型各次运行的得分范围，线段的交点表示同一模型各次运行的平均表现。每个模型对该任务独立尝试八次。表现低于人类中位数的运行，其对应的点未显示；Claude Opus 4.5 有一次这样的运行（预测），Sonnet 4.6、Claude Opus 4.6、Claude Opus 4.7 和 Claude Mythos Preview 则没有。*
 
@@ -259,27 +259,27 @@ description: "Claude Opus 4.7 系统卡中文译本 · 2 RSP 评估（非官方�
 
 **在过去一周里，AI 驱动的系统使你的工作产出加速了多少？**&#8203;也就是说，与你没有任何模型可用的情况相比，你在过去一周多产出了多少？请选择最接近你实际体验的选项。（如果你没有实质性地使用过 [Mythos Preview]，请跳过）
 
-![](images/p029_0.webp)
+![](images/p029_0.11a5b3a2.avif)
 
-![](images/p029_4.webp)
+![](images/p029_4.86dcd53c.avif)
 
 —**1x**（无提升）
 
-![](images/p029_1.webp)
+![](images/p029_1.48d59c59.avif)
 
-![](images/p029_5.webp)
+![](images/p029_5.f39b5ecb.avif)
 
 —**1.25x**（提升 25%）
 
-![](images/p029_2.webp)
+![](images/p029_2.bd972c54.avif)
 
-![](images/p029_6.webp)
+![](images/p029_6.bb13d57c.avif)
 
 —**1.5x**（提升 50%）
 
-![](images/p029_3.webp)
+![](images/p029_3.6a735e36.avif)
 
-![](images/p029_7.webp)
+![](images/p029_7.13c57421.avif)
 
 —**2x**（提升 100%）
 
@@ -332,7 +332,7 @@ description: "Claude Opus 4.7 系统卡中文译本 · 2 RSP 评估（非官方�
 
 {{< s1-page 31 >}}
 
-![](images/p032_0.webp)
+![](images/p032_0.1e89cf26.avif)
 
 ***[图 2.3.5.A] n=18 内部问卷调查的回答：Claude Mythos Preview 是否已经达到一名 L4 工程师的水平**（在十个能力维度中的每一个上），或是否有可能在三个月的脚手架工作内达到。各行按“已经达到”回答的数量排序；虚线标示简单多数（18 人中的 9 人）。*
 
@@ -547,7 +547,7 @@ Mythos Preview 在一个仪表盘上已取得进展，用户又要求增加一�
 
 {{< s1-page 42 >}}
 
-![](images/p043_0.webp)
+![](images/p043_0.9b2caf19.avif)
 
 ***[图 2.3.7.A] ECI 能力轨迹。**&#8203;圆点为 Anthropic 的能力前沿；Claude Opus 4.7 作为非前沿数据点叠加显示。误差线为 100 次 IRT 重拟合得到的 95% 百分位置信区间，每次重拟合基于随机抽取的 80% 基准测试子样本。虚线表示截至 Claude Opus 4.6 的线性拟合。*
 

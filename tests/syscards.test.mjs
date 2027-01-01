@@ -3,9 +3,9 @@
 //     栏目页：每份卡一条 PaperMod 文章条目（标题、原版发布日期、页数），从新到旧，整条链到卡片首页；
 //     卡片首页：短声明（数字和 front matter 的 facts 一致）、目录、三个下载链接指向译文仓库的 Release、译文仓库链接；英文页只有声明和中文页链接；
 //     章节页：不重复声明，重排版里没有漏掉的 Markdown（星号、脚注记号），原文页码分隔和原版版式的页与本章页码一致，
-//     底图和字体都发布了，脚注引用链到「脚注」一章里存在的条目，上下章相连；博客里没有下载文件的副本
+//     图表和字体都发布了、两种版式用同一批图，脚注引用链到「脚注」一章里存在的条目，上下章相连；博客里没有下载文件的副本
 //   - 浏览器（Chromium 和 WebKit）：电脑、手机、320 宽都没有横向滚动；手机章节页首屏能看到正文；
-//     原版版式（底图 + SVG 文字层）与 PDF 同一页逐像素比对（基准 tests/fixtures/syscards/，由 tools/syscard-import/reference.py 生成）；
+//     原版版式（SVG + 图表图片）与 PDF 同一页逐像素比对（基准 tests/fixtures/syscards/，由 tools/syscard-import/reference.py 生成）；
 //     Cloudflare 邮件地址混淆下没有脚本错误
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
@@ -45,6 +45,7 @@ const attr = (html, name, value) => html.includes(`${name}=${value}`) || html.in
 const main = (html) => html.match(/<main[\s\S]*<\/main>/)[0];
 const notice = (html) => html.match(/<aside class="?s1-notice sc-notice"?[^>]*>([\s\S]*?)<\/aside>/)?.[1];
 // 比对文字：去掉标签，不换行空格当普通空格
+const picsOf = (html) => [...html.matchAll(/class="?sc-pic"?[^>]*src="?([^\s>"]+)/g)].map((m) => m[1]); // 原版版式的图表
 const text = (html) => html.replace(/<[^>]+>/g, "").replace(/ |&nbsp;/g, " ").replace(/&#8203;|​/g, "");
 
 test("测试前提：导入了系统卡，中英文页的数据相同，版本号与译文仓库的写法一致", () => {
@@ -170,7 +171,7 @@ const KNOWN_MD = {
   "/translations/system-cards/opus-4.7/section-7/": "「混合在我的二**元决策树里」",
 };
 
-test("章节页：重排版没有漏掉的 Markdown，页码分隔和原版版式与本章页码一致，底图都发布了，脚注链到存在的条目，上下章相连", () => {
+test("章节页：重排版没有漏掉的 Markdown，页码分隔和原版版式与本章页码一致，图表都发布了，脚注链到存在的条目，上下章相连", () => {
   for (const c of cards) {
     const fnIds = new Set([...read(chap(c, { slug: "footnotes" })).matchAll(/id=(?:")?fn-(\d+)/g)].map((m) => m[1]));
     assert.ok(fnIds.size > 0, `${c.slug} 脚注一章是空的`);
@@ -190,9 +191,15 @@ test("章节页：重排版没有漏掉的 Markdown，页码分隔和原版版�
       const tpl = html.match(/<template class="?s1-original-tpl"?>([\s\S]*?)<\/template>/)[1];
       const sheets = [...tpl.matchAll(/aria-label="原文第 (\d+) 页"/g)].map((m) => +m[1]);
       assert.deepEqual(sheets, Array.from({ length: b - a + 1 }, (_, k) => a + k), `${p} 原版版式的页`);
-      for (const m of tpl.matchAll(/class="?sc-bg"?[^>]*src="?([^\s>"]+)/g)) assert.ok(site.exists(m[1]), `${p} 底图 ${m[1]} 没有发布`);
-      // 中文字体按章取子集（章节目录 fonts/），模板把占位 scfont: 换成发布后的地址
-      assert.ok(!tpl.includes("scfont:"), `${p} 字体占位没有换掉`);
+      // 图表：和重排版是同一个文件（两章同在一页时，图可能属于相邻的一章），不懒加载；除此之外没有别的图（不垫整页的底图）
+      const pics = picsOf(html);
+      for (const src of pics) assert.ok(src.startsWith(home(c)) && site.exists(src), `${p} 图 ${src} 没有发布`);
+      const own = [...reflow.matchAll(/<img\b[^>]*\bsrc="?([^\s>"]+)/g)].map((m) => m[1]);
+      assert.deepEqual(pics.filter((x) => x.startsWith(p) && !own.includes(x)), [], `${p} 原版版式用了重排版没有的图`);
+      assert.equal((tpl.match(/<img\b/g) || []).length, pics.length, `${p} 原版版式里有别的图`);
+      assert.ok(!/loading=/.test(tpl), `${p} 原版版式的图不应懒加载`);
+      // 占位 scimg:、scfont:（章节目录 images/、按章取子集的中文字体 fonts/）都由模板换成了发布后的地址
+      assert.ok(!/sc(img|font):/.test(tpl), `${p} 占位没有换掉`);
       for (const m of tpl.matchAll(/<svg[\s\S]*?<\/svg>/g)) assert.ok(!m[0].includes("<a "), `${p} 链接要放在 SVG 外面（邮件解码脚本读 SVG 的 a.href 会出错）`);
       for (const m of tpl.matchAll(/url\(([^)]+\.woff2)\)/g)) assert.ok(site.exists(m[1]), `${p} 字体 ${m[1]} 没有发布`);
       for (const m of reflow.matchAll(/href="?\.\.\/footnotes\/#fn-(\d+)/g)) if (!fnIds.has(m[1])) missing.push(m[1]);
@@ -217,7 +224,7 @@ async function open(t, engine, opts) {
 }
 
 // 原版版式截图和 PDF 渲染的基准比对（在页面里用 canvas 算）：灰度，先在 ±2px 内找整体错位最小的对齐（浏览器和 PDF 渲染器的取整差 1px），
-// 再按 8×8 像素块取平均比较：两种渲染器的抗锯齿不同，逐像素必然有差；按块比较能抓出错位、缺字、字体不对、底图不对
+// 再按 8×8 像素块取平均比较：两种渲染器的抗锯齿不同，逐像素必然有差；按块比较能抓出错位、缺字、字体不对、图不对
 const compare = (pg, shot, ref) => pg.evaluate(async ([a, b]) => {
   const load = (src) => new Promise((ok) => { const i = new Image(); i.onload = () => ok(i); i.src = src; });
   const [ia, ib] = await Promise.all([load(a), load(b)]);
@@ -287,7 +294,7 @@ for (const engine of ENGINES) {
       // 按 PDF 原尺寸（612pt = 816 CSS px）显示，不缩放
       await s.page.addStyleTag({ content: ".s1-sheets, .s1-sheets-inner { transform: none !important; zoom: 1 !important; width: auto !important; max-width: none !important; }" });
       await sheet.scrollIntoViewIfNeeded();
-      await s.page.waitForFunction((n) => { const i = document.querySelector(`.sc-sheet:has(svg[aria-label="原文第 ${n} 页"]) img`); return i && i.complete && i.naturalWidth > 0; }, +n);
+      await s.page.waitForFunction((n) => [...document.querySelectorAll(`.sc-sheet:has(svg[aria-label="原文第 ${n} 页"]) img`)].every((i) => i.complete && i.naturalWidth > 0), +n);
       await s.page.evaluate(() => document.fonts.ready);
       const ref = `data:image/png;base64,${readFileSync(join(FIX, f)).toString("base64")}`;
       const r = await compare(s.page, await sheet.screenshot(), ref);
@@ -298,8 +305,8 @@ for (const engine of ENGINES) {
       const same = (x) => x.mean < MEAN && x.worst < WORST;
       const show = (x) => `8×8 块平均差 ${x.mean.toFixed(2)}，最大 ${x.worst.toFixed(1)}`;
       assert.ok(same(r), `${f} 与 PDF 不同：${show(r)}（错位 ${r.dx},${r.dy}）`);
-      // 比对本身灵敏：文字层错开 3px，或底图缺了，都应该被同一条判断抓出来
-      for (const css of [".sc-sheet svg { transform: translate(0, 3px); }", ".sc-sheet .sc-bg { visibility: hidden; }"]) {
+      // 比对本身灵敏：文字和线条错开 3px，或图、线条、色块缺了，都应该被同一条判断抓出来
+      for (const css of [".sc-sheet svg { transform: translate(0, 3px); }", ".sc-sheet :is(.sc-pic, svg path) { visibility: hidden; }"]) {
         const tag = await s.page.addStyleTag({ content: css });
         const bad = await compare(s.page, await sheet.screenshot(), ref);
         t.diagnostic(`${f}：正常 ${show(r)}；篡改（${css}）后 ${show(bad)}`);
@@ -310,46 +317,64 @@ for (const engine of ENGINES) {
     await s.done();
   });
 
-  test(`${engine}：原版版式等整章的底图和字体都好了才一起显示，之后滑到哪里都是完整的`, async (t) => {
+  test(`${engine} 电脑：打开网页后原版版式在后台备好，点开就是完整的，不再下载，也没有等待提示`, async (t) => {
     const s = await open(t, engine, { viewport: { width: 1280, height: 800 } });
     if (!s) return;
-    // 页数最多的一章；扣住最后一张底图，其余照常下载
+    // 页数最多的一章；记住的是重排版，所以原版版式先是隐藏的
     const [c, ch] = cards.flatMap((c) => c.zh.chapters.map((ch) => [c, ch])).reduce((a, b) => (b[1].pages[1] - b[1].pages[0] > a[1].pages[1] - a[1].pages[0] ? b : a));
-    const srcs = [...read(chap(c, ch)).matchAll(/class="?sc-bg"?[^>]*src="?([^\s>"]+)/g)].map((m) => m[1]);
-    let release;
-    const held = new Promise((ok) => { release = ok; });
-    await s.page.route("**" + srcs.at(-1), async (r) => { await held; await r.continue(); });
-    await s.page.goto(server.url + chap(c, ch), { waitUntil: "domcontentloaded" });
-    await view(s.page, "original");
+    await s.ctx.addInitScript(() => localStorage.setItem("s1-view", "reflow"));
+    await s.go(chap(c, ch));
     const state = () => s.page.evaluate(() => {
-      const o = document.querySelector(".s1-original"), imgs = [...o.querySelectorAll("img")], w = o.querySelector(".sc-wait");
+      const o = document.querySelector(".s1-original"), imgs = [...o.querySelectorAll("img")];
       const used = new Set([...o.querySelectorAll("svg text")].map((e) => e.classList[0]));
-      const r = w.getBoundingClientRect();
-      return { shown: getComputedStyle(o.querySelector(".sc-sheet")).visibility, height: o.querySelector(".s1-sheets-inner").offsetHeight, total: imgs.length,
-        loaded: imgs.filter((i) => i.complete && i.naturalWidth > 0).length, wait: getComputedStyle(w).display, text: w.textContent, inView: r.top > 0 && r.top < innerHeight,
+      return { hidden: o.hidden, sheets: o.querySelectorAll(".sc-sheet").length, pics: imgs.length, left: imgs.filter((i) => !(i.complete && i.naturalWidth > 0)).length,
         fonts: [...document.fonts].filter((f) => used.has(f.family.replace(/["']/g, "")) && f.status !== "loaded").length };
     });
-    await s.page.waitForFunction(() => [...document.querySelectorAll(".s1-original img")].filter((i) => !i.complete).length === 1);
-    const a = await state();
-    assert.equal(a.total, srcs.length);
-    assert.equal(a.shown, "hidden", "还差一张底图就显示了");
-    assert.ok(a.wait === "block" && a.inView && /\d+%/.test(a.text), `没有显示进度：${JSON.stringify(a)}`);
-    release();
-    await s.page.waitForFunction(() => !document.querySelector(".sc-gated"));
-    const b = await state();
-    assert.deepEqual([b.shown, b.wait, b.loaded, b.fonts], ["visible", "none", b.total, 0], JSON.stringify(b));
-    assert.equal(b.height, a.height, "显示前后页面高度变了");
+    await s.page.waitForFunction(() => { const i = [...document.querySelectorAll(".s1-original img")]; return i.length && i.every((x) => x.complete); });
+    await s.page.evaluate(() => document.fonts.ready);
+    const ready = { sheets: ch.pages[1] - ch.pages[0] + 1, pics: picsOf(read(chap(c, ch))).length, left: 0, fonts: 0 };
+    assert.deepEqual(await state(), { hidden: true, ...ready });
+    const late = [];
+    s.page.on("request", (q) => late.push(q.url()));
+    await view(s.page, "original");
+    assert.deepEqual(await state(), { hidden: false, ...ready });
+    await s.page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
+    await s.page.waitForTimeout(300);
+    assert.deepEqual(late, [], "点开和滑动时不应再下载");
     await s.done();
   });
 
-  test(`${engine}：有底图下载失败时，原版版式照样显示`, async (t) => {
+  test(`${engine} 电脑：原版版式的文字和版面不等图，有图下载失败也不影响其他内容`, async (t) => {
     const s = await open(t, engine, { viewport: { width: 1280, height: 800 } });
     if (!s) return;
-    const c = cards[0], ch = section2(c), src = read(chap(c, ch)).match(/class="?sc-bg"?[^>]*src="?([^\s>"]+)/)[1];
-    await s.page.route("**" + src, (r) => r.abort());
+    const c = cards[0], ch = section2(c), pics = picsOf(read(chap(c, ch)));
+    assert.ok(pics.length > 1, "这一章要有图才测得到");
+    let release;
+    const held = new Promise((ok) => { release = ok; });
+    await s.page.route("**/images/*.avif", async (r) => { await held; await (r.request().url().endsWith(pics[0]) ? r.abort() : r.continue()); });
     await s.page.goto(server.url + chap(c, ch), { waitUntil: "domcontentloaded" });
+    const box = () => s.page.evaluate(() => { const o = document.querySelector(".s1-original"), x = o.querySelector(".sc-sheet"); return { hidden: o.hidden, height: o.offsetHeight, visibility: getComputedStyle(x).visibility }; });
+    const a = await box();
+    assert.ok(!a.hidden && a.visibility === "visible" && a.height > 800 * (ch.pages[1] - ch.pages[0]), `图还没下载时就应该是完整的版面：${JSON.stringify(a)}`);
+    release();
+    await s.page.waitForFunction(() => [...document.querySelectorAll(".s1-original img")].every((i) => i.complete));
+    assert.equal(await s.page.evaluate(() => [...document.querySelectorAll(".s1-original img")].filter((i) => !i.naturalWidth).length), pics.filter((x) => x === pics[0]).length, "只有那一张没有");
+    assert.deepEqual(await box(), a, "图下载好前后版面没有变化");
+    await s.done();
+  });
+
+  test(`${engine} 手机：没点「原版版式」时不下载它的字体和图，点了才开始`, async (t) => {
+    const s = await open(t, engine, PHONE[engine]);
+    if (!s) return;
+    const c = cards[0], ch = section2(c), got = [];
+    s.page.on("request", (q) => got.push(new URL(q.url()).pathname));
+    await s.go(chap(c, ch));
+    await s.page.waitForTimeout(1000);
+    assert.equal(await s.page.evaluate(() => document.querySelector(".s1-original").childNodes.length), 0);
+    assert.deepEqual(got.filter((x) => x.startsWith(chap(c, ch) + "fonts/")), []);
     await view(s.page, "original");
-    await s.page.waitForFunction(() => document.querySelector(".s1-original .sc-sheet") && !document.querySelector(".sc-gated"), null, { timeout: 15000 }); // 比 20 秒的兜底短
+    await s.page.waitForFunction(() => [...document.querySelectorAll(".s1-original img")].every((i) => i.complete && i.naturalWidth > 0));
+    assert.ok(got.some((x) => x.startsWith(chap(c, ch) + "fonts/")), "点了以后下载字体");
     await s.done();
   });
 
