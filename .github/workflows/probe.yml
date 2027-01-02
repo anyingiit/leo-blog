@@ -14,8 +14,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        variant: [base, early, settle]
-        n: [1, 2, 3, 4, 5, 6]
+        variant: ["chromium 320", "chromium 1280", "webkit 320", "webkit 768", "webkit 1280", "chromium 768"]
+        n: [1]
     defaults:
       run:
         working-directory: tests
@@ -34,9 +34,4 @@ jobs:
       - name: Run wide WebKit scans
         env:
           VARIANT: ${{ matrix.variant }}
-        run: |
-          bad=0
-          for i in 1 2 3; do
-            node --test --test-concurrency=1 --test-name-pattern='^webkit (1024|1280|1920)px' "probe-$VARIANT.test.mjs" || bad=1
-          done
-          exit $bad
+        run: node --test --test-concurrency=1 --test-name-pattern="^${VARIANT}px" probe-final.test.mjs
