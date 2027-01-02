@@ -19,7 +19,7 @@ const browsers = {};
 before(async () => {
   site = build();
   server = await serve(site.out);
-  pages = sitePages(site.out); pages = pages.filter((p, i) => i % 6 === 0);
+  pages = sitePages(site.out);
   console.log(`扫描 ${pages.length} 个页面`);
   // Linux 上 Chromium 默认按 hinting 把字宽取整，和 Mac 不同；关掉，字宽更接近读者的机器
   browsers.chromium = await chromium.launch({ args: ["--font-render-hinting=none"] });
@@ -107,11 +107,11 @@ async function open(t, engine, width) {
   const settled = async () => { for (const end = Date.now() + 10000; loading.size && Date.now() < end;) await new Promise((ok) => setTimeout(ok, 10)); };
   const page = await ctx.newPage();
   const go = async (p) => {
+    loading.clear(); // 每页重新数：万一有请求没报结束，最多让这一页多等，不拖累后面的页面
     await page.goto(server.url + p, { waitUntil: "load" });
     await page.evaluate(() => document.fonts.ready);
     await settled();
-    if (loading.size) console.log("STILL", engine, width, p, [...loading].slice(0, 4).map((r) => `${r.resourceType()} ${r.url().slice(0, 150)} main=${r.frame() === page.mainFrame()} nav=${r.isNavigationRequest()}`).join(" | "));
-    loading.clear();
+    if (loading.size) console.log("STILL", engine, width, p, [...loading].slice(0, 4).map((r) => `${r.resourceType()} ${r.url().slice(0, 150)}`).join(" | "));
   };
   return { page, go, close: () => ctx.close() };
 }

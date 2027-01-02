@@ -14,7 +14,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        variant: ["chromium 320", "chromium 1280", "webkit 320", "webkit 768", "webkit 1280", "chromium 768"]
+        variant: ["chromium 320", "chromium 390", "chromium 768", "chromium 1024", "chromium 1280", "chromium 1920", "webkit 320", "webkit 390", "webkit 768", "webkit 1024", "webkit 1280", "webkit 1920", "S-1|检查本身"]
         n: [1]
     defaults:
       run:
@@ -34,4 +34,4 @@ jobs:
       - name: Run wide WebKit scans
         env:
           VARIANT: ${{ matrix.variant }}
-        run: node --test --test-concurrency=1 --test-name-pattern="^${VARIANT}px" probe-final.test.mjs
+        run: node --test --test-concurrency=1 --test-name-pattern="$VARIANT" probe-final.test.mjs
