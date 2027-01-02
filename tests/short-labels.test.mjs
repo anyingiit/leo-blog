@@ -107,6 +107,7 @@ async function open(t, engine, width) {
   const settled = async () => { for (const end = Date.now() + 10000; loading.size && Date.now() < end;) await new Promise((ok) => setTimeout(ok, 10)); };
   const page = await ctx.newPage();
   const go = async (p) => {
+    loading.clear(); // 每页重新数：万一有请求没报结束，最多让这一页多等，不拖累后面的页面
     await page.goto(server.url + p, { waitUntil: "load" });
     await page.evaluate(() => document.fonts.ready);
     await settled();
