@@ -1,0 +1,44 @@
+# 临时：对比两种写法在 CI 里的失败率，只在这个探测分支上跑，不合并
+name: Probe short-labels
+on:
+  push:
+    branches: [claude/flake-probe-short-labels]
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    container:
+      image: mcr.microsoft.com/playwright:v1.63.0-noble@sha256:eff16c30e6f3f4af0a03fa4b706120d5e9b0891c344a27d64559aff5900a4a27
+    strategy:
+      fail-fast: false
+      matrix:
+        variant: [old, new]
+        n: [1, 2, 3, 4, 5, 6, 7, 8]
+    defaults:
+      run:
+        working-directory: tests
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          submodules: recursive
+      - run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: resources/_gen
+          key: hugo-resources-v2-probe
+          restore-keys: hugo-resources-v2-
+      - run: npm ci
+      - name: Run wide WebKit scans twice
+        env:
+          VARIANT: ${{ matrix.variant }}
+        run: |
+          ( while sleep 5; do ps -eo rss,comm | awk '/WebProcess|WPEWeb/ {if($1>m)m=$1} END{if(m) print m}' >> /tmp/rss; done ) &
+          bad=0
+          for i in 1 2; do
+            node --test --test-concurrency=1 --test-name-pattern='^webkit (1024|1280|1920)px' "probe-$VARIANT.test.mjs" || bad=1
+          done
+          echo "RSS_MAX_KB $(sort -n /tmp/rss | tail -1)"
+          exit $bad
