@@ -11,10 +11,11 @@ jobs:
     timeout-minutes: 25
     container:
       image: mcr.microsoft.com/playwright:v1.63.0-noble@sha256:eff16c30e6f3f4af0a03fa4b706120d5e9b0891c344a27d64559aff5900a4a27
+      options: ${{ matrix.variant }} --init
     strategy:
       fail-fast: false
       matrix:
-        variant: [proxy, idle]
+        variant: ["", "--ipc=host"]
         n: [1, 2, 3, 4, 5, 6, 7, 8]
     defaults:
       run:
@@ -31,14 +32,17 @@ jobs:
           key: hugo-resources-v2-probe
           restore-keys: hugo-resources-v2-
       - run: npm ci
-      - name: Run wide WebKit scans twice
-        env:
-          VARIANT: ${{ matrix.variant }}
+      - name: Run wide WebKit scans
         run: |
-          ( while sleep 5; do ps -eo rss,comm | awk '/WebProcess|WPEWeb/ {if($1>m)m=$1} END{if(m) print m}' >> /tmp/rss; done ) &
+          df -h /dev/shm | tail -1; free -m | sed -n 2p
+          ( while sleep 1; do
+              echo "$(date +%T) shm=$(df -k /dev/shm | awk 'END{print $3}') free=$(free -m | awk '/Mem/{print $7}') net=$(pgrep -f NetworkProcess | tr '\n' ',') web=$(ps -eo rss,args | awk '/WebProcess/ && !/awk/ {printf "%d,", $1/1024}')" >> /tmp/mon
+            done ) &
           bad=0
           for i in 1 2; do
-            node --test --test-concurrency=1 --test-name-pattern='^webkit (1024|1280|1920)px' "probe-$VARIANT.test.mjs" || bad=1
+            DEBUG=pw:browser node --test --test-concurrency=1 --test-name-pattern='^webkit (1024|1280|1920)px' probe-old.test.mjs > /tmp/out$i 2>&1 || bad=1
+            grep -vE 'DEBUG|^ *$' /tmp/out$i | grep -E '✔|✖|navigating|internal error|Timeout|pw:browser' | cut -c1-300 | tail -60
           done
-          echo "RSS_MAX_KB $(sort -n /tmp/rss | tail -1)"
+          echo MON; awk '{for(f=1;f<=NF;f++) if($f ~ /^shm=/){v=substr($f,5)+0; if(v>m)m=v}} END{print "SHM_MAX_KB", m}' /tmp/mon
+          awk '{print $4}' /tmp/mon | uniq -c | head -60
           exit $bad
