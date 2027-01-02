@@ -98,8 +98,19 @@ async function open(t, engine, width) {
   const ctx = await browsers[engine].newContext({ viewport: { width, height: 900 } });
   // 只用本地文件；正式域名和外部 CDN 一律不访问
   await ctx.route((u) => !u.href.startsWith(server.url), (r) => r.abort());
+  // 等这一页的请求都结束再离开：CI 的 WebKit 在图片、字体还没取完时换页，网络进程偶尔会崩（docs/testing.md「换页前等请求结束」）。
+  // s1.js 等浏览器空闲时才开始取原版版式的字体和图，这里让它在页面加载完时就开始，不用另外等
+  await ctx.addInitScript(() => { window.requestIdleCallback = (f) => f(); });
+  const loading = new Set();
+  ctx.on("request", (r) => loading.add(r));
+  for (const done of ["requestfinished", "requestfailed"]) ctx.on(done, (r) => loading.delete(r));
+  const settled = async () => { for (const end = Date.now() + 10000; loading.size && Date.now() < end;) await new Promise((ok) => setTimeout(ok, 10)); };
   const page = await ctx.newPage();
-  const go = async (p) => { await page.goto(server.url + p, { waitUntil: "load" }); await page.evaluate(() => document.fonts.ready); };
+  const go = async (p) => {
+    await page.goto(server.url + p, { waitUntil: "load" });
+    await page.evaluate(() => document.fonts.ready);
+    await settled();
+  };
   return { page, go, close: () => ctx.close() };
 }
 

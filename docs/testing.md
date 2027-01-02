@@ -114,6 +114,15 @@ Playwright 1.62 起有同样的报告（[microsoft/playwright#42142](https://git
 | 完整版 Chromium，自己写的转发 | 16/21 | 3/21 |
 | 完整版 Chromium，`forward` | 0/22 | 0/22 |
 
+**换页前等请求结束**：`short-labels.test.mjs` 在同一个标签页里连着打开几百个页面。系统卡的原版版式图多，页面加载完以后还会再取本章字体；CI 里的 WebKit 如果在图片、字体还没取完时换到下一页，负责网络的进程偶尔会崩（浏览器日志里有 libsoup、GLib 的内存错误），下一页就报 `WebKit encountered an internal error` 或等到 30 秒超时。所以打开一页后等它的请求都结束，再去下一页。
+
+2027-01-02 在 CI 里反复跑宽屏的三个 WebKit 用例（每次 303 个页面）：
+
+| 写法 | 次数 | 失败 |
+| --- | --- | --- |
+| 页面加载完、字体就绪就换页（原来的写法） | 54 | 13 |
+| 再等请求都结束 | 54 | 0 |
+
 **构建必须可复现**：截图比的是浏览器画出来的页面，页面本身（Hugo 生成的 HTML）也必须每次构建都一样。Hugo 0.153 起（本仓库 2026-10-28 从 0.151 升到 0.158），同一个标签在不同文章里写法大小写不同时，标签名每次构建随机取其中一种：PaperMod 示例站的 Markdown 语法页写 `html`、音视频页写 `HTML`，本机连续构建 40 次，`Html` 17 次、`HTML` 23 次（0.151、0.152 各 20 次全是 `Html`）。标签页和这两篇文章因此有两种样子，CI 上 example-markdown（浅色、深色）、example-tags 三种设备共 9 张截图随机失败，约 1% 像素不同，和当次改动无关。浏览器端的稳定措施（`repaint`、`freezeViewportUnits`）管不到这一层。
 
 办法是给这种标签建 `<标签类>/<标签>/_index.md`，在 `title` 里固定标题。示例站内容保持原样，固定标题放在 `tests/theme/example-site-terms/`，由 `example-site.overrides.yaml` 挂进示例站的 content（取 `Html`，与 0.152 及以前的结果相同，生成的文件与随机到 `Html` 时逐字节相同）；主题测试站的 `test`/`Test` 同样固定（`site-fixture/content/tags/test/_index.en.md`，输出不变）。`tests/taxonomy-case.test.mjs` 检查所有站点，以后正式文章出现 `AI`/`ai` 这类写法时也会报出来，否则线上标签名会随每次部署来回变。
